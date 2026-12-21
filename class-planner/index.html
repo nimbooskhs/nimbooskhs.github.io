@@ -145,8 +145,16 @@ summary{cursor:pointer;min-height:32px}
   </div>
 </section>
 
+<section id="s5c" hidden>
+  <h2>7. 타임 배정 계산</h2>
+  <p class="small">위에서 정한 이동반 구성을 바탕으로, 학생마다 한 학기 과목이 모두 다른 타임에 들어가도록 타임과 분반을 계산합니다. 계산은 이 컴퓨터의 브라우저 안에서 하며, 처음에 계산 도구(약 4MB)를 인터넷에서 내려받습니다. 학기마다 보통 10초~1분, 길면 몇 분이 걸립니다. 계산하는 동안 화면을 닫지 마세요.</p>
+  <div class="set"><div><label for="pTL">학기당 시간 제한(초)</label><input type="number" id="pTL" value="180" min="10"></div></div>
+  <div class="tools"><button type="button" class="pri" id="pRun">타임 배정 계산 시작</button><button type="button" id="pStop" disabled>중단</button></div>
+  <div id="pOut"></div>
+</section>
+
 <section id="s6" hidden>
-  <h2>7. 저장하기</h2>
+  <h2>8. 저장하기</h2>
   <div class="tools">
     <button type="button" class="pri" id="xls">집계 결과 엑셀로 받기</button>
     <button type="button" id="save">작업 저장(.json) 받기</button>
@@ -156,7 +164,7 @@ summary{cursor:pointer;min-height:32px}
 </section>
 
 <section id="s9">
-  <h2>8. 편성 결과 점검·출력</h2>
+  <h2>9. 편성 결과 점검·출력</h2>
   <p class="small">타임 배정까지 끝난 결과 엑셀(「학생별_시간표」 시트: 이동반·신학번·구학번·이름·성별, 「1학기 과목1~5」 같은 열에 「A:과목 (A1반)」 형식)을 올리면 충돌과 분반 인원을 점검하고, 분반별 명단과 반별 개별 시간표를 만들어 줍니다. 이 결과 파일에는 이름이 들어 있으며, 파일은 이 화면 안에서만 읽고 어디로도 보내지 않습니다. 내려받은 파일은 선생님 컴퓨터에서만 보관하세요.</p>
   <div class="tools"><input type="file" id="rfile" accept=".xlsx" hidden><button type="button" class="pri" id="rpick">결과 엑셀 올리기</button></div>
   <p class="msg" id="rMsg" role="status"></p>
@@ -280,7 +288,7 @@ async function readXlsx(file){
 /* ---------- 계산·화면 ---------- */
 function counts(){const n=S.subs.map(()=>0);S.studs.forEach(s=>s.picks.forEach(i=>n[i]++));return n}
 function suggest(force){const n=counts();S.subs.forEach((s,i)=>{if(s.wish==null||force)s.wish=S.set.defW;if(s.classes==null||force)s.classes=Math.max(1,Math.round(n[i]/s.wish))})}
-function finish(){suggest(false);['s3','s4','s5','s5b','s6'].forEach(id=>$(id).hidden=false);ensureBands();['cTot','cMix','cLo','cHi','cMixLo','cTol'].forEach((id,k)=>$(id).value=[S.cfg.tot,S.cfg.mix,S.cfg.lo,S.cfg.hi,S.cfg.mixLo,S.cfg.tol][k]);$('recOut').innerHTML='';renderAxis();renderBandTbl();if(S.assign)showBands();else $('bandOut').innerHTML='';$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
+function finish(){suggest(false);['s3','s4','s5','s5b','s5c','s6'].forEach(id=>$(id).hidden=false);ensureBands();['cTot','cMix','cLo','cHi','cMixLo','cTol'].forEach((id,k)=>$(id).value=[S.cfg.tot,S.cfg.mix,S.cfg.lo,S.cfg.hi,S.cfg.mixLo,S.cfg.tol][k]);$('recOut').innerHTML='';renderAxis();renderBandTbl();if(S.assign)showBands();else $('bandOut').innerHTML='';$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
 function judge(avg,cls,cnt){if(!cnt)return ['신청 없음','amb'];if(avg>S.set.max)return ['정원 초과','bad'];if(avg<S.set.min)return ['소규모','amb'];return ['적정','ok']}
 const fx=x=>Number.isInteger(x)?String(x):x.toFixed(1);
 
@@ -497,11 +505,11 @@ let _seed=0;$('rerun').addEventListener('click',()=>{if(S)runBands(++_seed)});
 
 /* ---------- 저장·불러오기 ---------- */
 $('save').addEventListener('click',()=>{if(!S)return;
-  const o={app:'class-planner',v:3,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
+  const o={app:'class-planner',v:4,res:S.res||null,sk:S.sk||null,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
   saveFile('이동수업_작업저장.json',new Blob([JSON.stringify(o)],{type:'application/json'}),'saveMsg')});
 $('load').addEventListener('click',()=>$('jfile').click());
 $('jfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};finish();setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
+  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,res:o.res||null,sk:o.sk||null,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};finish();if(S.res&&S.res.length){R={studs:S.res,sk:S.sk,file:'저장'};$('rBox').hidden=false;renderResult()}setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
   catch(e){setMsg('이 페이지에서 저장한 작업 파일(.json)이 아니에요.',1)}});
 
 /* ---------- 집계 결과 엑셀 ---------- */
@@ -615,6 +623,85 @@ $('rExpPrint').addEventListener('click',async()=>{if(!R)return;rMsg('엑셀을 �
     w.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printArea:`A1:E${lst.length*PH}`};w.views=[{showGridLines:false}]});
   const fn=sel==='*'?'이동수업_개별시간표_전체.xlsx':`${classLabel(sel)} 이동수업 개별시간표.xlsx`;
   await saveFile(fn,new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'rMsg')});
+
+/* ---------- 7. 타임 배정 계산 (4단계): 정수계획 도구(HiGHS)를 작업자 스레드에서 실행 ---------- */
+const HIGHS='https://cdn.jsdelivr.net/npm/highs@1.16.1/build/';
+const WSRC="importScripts('"+HIGHS+"highs.js');self.onmessage=async e=>{try{const H=await Module({locateFile:f=>'"+HIGHS+"'+f});const r=H.solve(e.data.lp,e.data.opts);const o={};if(r.Columns)for(const c in r.Columns){const v=r.Columns[c].Primal,t=c[0];if((t==='x'||t==='k'||t==='y')&&v>0.5)o[c]=Math.round(v)}self.postMessage({status:r.Status,cols:o})}catch(err){self.postMessage({error:String(err)})}}";
+let _workers=[];
+function planUnits(){
+  const ax=new Set(axG()),by={};
+  Object.keys(S.groups).forEach(gk=>{if(ax.has(gk))return;const g=S.groups[gk];(by[g.sem]=by[g.sem]||[]).push(gk)});
+  return Object.keys(by).sort().map(sem=>{const gks=by[sem],P=gks.reduce((a,gk)=>a+S.groups[gk].slots,0),per=Math.min(...gks.map(gk=>S.groups[gk].per));
+    return {sem,key:(sem.match(/\d+/)||[sem])[0],gks,P,per,subs:S.subs.map((x,i)=>i).filter(i=>gks.includes(S.subs[i].g))}})}
+function buildLP(u,fk){
+  const err=[],N=S.studs.length,inU=new Set(u.subs),subCls={};u.subs.forEach(i=>subCls[i]=+S.subs[i].classes||0);
+  const total=u.subs.reduce((a,i)=>a+subCls[i],0);
+  if(total!==u.P*u.per)err.push(`${u.sem}: 과목별 학급 수 합계 ${total}이(가) 타임 ${u.P}개 × 타임당 ${u.per}학급 = ${u.P*u.per}과 다릅니다. 위 표에서 학급 수를 맞춰 주세요.`);
+  const picks=S.studs.map(st=>st.picks.filter(i=>inU.has(i)));
+  const badP=picks.filter(a=>a.length!==u.P).length;if(badP)err.push(`${u.sem}: 신청 수가 타임 수(${u.P})와 다른 학생이 ${badP}명 있습니다.`);
+  const blocks=[];S.bands.forEach((b,r)=>{if(inU.has(b.subj))blocks.push({r,subj:b.subj,ids:new Set(S.studs.map((st,j)=>j).filter(j=>S.assign[S.studs[j].id]===r+1))})});
+  const fbOf=new Map();blocks.forEach((b,bi)=>b.ids.forEach(j=>fbOf.set(j,bi)));
+  const nbl={};blocks.forEach(b=>nbl[b.subj]=(nbl[b.subj]||0)+1);
+  const cons=[],bin=[],gen=[],bnd=[],dobj=[],free={};u.subs.forEach(i=>free[i]=[]);
+  const PS=[...Array(u.P).keys()];
+  picks.forEach((a,j)=>{const fb=fbOf.get(j),fs=fb!=null?blocks[fb].subj:-1,mine=a.filter(i=>i!==fs);
+    mine.forEach(i=>{free[i].push(j);cons.push(`p${j}_${i}: `+PS.map(p=>`x${j}_${i}_${p}`).join(' + ')+' = 1');PS.forEach(p=>bin.push(`x${j}_${i}_${p}`))});
+    PS.forEach(p=>{const t=mine.map(i=>`x${j}_${i}_${p}`);if(fb!=null)t.push(`y${fb}_${p}`);if(t.length>1)cons.push(`o${j}_${p}: `+t.join(' + ')+' <= 1')})});
+  blocks.forEach((b,bi)=>{cons.push(`b${bi}: `+PS.map(p=>`y${bi}_${p}`).join(' + ')+' = 1');PS.forEach(p=>bin.push(`y${bi}_${p}`))});
+  u.subs.forEach(i=>{const rem=subCls[i]-(nbl[i]||0),fr=free[i].length;
+    if(rem<0){err.push(`${S.subs[i].name}: 고정반이 학급 수보다 많습니다.`);return}
+    if(rem===0&&fr>0){err.push(`${S.subs[i].name}: 고정반이 학급을 모두 차지해 남은 학생 ${fr}명이 들어갈 학급이 없습니다.`);return}
+    cons.push(`r${i}: `+PS.map(p=>`k${i}_${p}`).join(' + ')+` = ${rem}`);
+    const cap=Math.max(S.set.max,Math.ceil(fr/Math.max(rem,1))),lo=Math.min(S.set.min,Math.floor(fr/Math.max(rem,1)));
+    PS.forEach(p=>{const kk=fk?(fk[`k${i}_${p}`]||0):0;gen.push(`k${i}_${p}`);bnd.push(fk?`${kk} <= k${i}_${p} <= ${kk}`:`0 <= k${i}_${p} <= ${rem}`);
+      if(!fr){cons.push(`c${i}_${p}: k${i}_${p} = 0`);return}
+      const ld=free[i].map(j=>`x${j}_${i}_${p}`).join(' + ');
+      cons.push(`c${i}_${p}: ${ld} - ${cap} k${i}_${p} <= 0`);if(rem>0&&lo>0)cons.push(`l${i}_${p}: ${ld} - ${lo} k${i}_${p} >= 0`);
+      if(fk){const T=fr/Math.max(rem,1);bnd.push(`0 <= d${i}_${p}`);dobj.push(`d${i}_${p}`);cons.push(`dp${i}_${p}: ${ld} - d${i}_${p} <= ${(T*kk).toFixed(3)}`);cons.push(`dn${i}_${p}: - ${ld.replace(/\+/g,'-')} - d${i}_${p} <= ${(-T*kk).toFixed(3)}`)}})});
+  PS.forEach(p=>cons.push(`s${p}: `+u.subs.map(i=>`k${i}_${p}`).concat(blocks.map((_,bi)=>`y${bi}_${p}`)).join(' + ')+` = ${u.per}`));
+  const lp='Minimize\n obj: '+(dobj.length?dobj.join(' + '):'0 '+(gen[0]||'k0_0'))+'\nSubject To\n '+cons.join('\n ')+'\nBounds\n '+bnd.join('\n ')+'\nGeneral\n '+gen.join(' ')+'\nBinary\n '+bin.join(' ')+'\nEnd';
+  return {err,lp,blocks,free,nbins:bin.length}}
+function pMsg(h){$('pOut').innerHTML=h}
+$('pStop').addEventListener('click',()=>{_workers.forEach(w=>w.terminate());_workers=[];$('pRun').disabled=false;$('pStop').disabled=true;pMsg('<p class="msg err">계산을 중단했어요.</p>')});
+$('pRun').addEventListener('click',()=>{
+  if(!S)return;if(!S.assign){pMsg('<div class="note">먼저 위 6번에서 「자동 배정」으로 이동반을 배정하세요.</div>');return}
+  const units=planUnits(),B=units.map(u=>buildLP(u)),errs=B.flatMap(b=>b.err);
+  if(errs.length){pMsg(`<div class="note"><strong>계산 전에 확인할 점</strong><ul class="steps">${errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`);return}
+  $('pRun').disabled=true;$('pStop').disabled=false;
+  const phase=units.map(()=>1),out1=[];const url=URL.createObjectURL(new Blob([WSRC],{type:'application/javascript'})),t0=Date.now(),state=units.map(()=>'계산 중');_workers=[];let done=0;const out=[];
+  const paint=()=>pMsg(units.map((u,k)=>`<p>${esc(u.sem)}: ${state[k]}${/계산 중|조정 중/.test(state[k])?` (${Math.round((Date.now()-t0)/1000)}초 경과, 변수 ${B[k].nbins}개)`:''}</p>`).join('')+'<p class="small">첫 실행은 계산 도구를 내려받느라 조금 더 걸립니다.</p>');
+  const tick=setInterval(paint,1000);paint();
+  const fail=(k,m)=>{state[k]=m;paint()};
+  const finishAll=()=>{clearInterval(tick);_workers.forEach(w=>w.terminate());_workers=[];$('pRun').disabled=false;$('pStop').disabled=true;
+    if(out.filter(Boolean).length!==units.length){pMsg(units.map((u,k)=>`<p>${esc(u.sem)}: ${state[k]}</p>`).join('')+'<div class="note">해를 찾지 못한 학기가 있습니다. 위 표에서 학급 수·분반 최소/최대 인원을 조정하거나 이동반 구성을 바꿔 다시 시도하세요. 시간 제한을 늘려 보는 것도 방법입니다.</div>');return}
+    try{buildResult(units,B,out);pMsg(units.map((u,k)=>`<p class="ok">${esc(u.sem)}: ${state[k]}</p>`).join('')+'<p class="ok">계산을 마쳤습니다. 아래 「9. 편성 결과 점검·출력」에서 확인하세요.</p>');$('s9').scrollIntoView({behavior:'smooth'})}
+    catch(e){console.error(e);pMsg('<div class="note">결과를 정리하지 못했어요.</div>')}};
+  units.forEach((u,k)=>{const w=new Worker(url);_workers.push(w);
+    w.onmessage=e=>{const d=e.data;const hasK=d.cols&&Object.keys(d.cols).some(c=>c[0]==='k');
+      if(d.error){fail(k,'계산 도구를 실행하지 못했어요 (인터넷 연결을 확인하세요)')}
+      else if(phase[k]===1&&hasK&&/Optimal|Time/.test(d.status)){out1[k]=d.cols;phase[k]=2;state[k]='타임 배정 완료, 분반 인원을 고르게 조정 중';const fk={};Object.keys(d.cols).forEach(n=>{if(n[0]==='k')fk[n]=d.cols[n]});w.postMessage({lp:buildLP(units[k],fk).lp,opts:{time_limit:60,output_flag:false}});paint();return}
+      else if(phase[k]===2){const ok=d.cols&&Object.keys(d.cols).some(c=>c[0]==='x');out[k]=ok?d.cols:out1[k];state[k]=`완료 (${Math.round((Date.now()-t0)/1000)}초${ok?'':', 인원 조정은 건너뜀'})`}
+      else fail(k,d.status==='Infeasible'?'조건을 모두 만족하는 배정이 없습니다':'시간 안에 해를 찾지 못했어요');
+      if(++done===units.length)finishAll();else paint()};
+    w.onerror=()=>{fail(k,'계산 도구를 실행하지 못했어요 (인터넷 연결을 확인하세요)');if(++done===units.length)finishAll()};
+    w.postMessage({lp:B[k].lp,opts:{time_limit:+$('pTL').value||180,output_flag:false}})})});
+function buildResult(units,B,out){
+  const L='ABCDEFGHIJKLMNOP',N=S.studs.length,nb=S.bands.length,pad=n=>String(n).padStart(2,'0');
+  const slotOf=S.studs.map(()=>({})),sec=S.studs.map(()=>({}));
+  units.forEach((u,k)=>{const c=out[k],{blocks,free}=B[k];
+    const ys={};Object.keys(c).forEach(n=>{if(n[0]==='y'){const [bi,p]=n.slice(1).split('_').map(Number);ys[bi]=p}});
+    blocks.forEach((b,bi)=>{const p=ys[bi];b.ids.forEach(j=>{slotOf[j][b.subj]=p;sec[j][b.subj]={sec:`${L[p]}-고정${b.r+1}반`,fixed:true}})});
+    const grp={};Object.keys(c).forEach(n=>{if(n[0]==='x'){const [j,i,p]=n.slice(1).split('_').map(Number);slotOf[j][i]=p;(grp[i+'_'+p]=grp[i+'_'+p]||[]).push(j)}});
+    Object.keys(grp).forEach(key=>{const [i,p]=key.split('_').map(Number),kf=c[`k${i}_${p}`]||1,list=grp[key].slice().sort((a,b)=>(/남/.test(S.studs[a].sex)?0:1)-(/남/.test(S.studs[b].sex)?0:1)||Math.abs(S.assign[S.studs[a].id])-Math.abs(S.assign[S.studs[b].id])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
+      list.forEach((j,q)=>{sec[j][i]={sec:`${L[p]}${q%kf+1}반`,fixed:false}})})});
+  const bandNo=st=>{const a=S.assign[st.id];return a>0?a:nb+(-a)},bandLab=st=>{const a=S.assign[st.id];if(a>0){const b=S.bands[a-1],sb=S.subs[b.subj];return `${S.axis&&S.axis.types[b.type]&&!S.axis.none?S.axis.types[b.type].name+' | ':''}${S.groups[sb.g].sem} ${sb.name}`}return '혼합반 '+String.fromCharCode(65+(-a-1))};
+  const order=S.studs.map((st,j)=>j).sort((a,b)=>bandNo(S.studs[a])-bandNo(S.studs[b])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
+  const seq={},nw={};order.forEach(j=>{const st=S.studs[j],bn=bandNo(st);seq[bn]=(seq[bn]||0)+1;nw[j]=`${(+String(st.id)[0]||2)+1}${pad(bn)}${pad(seq[bn])}`});
+  const studs=S.studs.map((st,j)=>{const o={old:String(st.id),nw:nw[j],name:'',sex:st.sex,band:String(bandNo(st)),fix:bandLab(st),mi:{},sem:{}};
+    units.forEach(u=>{o.sem[u.key]=u.subs.filter(i=>slotOf[j][i]!=null).map(i=>({slot:L[slotOf[j][i]],subj:S.subs[i].name,sec:sec[j][i].sec,fixed:sec[j][i].fixed}));o.mi[u.key]=''});
+    axG().forEach(gk=>{const key=(S.groups[gk].sem.match(/\d+/)||[S.groups[gk].sem])[0],p=st.picks.find(i=>S.subs[i].g===gk);if(p!=null&&o.mi[key]!=null)o.mi[key]=S.subs[p].name});return o});
+  S.res=studs;S.sk=units.map(u=>u.key);R={studs,sk:S.sk,file:'(이 화면에서 계산)'};$('rBox').hidden=false;renderResult();
+  rMsg('이 화면에서 계산한 결과입니다. 이름은 읽지 않았으므로 개별 시간표에 이름이 비어 있고, 신학번은 구학번 순으로 매겼어요.')}
 </script>
 </body>
 </html>
