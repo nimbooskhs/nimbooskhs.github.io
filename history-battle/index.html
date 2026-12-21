@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>전쟁의 달인 (1차 테스트판)</title>
 <meta name="claude:search" content="전쟁의 달인 1차 테스트판. 지역과 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치른다. 동아시아의 한국 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
 <style>
@@ -216,6 +216,72 @@ h1.gt{font-size:clamp(44px,11vw,84px);line-height:1.08;margin:6px 0 4px;letter-s
 .fine label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .mist{animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+
+/* ===== 전투 화면: 승리·패배 조건 접기, 이동 후 메뉴, 모바일 하단 고정 바 ===== */
+html{-webkit-text-size-adjust:100%}
+.board,.btns button,.amenu button,.spells button{touch-action:manipulation}
+.goalbox{margin:6px 0 0}
+.goalbox summary{cursor:pointer;display:inline-block;list-style:none;font-size:13px;color:#f0d37a;border:1px solid #8a6d1a;border-radius:999px;padding:2px 12px}
+.goalbox summary::-webkit-details-marker{display:none}
+.goalbox summary::after{content:" ▾";font-size:11px}
+.goalbox[open] summary::after{content:" ▴"}
+.goalbox .goal2{margin:6px 0 0}
+.dock{display:flex;flex-direction:column;gap:12px}
+.lb{display:block}
+.amenu{position:absolute;z-index:6;padding:5px;background:rgba(18,20,27,.97);border:1px solid #c8a24a;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;max-width:96%}
+.amenu[hidden]{display:none}
+.amenu p{margin:0;padding:0 4px;font-size:12px;color:#ffb4a6;white-space:nowrap;text-align:center}
+.amenu .r{display:flex;gap:4px}
+.amenu button{min-width:54px;min-height:38px;padding:4px 10px;background:#262b38;color:var(--text);border:1px solid #4a4f5e;border-radius:8px;font-size:14px;cursor:pointer}
+.amenu button[data-a=wait]{border-color:#3b5f96;background:#22324d}
+.amenu button[data-a=spell]{border-color:#7a5aa8}
+.amenu button:active{filter:brightness(1.3)}
+
+@media(max-width:899px){
+  body{padding:8px 10px 16px}
+  body:has(#vBattle:not([hidden])){padding-bottom:calc(var(--dockh,220px) + 14px)}
+  .top{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin:0 auto 8px}
+  .tl,.pills{display:contents}
+  h1{font-size:21px;grid-column:1;grid-row:1}
+  #sub{grid-column:1;grid-row:2;font-size:12.5px;margin:0}
+  #bBack{grid-column:2;grid-row:1;justify-self:end;padding:5px 10px;font-size:13px}
+  #turn{grid-column:2;grid-row:2;justify-self:end;padding:3px 10px;font-size:12.5px}
+  #mor{grid-column:1/-1;grid-row:4;justify-self:start}
+  .goalbox{grid-column:1/-1;grid-row:3;margin:4px 0 0}
+  .goalbox .goal2{font-size:12.5px;line-height:1.55}
+  .stage{max-width:640px;margin:0 auto;overflow:visible}
+  .board{min-width:0}
+  .wrap{gap:10px}
+  .side{gap:10px}
+  .log{order:1}
+  .rules{order:2}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:9;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#10121a;border-top:1px solid #3a4150;box-shadow:0 -6px 18px rgba(0,0,0,.55)}
+  .dock .card{padding:8px 10px;border-radius:10px}
+  .dock .hint{font-size:12.5px;min-height:0;line-height:1.4;padding:0 2px}
+  .dock .btns{gap:6px}
+  .dock .btns button{min-height:40px;font-size:14px;border-radius:8px}
+  .dock .spells{max-height:26vh;overflow:auto}
+  .dock .spells button{min-height:38px}
+  #info:has(.nm){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 10px;align-items:center}
+  #info .nm{gap:8px;min-width:0}
+  #info .nm>div:last-child{min-width:0}
+  #info .sw{width:42px;height:42px;border-width:2px}
+  #info .nm b{font-size:15.5px}
+  #info .nm em{margin-left:5px;padding:0 5px;font-size:11px}
+  #info .nm small{font-size:11.5px;line-height:1.35}
+  #info .bars{margin:0;gap:3px}
+  #info .hpline{font-size:12.5px;gap:6px}
+  #info .hpline>span{min-width:1.9em}
+  #info .hpline b{min-width:3.9em}
+  #info .st{grid-column:1/-1;gap:4px}
+  #info .st div{display:flex;justify-content:center;align-items:baseline;gap:4px;padding:3px 2px}
+  #info .st dt{font-size:11px}
+  #info .st dd{font-size:13.5px}
+  #info .sub{grid-column:1/-1;margin:0;font-size:11px;line-height:1.4;letter-spacing:-.02em}
+  #info .note{display:none}
+  #info .lb{display:inline}
+  #info .lb::before{content:" · "}
+}
 .goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
 </style>
 </head>
@@ -275,9 +341,10 @@ h1.gt{font-size:clamp(44px,11vw,84px);line-height:1.08;margin:6px 0 4px;letter-s
 
 <section class="view" id="vBattle" hidden>
 <header class="top">
-  <div>
+  <div class="tl">
     <h1 id="bTitle"></h1>
-    <p id="sub"></p><p class="goal2" id="goal"></p>
+    <p id="sub"></p>
+    <details class="goalbox" id="goalbox"><summary>승리·패배 조건</summary><p class="goal2" id="goal"></p></details>
   </div>
   <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
 </header>
@@ -288,10 +355,12 @@ h1.gt{font-size:clamp(44px,11vw,84px);line-height:1.08;margin:6px 0 4px;letter-s
       <svg class="terrain" id="terrain" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="cells" id="cells"></div>
       <div class="fx" id="fx"></div>
+      <div class="amenu" id="amenu" hidden></div>
     </div>
   </section>
 
   <aside class="side">
+    <div class="dock" id="dock">
     <div class="card" id="info"></div>
     <p class="hint" id="hint"></p>
     <div class="spells" id="spells" hidden></div>
@@ -300,6 +369,7 @@ h1.gt{font-size:clamp(44px,11vw,84px);line-height:1.08;margin:6px 0 4px;letter-s
       <button type="button" id="bSpell">책략</button>
       <button type="button" id="bUndo">취소</button>
       <button type="button" id="bEnd">턴 종료</button>
+    </div>
     </div>
     <div class="card rules">
       <b>전투 규칙</b>
@@ -1686,12 +1756,12 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
-<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><br>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
+<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
     if (S.over) return '전투가 끝났습니다.';
     if (S.phase === 'enemy') return `${BATTLE.side.e}군이 움직이고 있습니다.`;
-    if (S.mode === 'idle') return '행동할 아군을 눌러 선택하세요. 맵은 좌우로 밀어서 볼 수 있습니다. 모든 아군이 행동하면 턴이 넘어갑니다.';
+    if (S.mode === 'idle') return '행동할 아군을 눌러 선택하세요. 모든 아군이 행동하면 턴이 넘어갑니다.';
     if (S.mode === 'spell') {
       if (!S.spell) return '사용할 책략을 고르세요. 책략은 회피와 막기를 무시합니다.';
       const sp = SPELLS.find(s => s.id === S.spell);
@@ -1743,6 +1813,34 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     bSpell.disabled = !(act && S.sel.cls === 'sag');
     bUndo.disabled = !(pl && S.sel);
     bEnd.disabled = !pl;
+    updateMenu();
+  }
+  function updateMenu() {
+    const m = $('amenu'), bd = $('board');
+    const ok = S.phase === 'player' && !S.busy && !S.over && S.sel && S.mode === 'acting';
+    if (!ok) { m.hidden = true; return; }
+    const u = S.sel;
+    m.innerHTML = (S.targets.length ? '<p>붉은 칸의 적을 눌러 공격</p>' : '')
+      + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
+    m.hidden = false;
+    const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
+    const cx = (u.x + 0.5) * cw;
+    const left = Math.max(4, Math.min(bw - mw - 4, cx - mw / 2));
+    const hit = top => {
+      const r1 = { l: left, r: left + mw, t: top, b: top + mh };
+      let n = 0;
+      for (const t of S.targets) {
+        const a = { l: t.x * cw, r: (t.x + 1) * cw, t: t.y * ch, b: (t.y + 1) * ch };
+        if (r1.l < a.r && r1.r > a.l && r1.t < a.b && r1.b > a.t) n++;
+      }
+      return n;
+    };
+    const below = (u.y + 1) * ch + 3, above = u.y * ch - mh - 3;
+    const cand = [];
+    if (below + mh <= bh) cand.push(below);
+    if (above >= 0) cand.push(above);
+    let top = cand.length ? cand.reduce((a, b) => hit(b) < hit(a) ? b : a) : Math.max(0, Math.min(bh - mh, below));
+    m.style.left = left + 'px'; m.style.top = top + 'px';
   }
   function fillRules() {
     const cols = ['inf', 'arc', 'cav', 'sag', 'nav'];
@@ -1781,6 +1879,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     S.pend.length = 0;
     addLog((STORY[id] && STORY[id].log) || '전투 시작.');
     updateSub();
+    $('goalbox').open = window.innerWidth >= 900;
     render();
     const st = $('stage');
     const ps = UNITS.filter(u => u.team === 'p' && !u.res), ax = ps.reduce((a, u) => a + u.x + 0.5, 0) / Math.max(1, ps.length);
@@ -1881,6 +1980,15 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   bSpell.addEventListener('click', openSpell);
   bUndo.addEventListener('click', cancel);
   bEnd.addEventListener('click', endPlayerTurn);
+  $('amenu').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-a]'); if (!b) return;
+    ev.stopPropagation();
+    if (b.dataset.a === 'wait') waitSel(); else if (b.dataset.a === 'spell') openSpell(); else cancel();
+  });
+  const dockEl = $('dock');
+  const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
+  if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
+  window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
   $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready) showRegion(r); });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());

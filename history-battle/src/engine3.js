@@ -230,12 +230,12 @@
     return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
-<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><br>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
+<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
     if (S.over) return '전투가 끝났습니다.';
     if (S.phase === 'enemy') return `${BATTLE.side.e}군이 움직이고 있습니다.`;
-    if (S.mode === 'idle') return '행동할 아군을 눌러 선택하세요. 맵은 좌우로 밀어서 볼 수 있습니다. 모든 아군이 행동하면 턴이 넘어갑니다.';
+    if (S.mode === 'idle') return '행동할 아군을 눌러 선택하세요. 모든 아군이 행동하면 턴이 넘어갑니다.';
     if (S.mode === 'spell') {
       if (!S.spell) return '사용할 책략을 고르세요. 책략은 회피와 막기를 무시합니다.';
       const sp = SPELLS.find(s => s.id === S.spell);
@@ -287,6 +287,34 @@
     bSpell.disabled = !(act && S.sel.cls === 'sag');
     bUndo.disabled = !(pl && S.sel);
     bEnd.disabled = !pl;
+    updateMenu();
+  }
+  function updateMenu() {
+    const m = $('amenu'), bd = $('board');
+    const ok = S.phase === 'player' && !S.busy && !S.over && S.sel && S.mode === 'acting';
+    if (!ok) { m.hidden = true; return; }
+    const u = S.sel;
+    m.innerHTML = (S.targets.length ? '<p>붉은 칸의 적을 눌러 공격</p>' : '')
+      + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
+    m.hidden = false;
+    const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
+    const cx = (u.x + 0.5) * cw;
+    const left = Math.max(4, Math.min(bw - mw - 4, cx - mw / 2));
+    const hit = top => {
+      const r1 = { l: left, r: left + mw, t: top, b: top + mh };
+      let n = 0;
+      for (const t of S.targets) {
+        const a = { l: t.x * cw, r: (t.x + 1) * cw, t: t.y * ch, b: (t.y + 1) * ch };
+        if (r1.l < a.r && r1.r > a.l && r1.t < a.b && r1.b > a.t) n++;
+      }
+      return n;
+    };
+    const below = (u.y + 1) * ch + 3, above = u.y * ch - mh - 3;
+    const cand = [];
+    if (below + mh <= bh) cand.push(below);
+    if (above >= 0) cand.push(above);
+    let top = cand.length ? cand.reduce((a, b) => hit(b) < hit(a) ? b : a) : Math.max(0, Math.min(bh - mh, below));
+    m.style.left = left + 'px'; m.style.top = top + 'px';
   }
   function fillRules() {
     const cols = ['inf', 'arc', 'cav', 'sag', 'nav'];
@@ -325,6 +353,7 @@
     S.pend.length = 0;
     addLog((STORY[id] && STORY[id].log) || '전투 시작.');
     updateSub();
+    $('goalbox').open = window.innerWidth >= 900;
     render();
     const st = $('stage');
     const ps = UNITS.filter(u => u.team === 'p' && !u.res), ax = ps.reduce((a, u) => a + u.x + 0.5, 0) / Math.max(1, ps.length);
@@ -425,6 +454,15 @@
   bSpell.addEventListener('click', openSpell);
   bUndo.addEventListener('click', cancel);
   bEnd.addEventListener('click', endPlayerTurn);
+  $('amenu').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-a]'); if (!b) return;
+    ev.stopPropagation();
+    if (b.dataset.a === 'wait') waitSel(); else if (b.dataset.a === 'spell') openSpell(); else cancel();
+  });
+  const dockEl = $('dock');
+  const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
+  if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
+  window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
   $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready) showRegion(r); });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());

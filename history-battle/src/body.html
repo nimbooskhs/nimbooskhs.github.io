@@ -53,11 +53,12 @@
 
 <section class="view" id="vBattle" hidden>
 <header class="top">
-  <div>
+  <div class="tl">
     <h1 id="bTitle"></h1>
     <p id="sub"></p>
+    <details class="goalbox" id="goalbox"><summary>승리·패배 조건</summary><p class="goal2" id="goal"></p></details>
   </div>
-  <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div><div class="goal" id="goal"></div></div>
+  <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
 </header>
 
 <main class="wrap">
@@ -66,10 +67,12 @@
       <svg class="terrain" id="terrain" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="cells" id="cells"></div>
       <div class="fx" id="fx"></div>
+      <div class="amenu" id="amenu" hidden></div>
     </div>
   </section>
 
   <aside class="side">
+    <div class="dock" id="dock">
     <div class="card" id="info"></div>
     <p class="hint" id="hint"></p>
     <div class="spells" id="spells" hidden></div>
@@ -78,6 +81,7 @@
       <button type="button" id="bSpell">책략</button>
       <button type="button" id="bUndo">취소</button>
       <button type="button" id="bEnd">턴 종료</button>
+    </div>
     </div>
     <div class="card rules">
       <b>전투 규칙</b>
