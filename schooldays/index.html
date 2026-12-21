@@ -570,7 +570,7 @@ function hwpTable(R,term,index,vac){
   tr([H('학년',{cs:8,rs:2}),...[0,1,2,3,4].flatMap(()=>[1,2,3].map(g=>H(g,{rs:2}))),...[0,1,2].map(g=>H(ts(g).c,{rs:2})),H('학년 계',{cs:3})]);
   tr([1,2,3].map(g=>H(g)));
   for(const[n,k]of[['교과수업일수','c'],['교과실제수업일수\n(수업시수 계산)','a'],['행사일수','e'],[`${term}학기 계`,'c']])
-    tr([{t:n,cs:8},...[0,1,2,3,4].flatMap(w=>[0,1,2].map(g=>({t:f(R.day[term-1][w][g][k])}))),{t:satNote(R,term-1,k),cs:3,cp:'2'},...[0,1,2].map(g=>({t:f(ts(g)[k])}))]);
+    tr([{t:n,cs:8},...[0,1,2,3,4].flatMap(w=>[0,1,2].map(g=>({t:f(R.day[term-1][w][g][k]),cp:'2'}))),{t:satNote(R,term-1,k),cs:3,cp:'2'},...[0,1,2].map(g=>({t:f(ts(g)[k])}))]);
   if(term===2){const yr=[0,1,2].map(g=>sum(R.term.map(t=>t[g])));tr([{t:'연간 총계',cs:8},{t:`실제 수업일수  ${yr.map((o,g)=>`${g+1}학년 ${f(o.a)}`).join(' · ')}`,cs:15,cp:'2'},{t:'수업일수',cs:3},...yr.map(o=>({t:o.c}))])}
   tr([{t:'방학',cs:8},{t:vac[term-1],cs:21,left:true}]);
   tr([{t:'기타',cs:8},{t:S.notes[term-1]||'',cs:21,left:true}]);
@@ -597,16 +597,27 @@ async function makeHwpx(){
     const zip=await KG.JSZip.loadAsync(buf);
     let head=await zip.file('Contents/header.xml').async('string');
     const m=head.match(/<hh:paraProperties itemCnt="(\d+)">/),p0=head.match(/<hh:paraPr id="0"[\s\S]*?<\/hh:paraPr>/);
-    if(m&&p0){const n=+m[1];const mk=(id,al)=>p0[0].replace(/id="0"/,`id="${id}"`).replace(/horizontal="[A-Z_]+"/,`horizontal="${al}"`).replace(/<hh:lineSpacing type="PERCENT" value="\d+"\/>/,'<hh:lineSpacing type="PERCENT" value="130"/>');
+    if(m&&p0){const n=+m[1];const mk=(id,al)=>p0[0].replace(/id="0"/,`id="${id}"`).replace(/horizontal="[A-Z_]+"/,`horizontal="${al}"`).replace(/<hh:lineSpacing type="PERCENT" value="\d+"\/>/,'<hh:lineSpacing type="PERCENT" value="110"/>');
       head=head.replace(m[0],`<hh:paraProperties itemCnt="${n+2}">`).replace('</hh:paraProperties>',mk(n,'CENTER')+mk(n+1,'LEFT')+'</hh:paraProperties>');
       zip.file('Contents/header.xml',head);
       const secs=Object.keys(zip.files).filter(k=>/^Contents\/section\d+\.xml$/.test(k));
+      let pbId=null;
       let ti=-1;
       for(const sk of secs){let x=await zip.file(sk).async('string');
         x=x.replace(/<hp:tbl\b[\s\S]*?<\/hp:tbl>/g,tbl=>{ti++;const lefts=new Set((ti===0?t1:t2).left);
           return tbl.replace(/<hp:tc\b[\s\S]*?<\/hp:tc>/g,tc=>{const a=tc.match(/<hp:cellAddr colAddr="(\d+)" rowAddr="(\d+)"\/>/);const id=a&&lefts.has(a[2]+','+a[1])?n+1:n;
             return tc.replace(/vertAlign="[A-Z]+"/,'vertAlign="CENTER"').replace(/paraPrIDRef="0"/g,`paraPrIDRef="${id}"`)})});
-        zip.file(sk,x)}}
+        // 한 학기 = 한 쪽: 여백·칸 높이·칸 안쪽 여백을 줄이고 2학기 앞에서 쪽 나눔
+        x=x.replace(/<hp:margin header="\d+" footer="\d+" gutter="0" left="\d+" right="\d+" top="\d+" bottom="\d+"\/>/,'<hp:margin header="1134" footer="1134" gutter="0" left="2835" right="2835" top="2268" bottom="1701"/>')
+          .replace(/<hp:cellSz width="(\d+)" height="\d+"\/>/g,'<hp:cellSz width="$1" height="850"/>')
+          .replace(/<hp:cellMargin left="\d+" right="\d+" top="\d+" bottom="\d+"\/>/g,'<hp:cellMargin left="85" right="85" top="28" bottom="28"/>');
+        x=x.replace(/<hp:p paraPrIDRef="(\d+)"([^>]*>(?:(?!<\/hp:p>)[\s\S])*?나\. 2학기)/,(all,id,rest)=>{pbId=id;return `<hp:p paraPrIDRef="PB"${rest}`});
+        zip.file(sk,x)}
+      if(pbId!=null){let h2=await zip.file('Contents/header.xml').async('string');const m2=h2.match(/<hh:paraProperties itemCnt="(\d+)">/),src=h2.match(new RegExp(`<hh:paraPr id="${pbId}"[\\s\\S]*?<\\/hh:paraPr>`));
+        if(m2&&src){const nid2=+m2[1];h2=h2.replace(m2[0],`<hh:paraProperties itemCnt="${nid2+1}">`).replace('</hh:paraProperties>',src[0].replace(/id="\d+"/,`id="${nid2}"`).replace(/pageBreakBefore="0"/,'pageBreakBefore="1"')+'</hh:paraProperties>');zip.file('Contents/header.xml',h2);
+          for(const sk of secs){const x=await zip.file(sk).async('string');zip.file(sk,x.replace('paraPrIDRef="PB"',`paraPrIDRef="${nid2}"`))}}
+        else for(const sk of secs){const x=await zip.file(sk).async('string');zip.file(sk,x.replace('paraPrIDRef="PB"',`paraPrIDRef="${pbId}"`))}}
+    }
     const out=await zip.generateAsync({type:'blob',mimeType:'application/hwp+zip',compression:'DEFLATE'});
     await saveFile(`${Y}학년도 학사일정 (${S.school||'학교'}).hwpx`,out,'xMsg');
   }catch(e){console.error(e);msg.textContent='한글 파일을 만들지 못했어요. ('+(e&&e.message||e)+')'}
