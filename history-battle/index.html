@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역사 전투 - 한국사 편</title>
+<meta name="claude:search" content="조조전 방식의 턴제 격자 전술 역사 전투 게임 한국사 편. 고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포 9개 전투. 국가를 고르고 장수들의 대화와 함께 전투를 치른다. PC와 모바일에서 플레이한다.">
+<style>
+:root{--ink:#14161c;--panel:#1d2028;--line:#2c313c;--text:#ebe6d6;--dim:#a19e8c;--blue:#4a82d4;--yellow:#e0b030;--red:#d9503f;--green:#6fd08c;--serif:"Noto Serif KR","Batang",serif;--sans:"Gowun Dodum","Malgun Gothic",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans)}
+body{padding:14px 16px 28px;line-height:1.5;word-break:keep-all}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;max-width:1040px;margin:0 auto 12px}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:.02em;line-height:1.2}
+.top p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.pills{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.turn{font-family:var(--serif);font-weight:600;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;white-space:nowrap}
+.turn.p{color:#b4cff5;border-color:#3b5f96}
+.turn.e{color:#f2a0a0;border-color:#8a3a3a}
+.mor{font-size:12px;color:#f0d37a;border:1px solid #8a6d1a;border-radius:999px;padding:1px 10px}
+.mor[hidden]{display:none}
+
+.wrap{display:flex;flex-direction:column;gap:14px;max-width:1040px;margin:0 auto}
+.stage{width:100%;min-width:0;overflow-x:auto;border-radius:6px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
+@media(min-width:900px){
+  .wrap{flex-direction:row;align-items:flex-start}
+  .stage{flex:0 0 620px;overflow:visible}
+  .side{flex:1}
+}
+.board{position:relative;width:100%;min-width:480px;aspect-ratio:1;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;background:#27322e}
+.terrain{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cells{position:absolute;inset:0;display:grid}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.hint{margin:0;padding:0 2px;min-height:3em;color:var(--text);font-size:15px}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.btns button{background:var(--panel);color:var(--text);border:1px solid #4a4f5e;border-radius:8px;min-height:46px;cursor:pointer;touch-action:manipulation}
+.btns button:disabled{opacity:.35;cursor:default}
+.btns button:focus-visible,.result button:focus-visible,.spells button:focus-visible{outline:2px solid #9fc2f2;outline-offset:2px}
+#bWait{border-color:#3b5f96}
+#bSpell{border-color:#7a5aa8}
+#bEnd{border-color:#8a6d1a}
+.spells{display:grid;gap:6px}
+.spells[hidden]{display:none}
+.spells button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#252a36;color:var(--text);border:1px solid #5b4a82;border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+.spells button b{font-family:var(--serif)}
+.spells button small{color:var(--dim);font-size:12.5px}
+.spells button.on{background:#3a2f5a;border-color:#b69be8}
+.spells button:disabled{opacity:.4;cursor:default}
+.rules{font-size:14px;color:var(--dim)}
+.rules b{color:var(--text);font-family:var(--serif)}
+.rules p{margin:6px 0 0}
+.uleg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0 2px;color:var(--text)}
+.uleg span{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+.uleg em{font-style:normal;color:var(--dim)}
+.uleg img{width:34px;height:34px;display:block}
+.rules details{margin-top:8px}
+.rules summary{cursor:pointer;color:var(--text);padding:4px 0}
+.rules table{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px}
+.rules th,.rules td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+.rules th{color:var(--text);font-weight:600;background:#14161c}
+.log{list-style:none;margin:0;padding:2px 4px;font-size:14px;line-height:1.6;color:var(--dim);max-height:190px;overflow:auto}
+.log li:first-child{color:var(--text)}
+
+.c{position:relative;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05)}
+.c.tW{cursor:default}
+.c.mv::after,.c.tg::after,.c.hl::after{content:"";position:absolute;inset:0;pointer-events:none}
+.c.mv::after{background:rgba(74,130,212,.34);outline:2px solid rgba(130,176,240,.85);outline-offset:-2px}
+.c.tg::after{background:rgba(217,80,63,.4);outline:2px solid rgba(255,130,110,.95);outline-offset:-2px}
+.c.hl::after{background:rgba(111,208,140,.32);outline:2px solid rgba(140,230,170,.95);outline-offset:-2px}
+
+.tok{position:relative;z-index:2;width:98%;aspect-ratio:1}
+.spr{position:absolute;left:0;top:0;width:100%;height:94%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.tok::before{content:"";position:absolute;left:12%;right:12%;bottom:9%;height:15%;border-radius:50%;border:1.5px solid transparent}
+.tok.p::before{background:rgba(74,130,212,.5);border-color:#a9c8f5}
+.tok.e::before{background:rgba(224,176,48,.5);border-color:#f3d77a}
+.tok.hero::before{border:2.5px solid #f2c94c;box-shadow:0 0 0 1.5px #7a5c10}
+.tok.done{filter:saturate(.25) brightness(.7)}
+.tok.sel::before{border-color:#fff;animation:pulse 1.2s ease-in-out infinite}
+.c.tg .tok::before{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+.chip{position:absolute;left:0;top:2%;width:3.6cqw;height:3.6cqw;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#f2c94c;border:1px solid #7a5c10;font-family:var(--serif);font-weight:900;font-size:2.4cqw;line-height:1}
+.hp{position:absolute;left:14%;right:14%;bottom:0;height:4px;border-radius:3px;background:#000b;overflow:hidden;display:block}
+.hp u{display:block;height:100%;text-decoration:none}
+.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:3.9cqw;text-shadow:0 1px 3px #000;animation:rise 1.05s ease-out forwards;white-space:nowrap}
+.pop.dmg{color:#ff8472}
+.pop.cnt{color:#ffd37a}
+.pop.crit{color:#ffe36a;font-size:4.6cqw}
+.pop.miss{color:#cfd8e8}
+.pop.heal{color:#8fe8ac}
+.pop.spl{color:#d9b8ff}
+@keyframes rise{from{opacity:1;transform:translate(-50%,-30%)}to{opacity:0;transform:translate(-50%,-140%)}}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,255,255,.55)}}
+
+.nm{display:flex;align-items:center;gap:12px}
+.nm b{font-family:var(--serif);font-size:18px}
+.nm em{font-style:normal;font-size:12px;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid #8a6d1a;color:#f0d37a}
+.nm small{display:block;color:var(--dim);font-size:13px}
+.sw{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2px solid #4a4f5e}
+.sw.p{background:#2a3f66;border-color:#a9c8f5}
+.sw.e{background:#5a2a2e;border-color:#f3a0a0}
+.sw img{width:92%;height:92%;object-fit:contain;display:block}
+.sw img.p{width:100%;height:100%;object-fit:cover}
+.bars{display:grid;gap:6px;margin:10px 0 8px}
+.hpline{display:flex;align-items:center;gap:10px;font-size:14px}
+.hpline>span{min-width:2.2em}
+.hpline .bar{flex:1;height:8px;border-radius:4px;background:#0009;overflow:hidden}
+.hpline .bar u{display:block;height:100%;text-decoration:none}
+.hpline b{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
+.st div{background:#14161c;border-radius:6px;padding:5px 4px;text-align:center}
+.st dt{font-size:12px;color:var(--dim)}
+.st dd{margin:0;font-family:var(--serif);font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.sub{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.sub b{color:var(--text);font-weight:600}
+.note{margin:6px 0 0;font-size:13px;color:#e8c9ff}
+.muted{margin:0;color:var(--dim);font-size:14px}
+.result{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(8,9,12,.78);padding:16px}
+.result[hidden]{display:none}
+.result .box{background:var(--panel);border:1px solid #4a4f5e;border-radius:14px;padding:26px 30px;text-align:center;max-width:360px}
+.result .big{font-family:var(--serif);font-weight:900;font-size:48px;line-height:1.1;margin:0 0 8px}
+.result .big.win{color:#a9c8f5}
+.result .big.lose{color:#f0a090}
+.result p{margin:0 0 14px;color:var(--dim)}
+.result p.hist{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.result button{background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:46px;padding:0 22px;cursor:pointer}
+.seg{display:flex;gap:4px}.seg button{background:var(--panel);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer}.seg button.on{background:#2a3f66;color:var(--text);border-color:#a9c8f5}
+.view[hidden]{display:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1040px;margin:0 auto 12px}
+.ghost{background:var(--panel);color:var(--text);border:1px solid #4a4f5e;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+.ghost:focus-visible,.cta:focus-visible,.ncard:focus-visible,.bcard:focus-visible,#dlgNext:focus-visible,#dlgSkip:focus-visible{outline:2px solid #9fc2f2;outline-offset:2px}
+.cta{background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:46px;padding:0 22px;cursor:pointer;touch-action:manipulation}
+.title{max-width:760px;margin:6vh auto 0;text-align:center}
+.title h1{font-size:clamp(30px,7vw,48px);margin-bottom:6px}
+.title .tag{color:var(--dim);margin:0 0 26px}
+.ngrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0 0 18px}
+.ncard,.bcard{display:block;width:100%;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);border-left:6px solid var(--c,#4a4f5e);border-radius:10px;padding:14px 16px;cursor:pointer;touch-action:manipulation;font:inherit}
+.ncard b,.bcard b{font-family:var(--serif);font-size:20px;display:block}
+.ncard small,.bcard small{display:block;color:var(--dim);font-size:13.5px;margin-top:4px}
+.ncard .pr{margin-top:8px;font-size:13px;color:#f0d37a}
+.ncard.off,.bcard.off{opacity:.45;cursor:default}
+.soon{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 20px}
+.soon span{border:1px dashed #4a4f5e;border-radius:999px;padding:3px 12px;color:var(--dim);font-size:13px}
+.fine{color:var(--dim);font-size:12.5px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.fine label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.nwrap{max-width:760px;margin:0 auto}
+.nwrap h2{font-family:var(--serif);font-size:clamp(24px,5vw,34px);margin:0 0 4px}
+.nwrap .bg{color:var(--text);margin:10px 0 18px;line-height:1.75;white-space:pre-line}
+.bcard .yr{font-family:var(--serif);color:#f0d37a;font-size:13px}
+.bcard .ok{float:right;color:var(--green);font-size:13px}
+.bcard .lock{float:right;color:var(--dim);font-size:13px}
+.bl{display:grid;gap:10px}
+.flow{border-left:2px solid var(--line);margin:2px 0 2px 14px;padding:6px 0 6px 14px;color:var(--dim);font-size:14px;line-height:1.7}
+.goal{margin:6px 0 0;font-size:13px;color:#f0d37a;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.goal span{border:1px solid #8a6d1a;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.goal span.lose{color:#f2a0a0;border-color:#8a3a3a}
+.ov{position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:rgba(8,9,12,.82);padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+.ov .box{background:var(--panel);border:1px solid #4a4f5e;border-radius:14px;padding:22px 24px;max-width:520px;width:100%}
+.ov h2{font-family:var(--serif);margin:0 0 4px;font-size:26px}
+.ov .yr{color:#f0d37a;font-size:14px;margin:0 0 10px}
+.ov p{margin:8px 0;line-height:1.7}
+.ov .cond{display:grid;gap:6px;margin:12px 0}
+.ov .cond div{border-radius:8px;padding:8px 12px;font-size:14.5px}
+.ov .cw{background:#1f3350;border:1px solid #3b5f96}
+.ov .cl{background:#4a2428;border:1px solid #8a3a3a}
+.ov .hist{font-size:13.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}
+.ov .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dlg{position:fixed;left:0;right:0;bottom:0;z-index:14;padding:10px;display:flex;justify-content:center;background:linear-gradient(transparent,rgba(8,9,12,.72) 40%)}
+.dlg[hidden]{display:none}
+.dbox{width:100%;max-width:720px;background:#171a22;border:1px solid #5a5f70;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;cursor:pointer}
+.dbox .pt{width:76px;height:76px;border-radius:50%;overflow:hidden;border:2px solid #a9c8f5;background:#2a3f66;display:grid;place-items:center}
+.dbox .pt.e{border-color:#f3a0a0;background:#5a2a2e}
+.dbox .pt img{width:100%;height:100%;object-fit:cover}
+.dbox .pt img.s{width:88%;height:88%;object-fit:contain}
+.dbox .nn{font-family:var(--serif);font-weight:900;font-size:17px}
+.dbox .nn small{font-weight:400;color:var(--dim);margin-left:8px;font-size:12px}
+.dbox .tx{margin:4px 0 0;line-height:1.7;font-size:16px;min-height:3.4em}
+.dbox .tx.nar{font-style:italic;color:#d7d2c0}
+.dbox .ft{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:12.5px}
+.dbox .ft button{background:none;border:1px solid #4a4f5e;color:var(--text);border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer}
+.fic{color:#c9b8ff}
+.goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
+</style>
+</head>
+<body>
+<section class="view" id="vTitle">
+  <div class="title">
+    <h1>역사 전투</h1>
+    <p class="tag">조조전 방식의 턴제 격자 전술 · 한국사 편 (1차 시험판)</p>
+    <p class="muted" style="margin-bottom:12px">나라를 고르고, 그 나라의 역사 속 세 전투를 차례로 치릅니다.</p>
+    <div class="ngrid" id="nGrid"></div>
+    <div class="soon"><span>중국사 (준비 중)</span><span>세계사 (준비 중)</span><span>신장수 만들기 (한국사 + 중국사 클리어 후)</span></div>
+    <div class="fine">
+      <label><input type="checkbox" id="openAll"> 모든 전투 열어 두기 (시험용)</label>
+      <button type="button" class="ghost" id="resetSave">기록 지우기</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="vNation" hidden>
+  <div class="nav"><button type="button" class="ghost" id="nBack">← 나라 선택</button><span class="muted" id="nProg"></span></div>
+  <div class="nwrap">
+    <h2 id="nName"></h2>
+    <p class="bg" id="nBg"></p>
+    <div class="bl" id="bList"></div>
+  </div>
+</section>
+
+<section class="view" id="vBattle" hidden>
+<header class="top">
+  <div>
+    <h1 id="bTitle"></h1>
+    <p id="sub"></p><p class="goal2" id="goal"></p>
+  </div>
+  <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
+</header>
+
+<main class="wrap">
+  <section class="stage" id="stage" aria-label="전장">
+    <div class="board" id="board">
+      <svg class="terrain" id="terrain" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="cells" id="cells"></div>
+      <div class="fx" id="fx"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="info"></div>
+    <p class="hint" id="hint"></p>
+    <div class="spells" id="spells" hidden></div>
+    <div class="btns">
+      <button type="button" id="bWait">대기</button>
+      <button type="button" id="bSpell">책략</button>
+      <button type="button" id="bUndo">취소</button>
+      <button type="button" id="bEnd">턴 종료</button>
+    </div>
+    <div class="card rules">
+      <b>전투 규칙</b>
+      <div class="uleg">
+        <span><img src="assets/units/inf-sil.svg" alt="">보병</span><em>›</em>
+        <span><img src="assets/units/arc-sil.svg" alt="">궁병</span><em>›</em>
+        <span><img src="assets/units/cav-sil.svg" alt="">기병</span><em>›</em>
+        <span><img src="assets/units/inf-sil.svg" alt="">보병</span>
+      </div>
+      <p>강한 쪽은 피해가 30% 늘고, 약한 쪽은 25% 줄어듭니다. 책사와 전함은 상성이 없습니다. 배 위(대하)에서는 모든 부대의 상성이 사라집니다.</p>
+      <p>공격할 때마다 확률로 치명타(1.5배), 상대의 회피(피해 0), 막기(피해 절반)가 나옵니다. 책략은 회피와 막기를 무시합니다.</p>
+      <p>대하(큰 강·바다)에 들어간 보병·궁병·기병·책사는 자동으로 배를 탑니다. 배에서는 지형 방어가 없고 이동이 느립니다. 육지에 오르면 원래대로 돌아옵니다. 전함은 대하와 여울에서만 움직입니다.</p>
+      <details><summary>병종별 지형 이동 비용</summary><div id="costTable"></div></details>
+      <details><summary>책략 종류</summary><div id="spellTable"></div></details>
+    </div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </aside>
+</main>
+</section>
+
+<div class="ov" id="brief" hidden>
+  <div class="box">
+    <h2 id="brTitle"></h2>
+    <p class="yr" id="brYear"></p>
+    <p id="brIntro"></p>
+    <div class="cond"><div class="cw" id="brWin"></div><div class="cl" id="brLose"></div></div>
+    <p class="hist" id="brHist"></p>
+    <div class="row"><button type="button" class="cta" id="brGo">전투 시작</button><button type="button" class="ghost" id="brBack">목록으로</button></div>
+  </div>
+</div>
+
+<div class="result" id="result" hidden>
+  <div class="box">
+    <p class="big" id="rBig"></p>
+    <p id="rMsg"></p>
+    <p class="hist" id="rHist"></p>
+    <p class="hist" id="rFlow" hidden></p>
+    <div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button type="button" id="rNext" hidden>다음 전투</button>
+      <button type="button" id="rAgain">다시 하기</button>
+      <button type="button" class="ghost" id="rList">목록으로</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" hidden>
+  <div class="dbox" id="dlgBox" role="dialog" aria-label="대화">
+    <div class="pt" id="dlgPt"></div>
+    <div><div class="nn" id="dlgName"></div><p class="tx" id="dlgTx"></p></div>
+    <div class="ft"><span id="dlgPos"></span><span><button type="button" id="dlgSkip">건너뛰기</button> <button type="button" id="dlgNext">다음 ▶</button></span></div>
+  </div>
+</div>
+
+<script>
+(() => {
+/* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
+const FAC = { sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군' };
+const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함' };
+// 5능력치 [통솔, 무력, 지력, 민첩, 행운]. n 보통, e 정예, w 지친 병사
+const Q = {
+  n: { inf:[64,62,25,45,30], arc:[50,62,30,55,30], cav:[60,64,30,60,30], sag:[45,35,72,55,35], nav:[58,58,30,45,30] },
+  e: { inf:[92,80,25,50,35], arc:[62,78,30,55,30], cav:[80,76,30,62,30], sag:[50,40,78,55,35], nav:[78,72,30,45,30] },
+  w: { inf:[52,52,25,45,25], arc:[42,52,30,50,25], cav:[50,54,30,55,25], sag:[40,30,60,50,30], nav:[48,48,30,40,25] }
+};
+// 장수 (능력치는 사료를 바탕으로 한 시험판 초안)
+const H = {
+  ys:  { name:'김유신', ch:'유', fac:'sil', cls:'cav', st:[90,86,78,72,70], kind:'divine', sprite:'kimyusin' },
+  hs:  { name:'김흠순', ch:'흠', fac:'sil', cls:'inf', st:[74,78,60,60,50] },
+  pi:  { name:'김품일', ch:'품', fac:'sil', cls:'inf', st:[74,72,62,55,50] },
+  bg:  { name:'김반굴', ch:'굴', fac:'sil', cls:'cav', st:[55,70,40,70,40], hwarang:true },
+  gc:  { name:'김관창', ch:'창', fac:'sil', cls:'cav', st:[45,68,35,78,60], hwarang:true },
+  kmr: { name:'김무력', ch:'무', fac:'sil', cls:'cav', st:[88,86,62,65,75], kind:'cmd' },
+  dodo:{ name:'도도',   ch:'도', fac:'sil', cls:'inf', st:[50,72,35,70,55] },
+  wd:  { name:'우덕',   ch:'덕', fac:'sil', cls:'inf', st:[66,62,60,50,40] },
+  tj:  { name:'탐지',   ch:'탐', fac:'sil', cls:'arc', st:[65,60,58,50,40] },
+  kim: { name:'김인문', ch:'문', fac:'sil', cls:'inf', st:[78,66,78,60,60], kind:'cmd' },
+  sd:  { name:'시득',   ch:'득', fac:'sil', cls:'nav', st:[76,74,66,72,68] },
+  gb:  { name:'계백',   ch:'계', fac:'bae', cls:'inf', st:[90,96,60,60,40], kind:'last', sprite:'gyebaek' },
+  cs:  { name:'충상',   ch:'충', fac:'bae', cls:'inf', st:[68,64,72,50,40] },
+  sy:  { name:'상영',   ch:'상', fac:'bae', cls:'arc', st:[72,72,50,58,40] },
+  sw:  { name:'성왕',   ch:'성', fac:'bae', cls:'cav', st:[78,70,72,60,20], kind:'guard' },
+  gch: { name:'근초고왕', ch:'초', fac:'bae', cls:'cav', st:[92,80,85,70,90], kind:'cmd' },
+  gg:  { name:'근구수', ch:'구', fac:'bae', cls:'cav', st:[82,84,70,78,75] },
+  sg:  { name:'사기',   ch:'기', fac:'bae', cls:'sag', st:[55,60,80,75,50] },
+  mgh: { name:'막고해', ch:'해', fac:'bae', cls:'sag', st:[60,50,88,50,50] },
+  ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
+  ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
+  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', st:[95,82,88,76,85], kind:'wall' },
+  gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
+  ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
+  nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', st:[76,76,62,60,20], kind:'guard' },
+  ns:  { name:'연남산', ch:'산', fac:'gog', cls:'inf', st:[60,50,60,50,35] },
+  ssn: { name:'신성',   ch:'신', fac:'gog', cls:'sag', st:[40,30,55,50,40] },
+  ujm: { name:'우중문', ch:'중', fac:'sui', cls:'cav', st:[78,70,75,60,30] },
+  ums: { name:'우문술', ch:'술', fac:'sui', cls:'inf', st:[70,68,62,50,35] },
+  tt:  { name:'당 태종', ch:'종', fac:'tang', cls:'cav', st:[92,82,88,70,70], kind:'cmd' },
+  jsm: { name:'장손무기', ch:'손', fac:'tang', cls:'sag', st:[70,40,86,50,65] },
+  ljs: { name:'이세적', ch:'적', fac:'tang', cls:'cav', st:[90,78,88,65,80], kind:'cmd' },
+  lig: { name:'유인궤', ch:'궤', fac:'tang', cls:'sag', st:[88,60,90,60,75], kind:'guard' },
+  sis: { name:'손인사', ch:'사', fac:'tang', cls:'nav', st:[80,74,70,66,70] },
+  lwn: { name:'유인원', ch:'원', fac:'tang', cls:'nav', st:[72,60,72,55,60] },
+  sir: { name:'설인귀', ch:'귀', fac:'tang', cls:'nav', st:[86,95,60,80,50], kind:'valor' },
+  by:  { name:'부여풍', ch:'풍', fac:'bur', cls:'inf', st:[60,55,45,55,20] },
+  jss: { name:'지수신', ch:'신', fac:'bur', cls:'arc', st:[74,72,60,60,50] },
+  abe: { name:'아베노히라부', ch:'아', fac:'wa', cls:'nav', st:[70,68,50,60,35] },
+  ech: { name:'에치노타쿠쓰', ch:'에', fac:'wa', cls:'nav', st:[64,70,40,60,25] }
+};
+const PORT_IDS = Object.keys(H);
+
+let _n = 0;
+const tr = (team, fac, cls, x, y, q = 'n', o = {}) =>
+  ({ id: 't' + (++_n), name: (o.nm || FAC[fac] + ' ' + (cls === 'sag' ? '군사' : CN[cls])), fac, team, cls, st: Q[q][cls], x, y, ...o });
+const hr = (team, id, x, y, o = {}) => ({ id, ...H[id], team, x, y, ...o });
+const P = (...a) => tr('p', ...a);
+const E = (...a) => tr('e', ...a);
+const HOLD = (aggro = 0, until = 99) => ({ hold: true, holdUntil: until, aggro });
+const RES = (at, wave, msg) => ({ res: true, at, wave, msg });
+
+const BATTLES = {};
+
+/* ---------- 고구려 1: 살수대첩 (612) ---------- */
+BATTLES.gog_salsu = {
+  id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
+  map: [
+    "..F....F....",
+    ".F......M...",
+    "....F.......",
+    "..........F.",
+    ".F..........",
+    "............",
+    "WWwWWWWWwWWW",
+    "WWwWWWWWwWWW",
+    "WWwWWWWWwWWW",
+    "............",
+    "..F....F....",
+    "............"
+  ],
+  mode: 'rout', limit: 9, maxEscape: 5, exitY: 11,
+  goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 5부대 이하일 때)',
+  goalLose: '수군 6부대가 남쪽 끝으로 달아나거나, 을지문덕이 쓰러지거나, 9턴이 지나면 패배',
+  units: [
+    hr('p','ejm',5,1,{ leader:true }),
+    P('gog','cav',3,2), P('gog','cav',8,2), P('gog','cav',6,2), P('gog','inf',4,2), P('gog','inf',7,1), P('gog','inf',2,1),
+    P('gog','arc',9,1), P('gog','arc',5,2), P('gog','sag',6,1),
+    hr('e','ujm',6,4,{ leader:true, flee:true }), hr('e','ums',5,4,{ flee:true }),
+    E('sui','inf',4,3,'w',{ flee:true }), E('sui','inf',7,3,'w',{ flee:true }), E('sui','inf',3,4,'w',{ flee:true }), E('sui','inf',8,4,'w',{ flee:true }),
+    E('sui','arc',5,3,'w',{ flee:true }), E('sui','arc',6,3,'w',{ flee:true }), E('sui','arc',2,5,'w',{ flee:true }), E('sui','arc',9,5,'w',{ flee:true }),
+    E('sui','cav',4,5,'w',{ flee:true }), E('sui','cav',7,5,'w',{ flee:true })
+  ]
+};
+
+/* ---------- 고구려 2: 안시성 (645) ---------- */
+BATTLES.gog_ansi = {
+  id: 'gog_ansi', nation: 'gog', title: '안시성 전투', year: '645년', side: { p: '고구려', e: '당' },
+  map: [
+    "..F....F....",
+    "............",
+    ".F..........",
+    "....MM....F.",
+    "....M.......",
+    "..XXXGGXXX..",
+    "..XKKKKKKX..",
+    "..X......X..",
+    "..X..F...X..",
+    "..X......X..",
+    "..XXXXXXXX..",
+    "............"
+  ],
+  mode: 'survive', maxTurn: 12,
+  goalWin: '12턴 동안 안시성을 지켜내기',
+  goalLose: '안시성주가 쓰러지거나, 고구려군이 전멸하면 패배',
+  units: [
+    hr('p','asj',6,8,{ leader:true }),
+    P('gog','arc',3,6), P('gog','arc',4,6), P('gog','arc',7,6), P('gog','arc',8,6),
+    P('gog','inf',5,6,'e'), hr('p','gys',5,7), hr('p','ghj',6,7), P('gog','inf',4,7), P('gog','inf',7,7),
+    P('gog','cav',5,9), P('gog','cav',7,9), P('gog','sag',5,8),
+    hr('e','tt',5,1,{ ...HOLD(0, 1) }), hr('e','jsm',6,0),
+    E('tang','inf',3,2), E('tang','inf',7,2), E('tang','inf',8,2), E('tang','inf',4,2),
+    E('tang','arc',5,2), E('tang','arc',6,2), E('tang','arc',9,3),
+    E('tang','inf',3,1,'n',{ ...RES(3, 2, '당군의 두 번째 부대가 성벽 앞에 도착했다!') }), E('tang','inf',8,1,'n',RES(3,2)), E('tang','cav',6,1,'n',RES(3,2)),
+    E('tang','inf',2,2,'n',RES(5,3,'당군이 토산을 쌓으며 새 부대를 보냈다!')), E('tang','inf',9,2,'n',RES(5,3)), E('tang','arc',4,3,'n',RES(5,3)), E('tang','arc',5,3,'n',RES(5,3)),
+    E('tang','inf',3,0,'e',RES(7,4,'당 태종의 정예가 총공격에 나섰다!')), E('tang','inf',8,0,'e',RES(7,4)), E('tang','inf',9,1,'e',RES(7,4)), E('tang','arc',4,1,'n',RES(7,4)),
+    E('tang','cav',5,0,'e',RES(9,5,'당군의 마지막 총공세다!')), E('tang','cav',7,0,'e',RES(9,5)), E('tang','inf',2,1,'n',RES(9,5)), E('tang','inf',9,0,'n',RES(9,5))
+  ]
+};
+
+/* ---------- 고구려 3: 평양성 (668) ---------- */
+BATTLES.gog_pyeongyang = {
+  id: 'gog_pyeongyang', nation: 'gog', title: '평양성 전투', year: '668년', side: { p: '고구려', e: '당·신라' },
+  map: [
+    "............",
+    ".F.......F..",
+    "............",
+    "..XXXGGXXX..",
+    "..XKKKKKKX..",
+    "..X......X..",
+    "..X..MM..X..",
+    "..X......X..",
+    "..XXXXXXXX..",
+    "............",
+    ".F........F.",
+    "............"
+  ],
+  mode: 'survive', maxTurn: 12,
+  events: [{ turn: 8, tiles: [[5, 8, 'G']], msg: '승려 신성이 남쪽 성문을 열어 버렸다! 남문이 뚫렸다.' }],
+  goalWin: '12턴 동안 평양성을 지켜내기',
+  goalLose: '연남건이 쓰러지거나, 고구려군이 전멸하면 패배',
+  units: [
+    hr('p','nk',6,6,{ leader:true }), hr('p','ns',5,5), hr('p','ssn',6,7),
+    P('gog','inf',3,5), P('gog','inf',8,5), P('gog','inf',5,4,'e'),
+    P('gog','arc',3,4), P('gog','arc',4,4), P('gog','arc',7,4), P('gog','arc',8,4),
+    P('gog','cav',4,6), P('gog','cav',7,6),
+    hr('e','ljs',5,1,{ leader:false }),
+    E('tang','inf',3,1), E('tang','inf',4,2), E('tang','inf',7,2), E('tang','inf',8,1),
+    E('tang','arc',5,0), E('tang','arc',6,2), E('tang','arc',9,2), E('tang','sag',6,0),
+    E('tang','inf',3,0,'n',RES(3,2,'당군의 증원이 북쪽에 도착했다!')), E('tang','inf',8,0,'n',RES(3,2)), E('tang','arc',5,1,'n',RES(3,2)),
+    hr('e','kim',9,9,RES(4,3,'김인문이 이끄는 신라군이 남쪽에 나타났다!')), E('sil','inf',7,10,'n',RES(4,3)), E('sil','inf',4,10,'n',RES(4,3)), E('sil','arc',6,10,'n',RES(4,3)), E('sil','cav',5,9,'n',RES(4,3)),
+    E('tang','inf',2,0,'e',RES(6,4,'당군의 정예가 성문 앞에 몰려왔다!')), E('tang','inf',9,0,'e',RES(6,4)), E('tang','cav',6,1,'n',RES(6,4))
+  ]
+};
+
+/* ---------- 백제 1: 평양성 (371) ---------- */
+BATTLES.bae_pyeongyang = {
+  id: 'bae_pyeongyang', nation: 'bae', title: '평양성 전투', year: '371년', side: { p: '백제', e: '고구려' },
+  map: [
+    "..XXXXXXXX..",
+    "..XKKKKKKX..",
+    "..X......X..",
+    "..XXXGGXXX..",
+    "............",
+    ".F....M..F..",
+    "............",
+    "WWwWWWWwWWwW",
+    "WWwWWWWwWWwW",
+    "............",
+    "..F.....F...",
+    "............"
+  ],
+  mode: 'leader', limit: 14,
+  goalWin: '고구려의 고국원왕을 쓰러뜨리기',
+  goalLose: '근초고왕이 쓰러지거나, 백제군이 전멸하거나, 14턴이 지나면 패배',
+  units: [
+    hr('p','gch',6,10,{ leader:true }), hr('p','gg',4,10), hr('p','sg',5,11), hr('p','mgh',7,11),
+    P('bae','inf',3,10), P('bae','inf',5,9), P('bae','inf',8,10),
+    P('bae','arc',4,11), P('bae','arc',8,11), P('bae','arc',6,11),
+    P('bae','cav',2,10), P('bae','cav',9,10),
+    hr('e','ggw',6,2,{ leader:true, ...HOLD(4) }),
+    E('gog','inf',4,2,'n',HOLD(4)), E('gog','inf',5,2,'n',HOLD(4)), E('gog','inf',7,2,'n',HOLD(4)), E('gog','inf',8,2,'n',HOLD(4)),
+    E('gog','arc',3,1,'n',HOLD(4)), E('gog','arc',5,1,'n',HOLD(4)), E('gog','arc',7,1,'n',HOLD(4)), E('gog','arc',8,1,'n',HOLD(4)),
+    E('gog','cav',4,5,'n',HOLD(5)), E('gog','cav',8,5,'n',HOLD(5)), E('gog','inf',5,4,'n',HOLD(5)), E('gog','inf',6,4,'n',HOLD(5)), E('gog','inf',3,4,'e',HOLD(5)), E('gog','inf',9,4,'e',HOLD(5))
+  ]
+};
+
+/* ---------- 황산벌: 지형 공통 ---------- */
+const HWS_MAP = [
+  "F.M..MM..M.F",
+  ".FM..MM..MF.",
+  "..F..FF..F..",
+  "D...D...D..D",
+  "............",
+  "WWwWWwWWWwWW",
+  "...F...F....",
+  ".F....D.....",
+  "............",
+  "..F.....F...",
+  "............",
+  "............"
+];
+const HWS_BAE = (team, hold) => [
+  hr(team,'gb',6,1,{ leader:true, ...(hold ? HOLD(0,5) : {}) }),
+  hr(team,'cs',2,1,hold ? HOLD(0,5) : {}), hr(team,'sy',9,1,hold ? HOLD(0,5) : {}),
+  ...[['inf',5,2],['inf',6,2],['inf',9,2],['arc',5,1],['arc',2,0],['inf',3,1],['arc',10,2],...(hold ? [['inf',4,2],['arc',8,1]] : [])].map(([c, x, y]) => tr(team,'bae',c,x,y,'e',{ name:'결사대 ' + CN[c], ...(hold ? HOLD(0,5) : {}) }))
+];
+
+/* ---------- 백제 2: 황산벌 (660, 백제판) ---------- */
+BATTLES.bae_hws = {
+  id: 'bae_hws', nation: 'bae', title: '황산벌 전투', year: '660년', side: { p: '백제', e: '신라' },
+  map: HWS_MAP, mode: 'waves', maxTurn: 12, goalWaves: 4,
+  goalWin: '신라군의 4차 공세를 막아내거나 12턴 버티기',
+  goalLose: '계백이 쓰러지거나, 백제군이 전멸하면 패배',
+  units: [
+    ...HWS_BAE('p', false),
+    hr('e','pi',9,10,RES(1,1,'신라군의 1차 공세가 몰려온다!')), E('sil','inf',8,10,'n',RES(1,1)), E('sil','inf',3,10,'n',RES(1,1)), E('sil','inf',5,10,'n',RES(1,1)), E('sil','arc',7,11,'n',RES(1,1)),
+    hr('e','hs',2,10,RES(3,2,'신라군의 2차 공세가 몰려온다!')), E('sil','inf',4,10,'n',RES(3,2)), E('sil','inf',6,10,'n',RES(3,2)), E('sil','arc',4,11,'n',RES(3,2)),
+    hr('e','bg',6,10,RES(5,3,'신라군의 3차 공세가 몰려온다! 화랑 반굴이 앞장선다.')), E('sil','cav',5,10,'n',RES(5,3)), E('sil','inf',4,10,'n',RES(5,3)),
+    hr('e','gc',6,11,RES(7,4,'신라군의 4차 공세가 몰려온다! 화랑 관창이 앞장선다.')), E('sil','cav',5,11,'n',RES(7,4)), E('sil','inf',4,10,'n',RES(7,4)), E('sil','arc',7,11,'n',RES(7,4)),
+    hr('e','ys',5,11,{ leader:true, ...RES(9,5,'김유신이 직접 군을 이끌고 나타났다!') }), E('sil','inf',6,10,'n',RES(9,5)), E('sil','inf',4,10,'n',RES(9,5))
+  ]
+};
+
+/* ---------- 백제 3: 백강 (663) ---------- */
+const SEA = [
+  "..FwBBBBBBBB",
+  "..DwBBBBwBBB",
+  "...wBBBBBBBB",
+  "..FwBBBBBBBB",
+  "...wBBwBBBBB",
+  "..DwBBBBBBBB",
+  "...wBBBBBBwB",
+  "..FwBBBBBBBB",
+  "...wBBBBBBBB",
+  "..DwBBwBBBBB",
+  "...wBBBBBBBB",
+  "..FwBBBBBBBB"
+];
+BATTLES.bae_baekgang = {
+  id: 'bae_baekgang', nation: 'bae', title: '백강 전투', year: '663년', side: { p: '백제 부흥군·왜', e: '당' },
+  map: SEA, mode: 'leader', limit: 10,
+  goalWin: '당의 수군 지휘관 유인궤를 쓰러뜨리기',
+  goalLose: '부여풍이 쓰러지거나, 부흥군·왜군이 전멸하거나, 10턴이 지나면 패배',
+  units: [
+    hr('p','by',2,5,{ leader:true }), hr('p','abe',5,3), hr('p','ech',5,8), hr('p','jss',1,4),
+    P('wa','nav',5,1), P('wa','nav',5,5), P('wa','nav',5,10), P('wa','nav',4,3), P('bur','nav',3,8),
+    P('bur','inf',1,3), P('bur','inf',1,8), P('bur','arc',2,4), P('bur','arc',2,7),
+    hr('e','lig',10,5,{ leader:true, ...HOLD(4, 4) }), hr('e','sis',9,5,HOLD(4, 4)), hr('e','lwn',10,9,HOLD(4, 4)),
+    E('tang','nav',9,2,'e',HOLD(4,4)), E('tang','nav',9,4,'e',HOLD(4,4)), E('tang','nav',9,6,'e',HOLD(4,4)), E('tang','nav',9,8,'e',HOLD(4,4)), E('tang','nav',10,3,'e',HOLD(4,4)), E('tang','nav',10,7,'e',HOLD(4,4)), E('tang','nav',8,3,'e',HOLD(4,4)), E('tang','nav',8,7,'e',HOLD(4,4)), E('tang','nav',10,11,'e',HOLD(4,4)),
+    E('tang','arc',10,1,'n',HOLD(4,4)), E('tang','arc',10,10,'n',HOLD(4,4))
+  ]
+};
+
+/* ---------- 신라 1: 관산성 (554) ---------- */
+BATTLES.sil_gwansan = {
+  id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
+  map: [
+    "MM..F.....MM",
+    "M..FF....FFM",
+    "...F....F...",
+    "F....DD....F",
+    "..F.......F.",
+    "............",
+    ".F..F..F..F.",
+    "............",
+    "..F...F...F.",
+    ".F........F.",
+    "............",
+    "............"
+  ],
+  mode: 'leader', limit: 12,
+  goalWin: '백제의 성왕을 쓰러뜨리기',
+  goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
+  units: [
+    hr('p','dodo',8,2), hr('p','wd',3,2), hr('p','tj',5,1), P('sil','inf',2,3), P('sil','inf',9,3), P('sil','arc',4,3), P('sil','cav',6,3),
+    hr('p','kmr',5,11,{ leader:true, ...RES(4, 0, '신주 군주 김무력이 구원군을 이끌고 도착했다!') }), P('sil','inf',4,11,'n',RES(4,0)), P('sil','inf',6,11,'n',RES(4,0)), P('sil','cav',5,10,'n',RES(4,0)),
+    hr('e','sw',6,7,{ leader:true }), E('bae','inf',5,7), E('bae','inf',7,7), E('bae','arc',6,8), E('bae','cav',6,6),
+    E('bae','inf',2,9), E('bae','inf',1,8), E('bae','cav',10,8), E('bae','inf',3,8), E('bae','arc',2,7), E('bae','inf',9,9), E('bae','arc',8,8), E('bae','cav',9,7), E('bae','inf',4,9), E('bae','arc',7,9)
+  ]
+};
+
+/* ---------- 신라 2: 황산벌 (660, 신라판) ---------- */
+BATTLES.sil_hws = {
+  id: 'sil_hws', nation: 'sil', title: '황산벌 전투', year: '660년', side: { p: '신라', e: '백제' },
+  map: HWS_MAP, mode: 'leader',
+  goalWin: '백제의 계백을 쓰러뜨리기',
+  goalLose: '김유신이 쓰러지거나, 신라군이 전멸하면 패배',
+  units: [
+    hr('p','ys',5,10,{ leader:true }), hr('p','hs',2,10), hr('p','pi',9,10), hr('p','bg',4,9), hr('p','gc',7,9),
+    P('sil','inf',3,10), P('sil','inf',8,10), P('sil','arc',4,11), P('sil','arc',7,11), P('sil','sag',5,11),
+    ...HWS_BAE('e', true)
+  ]
+};
+
+/* ---------- 신라 3: 기벌포 (676) ---------- */
+const GIBOL = [
+  "..BBBBBBBBBB",
+  ".DBBBBBwBBBB",
+  ".DBBBBBBBBBB",
+  "..BBwBBBBBBB",
+  ".DBBBBBBBBwB",
+  ".DBBBBBBBBBB",
+  "..BBBwBBBBBB",
+  ".DBBBBBBBBBB",
+  ".DBBBBBBwBBB",
+  "..BBBBBBBBBB",
+  ".DBBBBBBBBBB",
+  "..BBBBBBBBBB"
+];
+BATTLES.sil_gibolpo = {
+  id: 'sil_gibolpo', nation: 'sil', title: '기벌포 전투', year: '676년', side: { p: '신라', e: '당' },
+  map: GIBOL, mode: 'leader', limit: 12,
+  goalWin: '당의 수군 총사령 설인귀를 쓰러뜨리기',
+  goalLose: '시득이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
+  units: [
+    hr('p','sd',2,5,{ leader:true }), P('sil','nav',3,3,'e'), P('sil','nav',4,5,'e'), P('sil','nav',3,7), P('sil','nav',3,9), P('sil','nav',2,3), P('sil','nav',2,8),
+    P('sil','arc',0,3), P('sil','arc',0,8), P('sil','inf',1,5), P('sil','inf',0,6),
+    hr('e','sir',10,6,{ leader:true }), E('tang','nav',9,2), E('tang','nav',9,4,'e'), E('tang','nav',9,8), E('tang','nav',10,3), E('tang','nav',10,9),
+    E('tang','arc',10,5), E('tang','arc',10,7),
+    E('tang','nav',11,4,'n',RES(5,1,'당의 증원 함대가 동쪽에서 나타났다!')), E('tang','nav',11,8,'n',RES(5,1))
+  ]
+};
+
+const NATIONS = [
+  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
+  { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
+  { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
+];
+
+/* =====================  시나리오와 대사 (사용자와 함께 고쳐 쓰는 파일)  =====================
+   N(글)         : 해설
+   D(장수id, 글) : 장수 대사 (사료를 바탕으로 한 창작 대사입니다)
+   F(장수id, 글) : 야사·전승에 기댄 가상 대사 (화면에 '가상 대사' 표시)                       */
+const N = t => ({ t });
+const D = (w, t) => ({ w, t });
+const F = (w, t) => ({ w, t, fic: true });
+
+const NATION_STORY = {
+  gog: {
+    tag: '수와 당의 대군을 막아낸 북방의 강국',
+    bg: '고구려는 압록강과 요동을 지키며 중국 대륙의 통일 제국과 맞선 나라입니다. 수가 천하를 통일하자(589년) 고구려는 가장 큰 방해물이 되었고, 수와 당은 차례로 대군을 보냈습니다. 이 장에서는 수의 침공(612년), 당 태종의 침공(645년), 그리고 나라가 안에서부터 무너진 마지막 싸움(668년)을 치릅니다.\n\n※ 대사는 사료를 바탕으로 한 창작입니다. 야사와 전승에 기댄 대사에는 \'가상 대사\' 표시가 붙습니다.',
+    intro: [
+      N('598년 수 문제의 침공이 실패한 뒤, 612년 수 양제는 100만이 넘는 대군을 이끌고 고구려로 쳐들어왔다.'),
+      N('요동성은 끝내 떨어지지 않았다. 성을 우회한 수의 별동대 30만이 평양을 향해 진군하고 있다.')
+    ],
+    flow: [
+      '수는 이 패배로 힘이 크게 꺾여 몇 해 뒤 무너지고 당이 세워졌습니다. 고구려는 당과의 긴장 속에 천리장성을 쌓고 연개소문이 권력을 잡았습니다(642년). 645년, 당 태종이 직접 대군을 이끌고 왔습니다.',
+      '당 태종은 안시성을 넘지 못하고 돌아갔지만 당은 포기하지 않고 계속 고구려를 압박했습니다. 연개소문이 죽고(665년) 아들들이 권력을 다투자 고구려는 안에서부터 흔들렸고, 당은 신라와 손잡고 마지막 총공격에 나섭니다.'
+    ],
+    done: '668년 9월, 평양성이 함락되고 보장왕이 항복하면서 고구려는 700년 가까운 역사를 마쳤습니다. 이 판의 승리는 게임을 위한 설정입니다. 고구려의 유민들은 이후 발해(698년)로 이어졌습니다.'
+  },
+  bae: {
+    tag: '바다와 문화로 동아시아를 잇던 나라',
+    bg: '백제는 한강 유역에서 일어나 한때 고구려를 누르고 바다 건너 왜와 중국까지 교류하던 나라입니다. 이 장에서는 전성기를 연 근초고왕의 평양성 공격(371년), 나라의 마지막을 지킨 황산벌(660년), 그리고 부흥을 꿈꾸던 이들이 바다에서 맞은 백강(663년)을 치릅니다.\n\n※ 대사는 사료를 바탕으로 한 창작입니다.',
+    intro: [
+      N('4세기 중반, 백제는 마한을 아우르고 남쪽을 다져 한반도 중부의 강자가 되었다.'),
+      N('북쪽의 고구려와 맞서야 하는 때, 근초고왕은 태자와 함께 3만 군사를 이끌고 북으로 향한다.')
+    ],
+    flow: [
+      '근초고왕 때 전성기를 누린 백제는 고구려의 남하와 신라의 성장 속에서 점점 힘든 길을 걸었습니다. 성왕은 사비로 도읍을 옮겼지만 554년 관산성에서 전사했고, 660년 나당 연합군이 백제 땅으로 밀려옵니다.',
+      '황산벌에서 계백이 쓰러지고 사비성이 함락되어 백제는 멸망했습니다(660년). 그러나 복신과 도침, 부여풍이 부흥운동을 일으켜 왜의 지원을 얻어 싸웠고, 마지막 결전이 백강의 바다에서 벌어집니다.'
+    ],
+    done: '663년 백강 전투의 패배로 백제 부흥운동은 사실상 끝났습니다. 이 판의 승리는 게임을 위한 설정입니다. 왜의 군대는 물러났고 백제의 유민 상당수는 바다를 건너 왜로 이주했습니다.'
+  },
+  sil: {
+    tag: '작은 나라에서 삼국을 아우른 나라',
+    bg: '신라는 삼국 가운데 가장 늦게 힘을 키웠지만, 진흥왕 때 한강 유역을 차지하고 마침내 삼국을 통일했습니다. 이 장에서는 한강 유역을 지켜낸 관산성(554년), 백제의 마지막 저항을 꺾은 황산벌(660년), 그리고 당과 맞서 싸운 기벌포의 바다(676년)를 치릅니다.\n\n※ 대사는 사료를 바탕으로 한 창작입니다.',
+    intro: [
+      N('553년, 신라 진흥왕은 한강 하류를 차지하고 신주를 설치했다. 함께 고구려와 싸운 백제와의 동맹은 이로써 깨졌다.'),
+      N('이듬해 백제 성왕이 대군을 이끌고 관산성으로 향한다.')
+    ],
+    flow: [
+      '관산성에서 성왕이 전사하자 백제와 신라는 오랜 원수가 되었습니다. 642년 대야성이 함락되는 아픔을 겪은 신라는 당과 손을 잡았고(648년), 660년 김유신과 당의 소정방이 백제를 향해 진군합니다.',
+      '황산벌을 넘은 나당 연합군은 사비성을 함락하고 백제를 멸망시켰으며(660년), 668년에는 고구려도 멸망시켰습니다. 그러나 당이 한반도 전체를 차지하려 하자 신라는 당과 맞서 싸웁니다(670~676년). 마지막 싸움은 금강 하구의 바다입니다.'
+    ],
+    done: '676년 기벌포에서 신라 수군이 당 수군을 물리치고, 당은 한반도에서 물러났습니다. 신라는 대동강과 원산만 이남의 땅을 차지하며 삼국 통일을 이루었습니다.'
+  }
+};
+
+const STORY = {};
+
+/* ---------- 고구려 1: 살수대첩 ---------- */
+STORY.gog_salsu = {
+  summary: '수 양제의 별동대 30만 5천이 평양 앞에서 지치고 굶주렸다. 살수에서 이들을 막아라.',
+  intro: '수의 별동대는 요동성을 건너뛰어 평양 가까이까지 진격했지만 식량이 바닥났습니다. 을지문덕은 거짓 항복으로 수군의 사정을 살핀 뒤 일부러 싸움에서 지는 척하며 이들을 평양까지 끌어들였고, 지쳐 돌아서는 수군을 뒤쫓았습니다.',
+  history: '삼국사기는 이 전투에서 살아 돌아간 수군이 2천7백 명에 불과했다고 전합니다. 이 맵의 지형은 개략적으로 구성한 것입니다.',
+  log: '수군이 살수를 건너 달아난다. 남쪽 끝에 닿기 전에 쓰러뜨려라.',
+  pre: [
+    D('ejm', '적은 굶주리고 지쳤다. 평양 앞까지 끌려온 것도 모르고 이제 돌아가기에 바쁘다.'),
+    D('ejm', '살수를 건너기 전에 따라붙어라. 강 한가운데에서 허리를 끊는다.'),
+    D('ujm', '고구려 놈들이 쫓아온다! 서둘러 살수를 건너라. 강만 건너면 우리 땅이 가깝다.'),
+    N('수군은 사기를 잃고 도망친다. 남쪽 끝에 닿는 부대는 놓친 것으로 친다.')
+  ],
+  events: [
+    { turn: 3, lines: [D('ejm', '강을 건너는 적이 반쯤 흩어졌다. 모든 군사는 멈추지 말고 몰아쳐라!')] },
+    { dead: 'ujm', lines: [D('ums', '우중문 장군마저…! 대오를 지켜라… 아니, 달아나라!')] }
+  ],
+  win: [
+    N('살수의 물가에 쓰러진 수군이 가득했다. 수의 별동대 30만 5천 가운데 살아 돌아간 자는 2천7백에 불과했다.'),
+    D('ejm', '이 싸움은 우리가 이겼다. 그러나 수 양제는 아직 포기하지 않을 것이다.')
+  ],
+  lose: [
+    N('너무 많은 수군이 살수를 건너 달아났다. 수의 별동대는 큰 손실을 입고도 군을 추슬러 후퇴했다.'),
+    D('ejm', '허리를 끊지 못했다. 다시 추격해야 한다.')
+  ],
+  after: '을지문덕은 우중문에게 보내는 시를 남겼다고 전해집니다. 수 양제는 이후에도 고구려를 몇 차례 더 공격했지만 성과 없이 나라가 흔들렸고, 618년 수는 멸망했습니다.'
+};
+
+/* ---------- 고구려 2: 안시성 ---------- */
+STORY.gog_ansi = {
+  summary: '당 태종이 직접 이끄는 대군을 안시성이 막는다. 12턴을 버텨라.',
+  intro: '645년 당 태종은 요동성과 백암성을 차례로 함락하고 안시성을 포위했습니다. 고구려의 구원군(고연수·고혜진)은 주필산 싸움에서 지고 항복했지만, 안시성의 군사와 백성은 끝까지 성을 지켰습니다. 당군은 성보다 높은 토산을 쌓아 공격했습니다.',
+  history: '삼국사기에는 안시성주의 이름이 없습니다. 조선시대 문헌에서 \'양만춘\'이라 부르는 것은 야사입니다. 당군은 60여 일의 공성 끝에 겨울이 오기 전 철군했습니다. 이 판의 능력치와 일부 대사는 사료와 야사를 합쳐 구성한 것입니다.',
+  log: '안시성 앞에 당군이 도착했다. 성문을 지키며 버텨라.',
+  pre: [
+    D('gys', '안시성주, 우리가 주필산에서 졌소. 구원군은 이제 오지 못하오.'),
+    D('asj', '그렇다면 이 성이 마지막 방패요. 성문을 닫고 성루마다 궁수를 세워라.'),
+    D('tt', '작은 성 하나가 이렇게 오래 버틸 줄이야. 토산을 쌓아라, 성벽보다 높이.'),
+    N('안시성의 성루에서 쏘는 화살이 당군의 첫 대열을 흔들었다.')
+  ],
+  events: [
+    { spawn: 5, lines: [D('jsm', '토산이 점점 높아집니다. 이대로라면 성 안을 내려다볼 수 있습니다.'), D('asj', '토산 아래쪽 성벽을 보강하라. 한 발 물러서면 성 전체가 떨어진다.')] },
+    { turn: 8, lines: [F('asj', '성 안에 먹을 것은 아직 있다. 겨울이 올 때까지만 버티면 적이 먼저 지칠 것이다.')] },
+    { turn: 10, lines: [D('tt', '겨울이 가까워진다. 군량이 바닥나기 전에 성을 넘어야 한다. 총공격이다!')] },
+    { dead: 'tt', lines: [F('tt', '크윽… 화살이 눈을 스쳤다. 전해지는 이야기가 사실일 줄이야.')] }
+  ],
+  win: [
+    N('날씨가 추워지고 식량이 떨어지자 당 태종은 군을 거두었다. 성 아래에서 안시성주에게 비단 백 필을 내리며 임금을 섬기는 충심을 칭찬했다고 전해진다.'),
+    D('asj', '우리는 성을 지켰다. 그러나 당은 곧 다시 올 것이다.')
+  ],
+  lose: [
+    N('성문이 뚫리고 안시성이 떨어졌다. 이 맵에서는 역사와 달리, 성주가 쓰러지면 성은 끝이다.')
+  ],
+  after: '당 태종의 철군은 고구려 정벌의 가장 큰 좌절이었습니다. 그러나 당은 공격을 멈추지 않았고, 고구려는 오랜 전쟁에 지쳐 갔습니다. 665년 연개소문이 죽자 아들들 사이에 다툼이 벌어졌습니다.'
+};
+
+/* ---------- 고구려 3: 평양성 ---------- */
+STORY.gog_pyeongyang = {
+  summary: '당과 신라의 연합군이 평양성을 포위했다. 안에서 흔들리는 성을 지켜라.',
+  intro: '668년 당의 이세적과 신라의 김인문이 평양성을 에워쌌습니다. 연개소문의 아들 남건이 성을 지켰지만, 한 달이 넘는 포위 끝에 성안의 승려 신성이 내응하여 문을 열었습니다.',
+  history: '실제로는 평양성이 이때 함락되어 고구려가 멸망했습니다. 이 판의 승리 조건은 게임을 위한 설정입니다.',
+  log: '평양성을 당과 신라가 에워쌌다. 남문을 노리는 배신을 조심하라.',
+  pre: [
+    D('nk', '성 밖에 당군이 가득하다. 그러나 평양성은 이 땅의 마지막 성이다. 한 걸음도 물러서지 마라.'),
+    D('ssn', '…이 싸움은 이길 수 없습니다. 백성이 굶고 있습니다.'),
+    D('ljs', '평양성을 에워싼 지 한 달이 지났다. 신라군과 함께 사방에서 조여라.')
+  ],
+  events: [
+    { spawn: 4, lines: [D('kim', '신라의 김인문이다. 남쪽에서 평양성을 압박하겠다.')] },
+    { turn: 8, lines: [N('성안에서 승려 신성이 몰래 남쪽 성문을 열었다.'), D('nk', '문이 열렸다니! 누가… 남문을 막아라!')] }
+  ],
+  win: [
+    N('이 맵에서는 평양성이 버텨냈다. 그러나 역사에서 고구려는 이 싸움으로 막을 내렸다.'),
+    D('nk', '고구려는 끝까지 항복하지 않을 것이다.')
+  ],
+  lose: [
+    N('남건이 쓰러지자 성안의 군사들은 싸움을 이어 가지 못했다. 평양성이 함락되고 보장왕은 당에 항복했다.')
+  ],
+  after: ''
+};
+
+/* ---------- 백제 1: 평양성 (371) ---------- */
+STORY.bae_pyeongyang = {
+  summary: '근초고왕이 태자와 함께 평양성의 고구려군을 친다. 고국원왕을 쓰러뜨려라.',
+  intro: '371년 근초고왕은 패하(대동강으로 보는 견해가 많음)에서 고구려군을 크게 이긴 뒤, 태자 근구수와 함께 3만 군사로 평양성을 공격했습니다. 고구려의 고국원왕은 성을 지키다 화살에 맞아 숨졌습니다.',
+  history: '삼국사기 기록으로는 같은 해 겨울 근초고왕이 평양성을 공격하여 고국원왕이 전사했고, 백제는 도읍을 한산으로 옮겼습니다. 이 맵의 지형과 병력은 개략적으로 구성한 것입니다.',
+  log: '패하를 건너 평양성이 눈앞에 보인다.',
+  pre: [
+    D('gch', '고구려의 임금이 성 위에서 직접 싸운다고 한다. 이번 싸움으로 북쪽의 위협을 끝내자.'),
+    D('gg', '아바마마, 선봉은 제가 서겠습니다. 패하의 승리를 이어 평양성을 칩니다.'),
+    D('sg', '고구려의 사정은 제가 압니다. 성문 앞 군사를 먼저 유인해 내는 것이 좋겠습니다.'),
+    D('ggw', '남쪽 백제가 이토록 강해졌나. 평양성을 한 발도 내줄 수 없다.')
+  ],
+  events: [
+    { dead: 'ggw', lines: [N('성 위에서 지휘하던 고국원왕이 날아온 화살에 맞아 쓰러졌다.'), D('gch', '고구려의 왕이 쓰러졌다! 이 싸움은 우리 것이다.')] }
+  ],
+  win: [
+    N('고국원왕이 쓰러지고 고구려군은 평양성 안으로 물러났다. 백제군은 승리를 거두고 군을 돌렸다.'),
+    D('gch', '북쪽은 이제 안정되었다. 이제 바다와 남쪽으로 눈을 돌릴 때다.')
+  ],
+  lose: [
+    N('백제군의 공격이 무너졌다. 평양성은 끝내 떨어지지 않았다.')
+  ],
+  after: ''
+};
+
+/* ---------- 백제 2: 황산벌 (백제판) ---------- */
+STORY.bae_hws = {
+  summary: '계백의 결사대 5천이 신라군 5만을 막는다. 4차 공세를 막아내거나 12턴을 버텨라.',
+  intro: '660년, 신라의 김유신이 5만 군사를 이끌고 사비성을 향해 진군해 왔습니다. 백제의 계백은 5천의 결사대로 황산벌의 세 군데 험한 곳에 진을 치고 맞섰습니다. 전하는 이야기로는 계백은 출정에 앞서 가족을 스스로 거둔 뒤 싸움에 나섰다고 합니다.',
+  history: '실제로는 백제군이 네 번을 막아냈지만, 화랑 반굴과 관창의 죽음으로 신라군의 사기가 오르자 무너졌고 계백도 전사했습니다. 이 판의 승리는 게임을 위한 설정입니다.',
+  log: '결사대 몇 부대로 신라의 대군을 막아야 한다.',
+  pre: [
+    D('gb', '한 나라의 군사로 당과 신라의 대군을 막아야 한다. 오늘의 싸움은 이길 수는 없어도 쉽게 지지는 않을 것이다.'),
+    D('cs', '장군, 군사의 수가 너무 차이 납니다. 그래도 이 험한 땅이라면 버텨 볼 수 있습니다.'),
+    D('sy', '궁수들은 고지에서 쏩니다. 적이 가까이 올 때까지 기다립니다.'),
+    D('gb', '세 곳에 진을 쳤다. 신라가 몇 번을 오든 한 걸음도 내주지 마라.')
+  ],
+  events: [
+    { spawn: 5, lines: [D('bg', '아버님, 저는 이번 싸움에 앞장서겠습니다. 신라의 명예를 걸고 나아갑니다.'), N('김반굴은 홀로 돌격하여 쓰러졌다. 그의 죽음은 신라군의 사기를 끌어올렸다.')] },
+    { spawn: 7, lines: [D('gc', '신라의 화랑 관창이다. 백제의 진을 흔들어 보겠다!'), N('관창은 사로잡혔다가 풀려나기를 반복한 끝에 쓰러졌다. 신라군의 분노가 불타올랐다.')] },
+    { spawn: 9, lines: [D('ys', '두 화랑이 목숨으로 길을 열었다. 이제 우리의 차례다. 모든 군사는 나를 따르라!')] },
+    { dead: 'gb', lines: [N('계백이 쓰러졌다.')] }
+  ],
+  win: [
+    N('황산벌은 끝까지 무너지지 않았다. 이 맵에서는 백제가 신라군을 막아내고 사비성을 지켰다.'),
+    D('gb', '이것이 결사대의 힘이다. 그러나 이야기의 끝은 따로 있다는 것을 잊지 마라.')
+  ],
+  lose: [
+    N('계백이 쓰러지고 결사대는 흩어졌다. 황산벌을 넘은 신라군은 사비성으로 향한다.')
+  ],
+  after: ''
+};
+
+/* ---------- 백제 3: 백강 ---------- */
+STORY.bae_baekgang = {
+  summary: '백제 부흥군과 왜의 수군이 당의 수군과 마주친다. 유인궤를 쓰러뜨려라.',
+  intro: '663년 8월, 백제 부흥군은 왜의 지원 함대와 함께 백강 하구로 나아갔습니다. 당의 수군은 유인궤와 손인사가 이끌었습니다. 일본서기에는 왜군의 배 4백 척이 불에 탔다는 기록이 있습니다.',
+  history: '실제로는 왜 수군이 대열 없이 달려들었다가 당의 진형에 막혀 크게 패했고 부여풍은 고구려로 달아났습니다. 이 판의 승리는 게임을 위한 설정입니다. 복신과 도침은 이미 숨졌고 흑치상지는 당에 항복한 뒤였으므로 등장하지 않습니다.',
+  log: '백강 하구에서 당의 수군과 마주쳤다. 배는 대하(바다) 칸에서만 움직입니다.',
+  pre: [
+    D('by', '당의 함대가 눈앞에 있소. 왜의 장군들이여, 우리와 함께 백제를 되찾읍시다.'),
+    D('abe', '우리의 배는 많다. 정면으로 부딪쳐 적의 대열을 부수겠다.'),
+    D('lig', '적이 몰려온다. 진형을 지키며 기다려라. 서두르는 쪽이 먼저 무너질 것이다.'),
+    N('당의 수군은 대열을 유지한 채 움직이지 않는다. 화공으로 적의 배를 노려 보자.')
+  ],
+  events: [
+    { turn: 4, lines: [D('sis', '진형을 풀 때가 왔다. 양쪽에서 적을 감싸라!')] },
+    { dead: 'lig', lines: [N('당의 지휘선이 흔들리면서 대열이 무너졌다.')] }
+  ],
+  win: [
+    N('당의 수군 진형이 무너지고 백제 부흥군과 왜의 함대가 백강에서 앞서나갔다. 이 맵에서는 부흥의 꿈이 이어졌다.'),
+    D('by', '백제는 아직 끝나지 않았소. 이 바다를 지켜낸 이들의 이름을 기억하겠소.')
+  ],
+  lose: [
+    N('왜의 배들이 하나둘 불타 사라졌다. 백제의 마지막 저항이 바다에서 꺾였다.')
+  ],
+  after: ''
+};
+
+/* ---------- 신라 1: 관산성 ---------- */
+STORY.sil_gwansan = {
+  summary: '백제 성왕이 관산성으로 오고 있다. 소수의 호위만 거느린 성왕을 쓰러뜨려라.',
+  intro: '554년 백제 성왕은 태자 창(위덕왕)을 격려하려고 소수의 호위만 거느리고 관산성으로 향했습니다. 신라의 삼년산군 고간 도도가 이 길목에 매복했고, 신주의 군주 김무력이 구원군을 이끌고 달려왔습니다.',
+  history: '삼국사기와 일본서기에 성왕이 매복에 걸려 전사했다는 기록이 있습니다. 이 맵의 지형과 병력은 개략적으로 구성한 것입니다.',
+  log: '성왕의 호위대가 숲길로 들어온다. 매복과 구원군으로 포위하라.',
+  pre: [
+    D('dodo', '백제 왕이 소수의 호위만 데리고 이 길을 지나간다. 숲속에 숨어 때를 기다려라.'),
+    D('wd', '관산성은 아직 버티고 있소. 백제군의 본대가 성을 압박하는 동안, 왕의 뒤를 끊는다.'),
+    D('sw', '태자와 군사들이 성을 치고 있다. 짐이 직접 가서 격려하겠다.'),
+    N('신주의 군주 김무력이 구원군을 이끌고 곧 도착한다.')
+  ],
+  events: [
+    { spawn: 4, lines: [D('kmr', '신주의 군사가 도착했다! 백제의 왕을 놓치지 마라.')] },
+    { dead: 'sw', lines: [N('성왕이 쓰러졌다.'), D('dodo', '백제의 왕을 쓰러뜨렸다!')] }
+  ],
+  win: [
+    N('성왕이 쓰러지자 백제군은 흔들리고 물러났다. 신라는 한강 유역을 지켜냈다.'),
+    D('kmr', '이제 신라는 한강을 되찾지 못할 나라가 아니다.')
+  ],
+  lose: [
+    N('성왕을 놓치고 신라군은 백제군에게 밀렸다. 한강 유역이 위태로워졌다.')
+  ],
+  after: ''
+};
+
+/* ---------- 신라 2: 황산벌 (신라판) ---------- */
+STORY.sil_hws = {
+  summary: '계백의 결사대가 황산벌에서 길을 막고 있다. 계백을 쓰러뜨려라.',
+  intro: '660년, 김유신은 5만의 군사로 사비성을 향해 가다 황산벌에서 계백이 이끄는 백제군 5천을 마주쳤습니다. 신라군은 수가 훨씬 많았지만 결사대에 연달아 네 번을 막혔습니다.',
+  history: '신라군은 네 번 패하며 사기가 떨어졌고, 화랑 반굴과 관창이 홀로 돌진해 쓰러지자 군의 사기가 크게 올랐습니다. 이 판은 그 느낌을 살리려고 두 군의 부대 수를 비슷하게 맞췄습니다.',
+  log: '계백의 결사대가 세 군데 험한 곳에 진을 치고 기다린다.',
+  pre: [
+    D('ys', '백제군의 수는 적지만 모두가 죽음을 각오한 결사대다. 가벼이 보지 마라.'),
+    D('hs', '형님, 우리 군은 이미 몇 번 막혔습니다. 사기가 떨어지고 있습니다.'),
+    D('gb', '이 땅에서는 한 걸음도 물러서지 않는다. 사비성으로 가려면 우리를 넘어서라.'),
+    D('ys', '화랑들이 앞장서 줄 것이다. 사기를 끌어올릴 방법은 하나뿐이다.')
+  ],
+  events: [
+    { dead: 'bg', lines: [N('반굴이 쓰러졌다. 신라군의 사기가 오른다.'), D('hs', '내 아들이 목숨으로 길을 열었다. 이제 누구도 물러서지 마라!')] },
+    { dead: 'gc', lines: [N('관창이 쓰러졌다. 신라군의 분노가 불탄다.'), D('pi', '어린 아들이 죽음으로 우리의 눈을 틔웠다. 공격하라, 공격!')] },
+    { dead: 'gb', lines: [N('계백이 쓰러졌다.')] }
+  ],
+  win: [
+    N('황산벌의 계백이 쓰러지고 결사대는 흩어졌다. 신라군은 길을 열고 사비성으로 나아갔다.'),
+    D('ys', '백제의 용사들에게 경의를 표한다. 그러나 우리의 길은 이제 시작이다.')
+  ],
+  lose: [
+    N('신라군이 황산벌에서 무너졌다. 이 맵에서는 사비성 진격이 멈춘다.')
+  ],
+  after: ''
+};
+
+/* ---------- 신라 3: 기벌포 ---------- */
+STORY.sil_gibolpo = {
+  summary: '당의 수군이 기벌포로 들어온다. 신라 수군이 맞선다. 설인귀를 쓰러뜨려라.',
+  intro: '676년 11월 설인귀가 당의 수군을 이끌고 금강 하구(기벌포)로 쳐들어왔습니다. 신라의 사찬 시득이 수군을 이끌고 맞섰고, 처음에는 졌지만 스물두 번을 다시 싸워 이겼다고 삼국사기는 전합니다. 시득은 이때 4천여 명의 당군을 베었습니다.',
+  history: '사료에는 사찬 시득의 성이 기록되어 있지 않아 이 게임에서는 \'시득\'이라고만 표기합니다. 실제 기벌포 전투의 세부는 기록이 짧아 이 판의 지형과 병력은 개략적으로 구성한 것입니다.',
+  log: '기벌포 앞바다. 배는 대하(바다) 칸에서만 움직입니다.',
+  pre: [
+    D('sd', '당의 수군이 들어온다. 처음에는 밀렸지만, 지더라도 포기하지 않고 다시 싸우겠다.'),
+    D('sir', '신라는 작은 나라다. 이 함대면 하루면 해안을 모두 불태울 수 있다.'),
+    N('배 위에서는 모든 병종의 상성이 사라진다. 화계는 배 위의 적에게 더 크게 피해를 준다.')
+  ],
+  events: [
+    { spawn: 5, lines: [D('sir', '증원 함대가 왔다. 이제 신라의 배는 한 척도 남기지 마라.')] },
+    { dead: 'sir', lines: [N('당의 총사령 설인귀가 쓰러졌다. 당 수군의 대열이 무너진다.')] }
+  ],
+  win: [
+    N('신라 수군은 스물두 번을 싸워 마침내 당의 수군을 물리쳤다.'),
+    D('sd', '이 바다는 이제 신라의 것이다.')
+  ],
+  lose: [
+    N('당의 수군이 신라 수군을 밀어붙였다. 금강 하구가 위태롭다.')
+  ],
+  after: ''
+};
+
+/* =====================  규칙 데이터  ===================== */
+const D4 = [[1,0],[-1,0],[0,1],[0,-1]];
+const CLS = {
+  inf: { n:'보병', min:1, max:1, mov:4, defB:1 },
+  arc: { n:'궁병', min:2, max:2, mov:4, defB:0 },
+  cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
+  sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
+  nav: { n:'전함', min:1, max:2, mov:5, defB:1 }
+};
+const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
+const NO = 99;
+const TERR = {
+  '.': { n:'평지',   def:0, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'F': { n:'숲',     def:2, cost:{ inf:1, arc:1, cav:2, sag:2, nav:NO } },
+  'M': { n:'산',     def:3, cost:{ inf:2, arc:2, cav:3, sag:3, nav:NO } },
+  'w': { n:'여울',   def:0, cost:{ inf:2, arc:2, cav:3, sag:2, nav:2 } },
+  'D': { n:'황무지', def:0, cost:{ inf:1, arc:1, cav:2, sag:2, nav:NO } },
+  'W': { n:'하천',   def:0, cost:{ inf:NO, arc:NO, cav:NO, sag:NO, nav:NO } },
+  'B': { n:'대하',   def:0, cost:{ inf:2, arc:2, cav:2, sag:2, nav:1 } },
+  'X': { n:'성벽',   def:0, cost:{ inf:NO, arc:NO, cav:NO, sag:NO, nav:NO } },
+  'G': { n:'성문',   def:1, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'K': { n:'성루',   def:3, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
+};
+const KIND = {
+  last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
+  divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
+  cmd:    { n:'지휘',      note:'3칸 안의 아군은 공격 +1.' },
+  guard:  { n:'진형',      note:'2칸 안의 아군은 방어 +1.' },
+  wall:   { n:'성주',      note:'스스로 방어 +2, 3칸 안의 아군은 방어 +1.' },
+  kaema:  { n:'개마무사',  note:'중갑 기병. 방어 +2, 이동 -1.' },
+  valor:  { n:'백의 무쌍', note:'치명타 확률 +10%.' }
+};
+const SPELLS = [
+  { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
+  { id:'water', n:'수계',   mp:8, kind:'atk',  terr:['w','B'],     pw:.34, where:'여울·대하(배)의 적',         fx:'' },
+  { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
+  { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G'], pw:.22, where:'성루·성문 밖 어디든',     fx:'' },
+  { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' }
+];
+const SPELL_RANGE = [1, 3], HEAL_RANGE = [0, 2];
+
+/* =====================  상태와 도구  ===================== */
+let W = 12, H_ = 12, MAP = [], BATTLE = null, UNITS = [];
+const $ = id => document.getElementById(id);
+const cellsEl = $('cells'), fxEl = $('fx'), infoEl = $('info'), hintEl = $('hint'), logEl = $('log'), turnEl = $('turn'), morEl = $('mor'), spellsEl = $('spells');
+const bWait = $('bWait'), bSpell = $('bSpell'), bUndo = $('bUndo'), bEnd = $('bEnd');
+const resultEl = $('result');
+const FAST = () => !!window.__fast;
+const sleep = ms => new Promise(r => setTimeout(r, FAST() ? 0 : ms));
+const rnd = () => (window.__rand ? window.__rand() : Math.random());
+let S;
+const key = (x, y) => x + ',' + y;
+const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H_;
+const T = (x, y) => TERR[MAP[y][x]];
+const costOf = (cls, x, y) => TERR[MAP[y][x]].cost[cls];
+const alive = u => u.hp > 0 && !u.res;
+const unitAt = (x, y) => S.units.find(u => alive(u) && u.x === x && u.y === y);
+const manh = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);
+const pct = v => Math.min(25, Math.round(v * 0.25));
+const onBoat = (u, x = u.x, y = u.y) => u.cls !== 'nav' && MAP[y][x] === 'B';
+const SAVE_KEY = 'krhist.v1';
+
+function derive(src) {
+  const u = { ...src };
+  const [tong, mu, ji, min, haeng] = u.st, c = CLS[u.cls];
+  u.maxHp = Math.round(tong * 0.5); u.hp = u.maxHp;
+  u.atk = Math.round(mu * 0.18);
+  u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
+  u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
+  u.int = ji;
+  u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : 0; u.mp = u.mpMax;
+  u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
+  u.done = false; u.hurt = false; u.fell = false;
+  return u;
+}
+function buildUnits(b) { return b.units.map(u => ({ ...u })); }
+
+  /* ---------- 지형 그림: 칸 경계 없이 이어지도록 한 장으로 그린다 ---------- */
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function buildTerrain() {
+    const C = 100, NW = W * C, NH = H_ * C;
+    const cells = (...chs) => {
+      const a = [];
+      for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) if (chs.includes(MAP[y][x])) a.push([x, y]);
+      return a;
+    };
+    const isIn = (...chs) => (x, y) => inb(x, y) && chs.includes(MAP[y][x]);
+    const rectsFor = (list, member, inflate) => list.map(([x, y]) => {
+      const e = (nx, ny) => !inb(nx, ny) ? 40 : (member(nx, ny) ? 0 : inflate);
+      const x0 = x * C - e(x - 1, y), x1 = (x + 1) * C + e(x + 1, y);
+      const y0 = y * C - e(x, y - 1), y1 = (y + 1) * C + e(x, y + 1);
+      return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/>`;
+    }).join('');
+    const f = n => n.toFixed(1);
+    let o = `<defs>
+<filter id="goo" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
+<radialGradient id="gF"><stop offset="0" stop-color="#16321f" stop-opacity=".95"/><stop offset=".6" stop-color="#16321f" stop-opacity=".82"/><stop offset="1" stop-color="#16321f" stop-opacity="0"/></radialGradient>
+<radialGradient id="gM"><stop offset="0" stop-color="#5a5547" stop-opacity=".95"/><stop offset=".55" stop-color="#4b473d" stop-opacity=".8"/><stop offset="1" stop-color="#4b473d" stop-opacity="0"/></radialGradient>
+<radialGradient id="gD"><stop offset="0" stop-color="#7d6a47" stop-opacity=".9"/><stop offset=".6" stop-color="#6e5d3e" stop-opacity=".7"/><stop offset="1" stop-color="#6e5d3e" stop-opacity="0"/></radialGradient>
+</defs>`;
+    o += `<rect width="${NW}" height="${NH}" fill="#27322e"/>`;
+
+    // 땅: 풀과 얼룩
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      if ('WwB'.includes(MAP[y][x])) continue;
+      const r = rng(x * 131 + y * 71 + 13);
+      for (let i = 0; i < 2; i++)
+        o += `<ellipse cx="${(x * C + 10 + r() * 80) | 0}" cy="${(y * C + 10 + r() * 80) | 0}" rx="${(12 + r() * 10) | 0}" ry="${(3 + r() * 2) | 0}" fill="#1f2924" opacity=".5"/>`;
+      o += `<g fill="none" stroke="#3b4c44" stroke-width="2.2" stroke-linecap="round" opacity=".8">`;
+      for (let i = 0; i < 5; i++) {
+        const tx = (x * C + 8 + r() * 84) | 0, ty = (y * C + 12 + r() * 78) | 0;
+        o += `<path d="M${tx} ${ty}q4 -9 8 0"/>`;
+      }
+      o += `</g>`;
+    }
+
+    // 황무지: 메마른 흙, 갈라진 금, 자갈
+    const wastes = cells('D');
+    for (const [x, y] of wastes) o += `<circle cx="${x * C + 50}" cy="${y * C + 50}" r="62" fill="url(#gD)"/>`;
+    for (const [x, y] of wastes) {
+      const r = rng(x * 97 + y * 41 + 7);
+      o += `<g fill="none" stroke="#4a3e2a" stroke-width="2" stroke-linecap="round" opacity=".75">`;
+      for (let i = 0; i < 3; i++) {
+        const sx = x * C + 16 + r() * 68, sy = y * C + 18 + r() * 64;
+        o += `<path d="M${f(sx)} ${f(sy)}l${f(8 + r() * 8)} ${f(5 + r() * 6)}l${f(-4 + r() * 8)} ${f(8 + r() * 6)}"/>`;
+      }
+      o += `</g>`;
+      for (let i = 0; i < 4; i++)
+        o += `<ellipse cx="${f(x * C + 14 + r() * 72)}" cy="${f(y * C + 14 + r() * 72)}" rx="${f(3 + r() * 3)}" ry="${f(2 + r() * 2)}" fill="#a39574" opacity=".55"/>`;
+    }
+
+    // 물: 하천(깊음)과 여울(얕음). 이웃한 물칸은 하나의 물줄기로 합쳐진다
+    const water = cells('W', 'w', 'B'), deep = cells('W'), sea = cells('B');
+    if (water.length) {
+      const wm = isIn('W', 'w', 'B'), dm = isIn('W'), sm = isIn('B');
+      o += `<g filter="url(#goo)" fill="#5c7462">${rectsFor(water, wm, 11)}</g>`;
+      o += `<g filter="url(#goo)" fill="#3f8aa6">${rectsFor(water, wm, 0)}</g>`;
+      if (sea.length) o += `<g filter="url(#goo)" fill="#2c6f99">${rectsFor(sea, sm, -9)}</g><g filter="url(#goo)" fill="#245f88" opacity=".8">${rectsFor(sea, sm, -22)}</g>`;
+      o += `<g filter="url(#goo)" fill="#1b3d57">${rectsFor(deep, dm, -12)}</g>`;
+      o += `<mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="${NW}" height="${NH}"><g filter="url(#goo)" fill="#fff">${rectsFor(water, wm, -2)}</g></mask>`;
+      o += `<g mask="url(#wm)" fill="none" stroke="#8fc9e8" stroke-width="2.2" stroke-linecap="round" opacity=".4">`;
+      const rows = [...new Set(water.map(w => w[1]))];
+      const reps = Math.ceil((NW + 80) / 24);
+      for (const ry of rows) for (let k = 0; k < 3; k++) {
+        const sx = -40 + (k % 2) * 12, yy = ry * C + 26 + k * 24;
+        o += `<path d="M${sx} ${yy}q12 -7 24 0${' t24 0'.repeat(reps)}"/>`;
+      }
+      o += `</g>`;
+      for (const [x, y] of cells('w')) {
+        const r = rng(x * 59 + y * 83 + 11);
+        for (let i = 0; i < 6; i++)
+          o += `<ellipse cx="${f(x * C + 14 + r() * 72)}" cy="${f(y * C + 16 + r() * 68)}" rx="${f(4 + r() * 4)}" ry="${f(3 + r() * 2)}" fill="#b9c2b8" opacity=".75"/><ellipse cx="${f(x * C + 14 + r() * 72)}" cy="${f(y * C + 16 + r() * 68)}" rx="3" ry="2" fill="#7f8a82" opacity=".6"/>`;
+      }
+    }
+
+    // 숲
+    const forests = cells('F'), trees = [];
+    for (const [x, y] of forests) o += `<circle cx="${x * C + 50}" cy="${y * C + 50}" r="66" fill="url(#gF)"/>`;
+    for (const [x, y] of forests) {
+      const r = rng(x * 211 + y * 97 + 5);
+      for (let i = 0; i < 4; i++) trees.push({ x: x * C + 16 + r() * 68, y: y * C + 24 + r() * 60, r: 13 + r() * 5 });
+    }
+    trees.sort((a, b) => a.y - b.y).forEach(t => {
+      o += `<path d="M${f(t.x)} ${f(t.y + t.r - 2)}v10" stroke="#10241a" stroke-width="3" stroke-linecap="round"/>`
+        + `<circle cx="${f(t.x)}" cy="${f(t.y)}" r="${f(t.r)}" fill="#27553c"/>`
+        + `<circle cx="${f(t.x - t.r * .3)}" cy="${f(t.y - t.r * .25)}" r="${f(t.r * .68)}" fill="#2f6a49"/>`
+        + `<circle cx="${f(t.x - t.r * .4)}" cy="${f(t.y - t.r * .45)}" r="${f(t.r * .26)}" fill="#8fd0aa" opacity=".22"/>`;
+    });
+
+    // 산
+    const mts = cells('M'), peaks = [];
+    for (const [x, y] of mts) o += `<circle cx="${x * C + 50}" cy="${y * C + 52}" r="80" fill="url(#gM)"/>`;
+    for (const [x, y] of mts) {
+      const r = rng(x * 53 + y * 29 + 3);
+      const cx = x * C + 50, cy = y * C + 50;
+      peaks.push({ bx: cx - 20 + r() * 6, by: cy + 24, h: 44 + r() * 8, hw: 27 });
+      peaks.push({ bx: cx + 20 + r() * 6, by: cy + 28, h: 36 + r() * 8, hw: 24 });
+      peaks.push({ bx: cx + r() * 8 - 4, by: cy + 18, h: 58 + r() * 8, hw: 31 });
+    }
+    peaks.sort((a, b) => a.by - b.by).forEach(p => {
+      const { bx, by, h, hw } = p;
+      o += `<polygon points="${f(bx - hw)},${f(by)} ${f(bx)},${f(by - h)} ${f(bx + hw * .1)},${f(by)}" fill="#6e6857"/>`
+        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx + hw)},${f(by)} ${f(bx + hw * .1)},${f(by)}" fill="#443f35"/>`
+        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx - hw * .22)},${f(by - h * .72)} ${f(bx - hw * .06)},${f(by - h * .8)} ${f(bx + hw * .05)},${f(by - h * .7)} ${f(bx + hw * .2)},${f(by - h * .76)}" fill="#e6e1d0" opacity=".55"/>`
+        + `<ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(hw * 1.3)}" ry="7" fill="#e6e1d0" opacity=".1"/>`;
+    });
+    for (const [x, y] of mts) o += `<ellipse cx="${x * C + 50}" cy="${y * C + 86}" rx="62" ry="12" fill="#27322e" opacity=".35"/>`;
+
+    // 성벽·성루·성문
+    const isWall = (x, y) => inb(x, y) && 'XKG'.includes(MAP[y][x]);
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      const ch = MAP[y][x];
+      if (!'XKG'.includes(ch)) continue;
+      const X0 = x * C, Y0 = y * C;
+      if (ch === 'X') {
+        o += `<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#8a8574"/><rect x="${X0}" y="${Y0 + 70}" width="${C}" height="30" fill="#4f4b40"/><rect x="${X0}" y="${Y0}" width="${C}" height="8" fill="#b1ab97"/>`
+          + `<path d="M${X0} ${Y0 + 30}h${C}M${X0} ${Y0 + 56}h${C}M${X0 + 34} ${Y0 + 8}v22M${X0 + 70} ${Y0 + 30}v26M${X0 + 24} ${Y0 + 56}v14" stroke="#5f5b4e" stroke-width="2.4" fill="none"/>`;
+        if (!isWall(x, y - 1)) for (let i = 0; i < 4; i++) o += `<rect x="${X0 + 6 + i * 24}" y="${Y0 - 9}" width="14" height="11" fill="#a29c88"/>`;
+      } else if (ch === 'K') {
+        o += `<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#767160"/><path d="M${X0} ${Y0 + 33}h${C}M${X0} ${Y0 + 66}h${C}M${X0 + 50} ${Y0}v33M${X0 + 25} ${Y0 + 33}v33M${X0 + 75} ${Y0 + 33}v33M${X0 + 50} ${Y0 + 66}v34" stroke="#5a5648" stroke-width="2" fill="none" opacity=".8"/><rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="none" stroke="#9c9680" stroke-width="3" opacity=".55"/>`;
+      } else {
+        o += `<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#5a4028"/><path d="M${X0 + 12} ${Y0 + 100}v-52a38 38 0 0 1 76 0v52z" fill="#3d2a18"/><path d="M${X0 + 32} ${Y0 + 100}v-56M${X0 + 50} ${Y0 + 100}v-62M${X0 + 68} ${Y0 + 100}v-56" stroke="#6f5233" stroke-width="3" fill="none"/><rect x="${X0}" y="${Y0}" width="${C}" height="8" fill="#b1ab97"/>`;
+      }
+    }
+
+    const el = $('terrain');
+    el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
+    el.innerHTML = o;
+  }
+  function setTile(x, y, ch) { MAP[y][x] = ch; buildTerrain(); }
+
+  /* =====================  전투 규칙  ===================== */
+  function reach(u) {
+    const best = new Map([[key(u.x, u.y), 0]]);
+    const q = [[u.x, u.y, 0]];
+    while (q.length) {
+      q.sort((a, b) => a[2] - b[2]);
+      const [x, y, c] = q.shift();
+      if (c > best.get(key(x, y))) continue;
+      for (const [dx, dy] of D4) {
+        const nx = x + dx, ny = y + dy;
+        if (!inb(nx, ny)) continue;
+        const cost = costOf(u.cls, nx, ny);
+        if (cost >= NO) continue;
+        const o = unitAt(nx, ny);
+        if (o && o.team !== u.team) continue;
+        const nc = c + cost;
+        if (nc > u.mov) continue;
+        const k = key(nx, ny);
+        if (best.has(k) && best.get(k) <= nc) continue;
+        best.set(k, nc);
+        q.push([nx, ny, nc]);
+      }
+    }
+    for (const k of [...best.keys()]) {
+      const [x, y] = k.split(',').map(Number);
+      const o = unitAt(x, y);
+      if (o && o !== u) best.delete(k);
+    }
+    return best;
+  }
+  function targetsFrom(u, x, y) {
+    const c = CLS[u.cls];
+    return S.units.filter(e => alive(e) && e.team !== u.team && (() => {
+      const d = manh(x, y, e.x, e.y);
+      return d >= c.min && d <= c.max;
+    })());
+  }
+  function mult(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
+    if (onBoat(a, ax, ay) || onBoat(d, dx, dy)) return 1;
+    if (BEATS[a.cls] === d.cls) return 1.3;
+    if (BEATS[d.cls] === a.cls) return 0.75;
+    return 1;
+  }
+  const near = (u, x, y, kind, r) => S.units.find(v => v.kind === kind && alive(v) && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
+  function rawAtk(a, ax = a.x, ay = a.y) {
+    let v = a.atk;
+    if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
+    v += S.mor[a.team] * 2;
+    if (near(a, ax, ay, 'divine', 3)) v += 2;
+    if (near(a, ax, ay, 'cmd', 3)) v += 1;
+    return v;
+  }
+  function auraDef(d, dx, dy) {
+    let v = 0;
+    if (d.kind === 'wall') v += 2;
+    if (near(d, dx, dy, 'guard', 2)) v += 1;
+    if (near(d, dx, dy, 'wall', 3)) v += 1;
+    return v;
+  }
+  function damage(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
+    return Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+  }
+  function afterDamage(u) {
+    if (u.hp > 0) return;
+    addLog(u.team === 'p' ? `${u.name} 쓰러짐` : `${u.name} 격파`);
+    queueDead(u);
+    if (u.hwarang && !u.fell) {
+      u.fell = true; S.mor[u.team]++;
+      addLog(`${u.name}의 죽음을 본 ${BATTLE.side[u.team]}군의 사기가 오른다. ${u.team === 'p' ? '아군' : '적군'} 공격 +2`);
+    }
+  }
+  function strike(a, d, counter) {
+    const lbl = counter ? '반격' : '공격';
+    if (rnd() * 100 < d.dodge) {
+      pop(d.x, d.y, '회피', 'miss');
+      addLog(`${a.name}의 ${lbl}. ${d.name}에게는 빗나갔다`);
+      return;
+    }
+    const m = mult(a, d);
+    let dm = damage(a, d), crit = false, blk = false;
+    if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
+    if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
+    d.hp = Math.max(0, d.hp - dm); d.hurt = true;
+    pop(d.x, d.y, (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit ? 'crit' : counter ? 'cnt' : 'dmg');
+    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
+    afterDamage(d);
+  }
+  function combat(a, d) {
+    strike(a, d, false);
+    if (!alive(d) || !alive(a)) return;
+    const dist = manh(a.x, a.y, d.x, d.y), c = CLS[d.cls];
+    if (dist >= c.min && dist <= c.max) strike(d, a, true);
+  }
+
+  /* ---------- 책략 ---------- */
+  const inRange = (u, t, r) => { const d = manh(u.x, u.y, t.x, t.y); return d >= r[0] && d <= r[1]; };
+  const spellOk = (sp, x, y) => (!sp.terr || sp.terr.includes(MAP[y][x])) && !(sp.not && sp.not.includes(MAP[y][x]));
+  function spellTargets(u, sp) {
+    if (sp.kind === 'heal')
+      return S.units.filter(t => alive(t) && t.team === u.team && t.hp < t.maxHp && inRange(u, t, HEAL_RANGE));
+    return S.units.filter(t => alive(t) && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
+  }
+  const spellBonus = (sp, t) => (sp.id === 'fire' && (MAP[t.y][t.x] === 'F' || MAP[t.y][t.x] === 'B')) ? 1.3 : 1;
+  function cast(u, sp, t) {
+    u.mp -= sp.mp;
+    if (sp.kind === 'heal') {
+      const amt = Math.round(u.int * sp.pw), before = t.hp;
+      t.hp = Math.min(t.maxHp, t.hp + amt);
+      pop(t.x, t.y, '+' + (t.hp - before), 'heal');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
+    } else {
+      const onForest = sp.id === 'fire' && MAP[t.y][t.x] === 'F';
+      const dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) - t.def * 0.4));
+      t.hp = Math.max(0, t.hp - dm); t.hurt = true;
+      pop(t.x, t.y, sp.n + ' -' + dm, 'spl');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}에게 ${dm} 피해`);
+      afterDamage(t);
+      if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
+    }
+    u.done = true;
+    endUnit();
+  }
+
+  /* ---------- 승패와 증원 ---------- */
+  const waveDone = n => S.units.filter(u => u.wave === n).every(u => u.hp <= 0);
+  const pendingOf = team => S.units.some(u => u.team === team && u.res && u.at && !u.esc);
+  function checkEnd() {
+    if (S.over) return true;
+    const pl = S.units.find(u => u.team === 'p' && u.leader);
+    if (pl && pl.hp <= 0) { finish(false, `${pl.name}이(가) 쓰러졌습니다.`); return true; }
+    if (!S.units.some(u => u.team === 'p' && alive(u)) && !pendingOf('p')) { finish(false, `${BATTLE.side.p}군이 전멸했습니다.`); return true; }
+    const m = BATTLE.mode;
+    if (m === 'leader') {
+      const bosses = S.units.filter(u => u.team === 'e' && u.leader);
+      if (bosses.length && bosses.every(b => b.hp <= 0)) { finish(true, `제 ${S.turn} 턴에 ${bosses[0].name}을(를) 쓰러뜨렸습니다.`); return true; }
+    } else if (m === 'rout') {
+      if (S.escaped > (BATTLE.maxEscape || 0)) { finish(false, `수군 ${S.escaped}부대가 남쪽으로 달아났습니다.`); return true; }
+      if (!S.units.some(u => u.team === 'e' && alive(u)) && !pendingOf('e')) { finish(true, `제 ${S.turn} 턴에 적을 물리쳤습니다. 달아난 부대는 ${S.escaped}부대입니다.`); return true; }
+    } else if (m === 'waves') {
+      let c = 0;
+      for (let n = 1; n <= BATTLE.goalWaves; n++) if (waveDone(n)) c++;
+      if (c !== S.cleared) { S.cleared = c; addLog(`${BATTLE.side.e}군의 ${c}차 공세를 막아냈다.`); }
+      if (c >= BATTLE.goalWaves) { finish(true, `제 ${S.turn} 턴에 ${BATTLE.side.e}군의 ${BATTLE.goalWaves}차 공세를 모두 막아냈습니다.`); return true; }
+    }
+    return false;
+  }
+  function spawnReserves(t) {
+    const group = S.units.filter(u => u.res && u.at === t);
+    if (!group.length) return;
+    for (const u of group) {
+      let spot = null;
+      for (let r = 0; r < 7 && !spot; r++) for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
+        const x = u.x + dx, y = u.y + dy;
+        if (inb(x, y) && costOf(u.cls, x, y) < NO && !unitAt(x, y)) spot = [x, y];
+      }
+      if (spot) { u.x = spot[0]; u.y = spot[1]; u.res = false; }
+    }
+    const msg = (group.find(u => u.msg) || {}).msg || `${BATTLE.side[group[0].team]}군의 증원이 도착했다!`;
+    addLog(msg);
+    S.pend.push({ narr: msg });
+    queueSpawn(t);
+  }
+  function runEvents(t) {
+    for (const ev of (BATTLE.events || []).filter(e => e.turn === t)) {
+      for (const [x, y, ch] of ev.tiles || []) { MAP[y][x] = ch; }
+      buildTerrain(); addLog(ev.msg); S.pend.push({ narr: ev.msg });
+    }
+  }
+  function finish(win, msg) {
+    S.over = true; S.busy = true; S.mode = 'idle'; S.sel = null; S.spell = null;
+    render();
+    (async () => {
+      await runPend();
+      const st = STORY[BATTLE.id] || {};
+      await playScene(win ? st.win : st.lose);
+      S.busy = false;
+      showResult(win, msg);
+    })();
+  }
+  function showResult(win, msg) {
+    const st = STORY[BATTLE.id] || {};
+    const nat = NATIONS.find(n => n.id === BATTLE.nation);
+    const idx = nat.battles.indexOf(BATTLE.id), next = nat.battles[idx + 1];
+    $('rBig').textContent = win ? '승리' : '패배';
+    $('rBig').className = 'big ' + (win ? 'win' : 'lose');
+    $('rMsg').textContent = msg;
+    $('rHist').textContent = BATTLE.history || (st.history || '');
+    const fl = $('rFlow');
+    let flow = '';
+    if (win) {
+      markCleared(BATTLE.id);
+      flow = st.after || '';
+      if (!next) flow += (flow ? '\n\n' : '') + (NATION_STORY[nat.id].done || '');
+    }
+    fl.hidden = !flow; fl.textContent = flow; fl.style.whiteSpace = 'pre-line';
+    $('rNext').hidden = !(win && next);
+    $('rNext').dataset.id = next || '';
+    setTimeout(() => { resultEl.hidden = false; }, FAST() ? 0 : 500);
+  }
+
+  /* =====================  대화 연출  ===================== */
+  const dlgEl = $('dlg');
+  function lineName(l) { return l.w && H[l.w] ? H[l.w].name : (l.n || ''); }
+  function playScene(lines) {
+    if (!lines || !lines.length || FAST()) return Promise.resolve();
+    return new Promise(resolve => {
+      let i = 0;
+      const sideP = new Set(((BATTLE && BATTLE.units) || []).filter(u => u.team === 'p').map(u => u.fac));
+      const show = () => {
+        const l = lines[i], nm = lineName(l);
+        const enemy = l.w && H[l.w] && !sideP.has(H[l.w].fac);
+        $('dlgPt').className = 'pt' + (enemy ? ' e' : '');
+        $('dlgPt').innerHTML = l.w && H[l.w] ? `<img src="assets/portraits/${l.w}.svg" alt="${nm}">` : '';
+        $('dlgPt').style.visibility = l.w ? 'visible' : 'hidden';
+        $('dlgName').innerHTML = (nm || '해설') + (l.fic ? '<small class="fic">가상 대사</small>' : '');
+        const tx = $('dlgTx'); tx.textContent = l.t; tx.className = 'tx' + (l.w ? '' : ' nar');
+        $('dlgPos').textContent = (i + 1) + ' / ' + lines.length;
+        $('dlgNext').textContent = i === lines.length - 1 ? '닫기' : '다음 ▶';
+      };
+      const done = () => { dlgEl.hidden = true; off(); resolve(); };
+      const next = () => { if (++i >= lines.length) done(); else show(); };
+      const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); } else if (e.key === 'Escape') done(); };
+      const bn = ev => { ev.stopPropagation(); next(); }, bs = ev => { ev.stopPropagation(); done(); }, bb = () => next();
+      const off = () => { document.removeEventListener('keydown', onKey); $('dlgNext').removeEventListener('click', bn); $('dlgSkip').removeEventListener('click', bs); $('dlgBox').removeEventListener('click', bb); };
+      document.addEventListener('keydown', onKey);
+      $('dlgNext').addEventListener('click', bn); $('dlgSkip').addEventListener('click', bs); $('dlgBox').addEventListener('click', bb);
+      dlgEl.hidden = false; show(); $('dlgNext').focus();
+    });
+  }
+  // 전투 중 대화: 쓰러짐·턴·증원에 맞춰 쌓아 두었다가 한꺼번에 보여 준다
+  function queueDead(u) {
+    const st = STORY[BATTLE.id]; if (!st || !st.events) return;
+    for (const ev of st.events) if (ev.dead && ev.dead === u.id && !S.fired.has(ev)) { S.fired.add(ev); S.pend.push(ev.lines); }
+  }
+  function queueTurn(t) {
+    const st = STORY[BATTLE.id]; if (!st || !st.events) return;
+    for (const ev of st.events) if (ev.turn === t && !S.fired.has(ev)) { S.fired.add(ev); S.pend.push(ev.lines); }
+  }
+  function queueSpawn(t) {
+    const st = STORY[BATTLE.id]; if (!st || !st.events) return;
+    for (const ev of st.events) if (ev.spawn === t && !S.fired.has(ev)) { S.fired.add(ev); S.pend.push(ev.lines); }
+  }
+  async function runPend() {
+    while (S.pend.length) {
+      const item = S.pend.shift();
+      if (Array.isArray(item)) await playScene(item);
+      else if (item && item.narr && !FAST()) { /* 해설은 로그에 이미 기록됨 */ }
+    }
+  }
+
+  /* =====================  플레이어 조작  ===================== */
+  function clearSel() {
+    S.sel = null; S.mode = 'idle'; S.orig = null; S.prev = null;
+    S.moveTiles = new Map(); S.targets = []; S.spell = null; S.spellTargets = [];
+  }
+  function select(u) {
+    clearSel();
+    S.sel = u; S.mode = 'selected'; S.inspect = null;
+    S.moveTiles = reach(u);
+    S.targets = targetsFrom(u, u.x, u.y);
+    render();
+  }
+  function deselect() { clearSel(); render(); }
+  function moveSel(x, y) {
+    S.orig = { x: S.sel.x, y: S.sel.y };
+    S.sel.x = x; S.sel.y = y;
+    S.mode = 'acting';
+    S.moveTiles = new Map();
+    S.targets = targetsFrom(S.sel, x, y);
+    render();
+  }
+  function cancel() {
+    if (!S.sel || S.busy || S.over) return;
+    if (S.mode === 'spell') {
+      if (S.spell) { S.spell = null; S.spellTargets = []; render(); return; }
+      S.mode = S.prev || 'selected'; S.prev = null;
+      if (S.mode === 'selected') S.moveTiles = reach(S.sel);
+      S.targets = targetsFrom(S.sel, S.sel.x, S.sel.y);
+      render(); return;
+    }
+    if (S.mode === 'acting') {
+      if (S.orig) { S.sel.x = S.orig.x; S.sel.y = S.orig.y; }
+      select(S.sel);
+    } else if (S.mode === 'selected') deselect();
+  }
+  function waitSel() {
+    if (!S.sel || S.busy || S.over || S.mode === 'spell') return;
+    S.sel.done = true;
+    endUnit();
+  }
+  function openSpell() {
+    if (!S.sel || S.busy || S.over || S.sel.cls !== 'sag') return;
+    if (S.mode !== 'selected' && S.mode !== 'acting') return;
+    S.prev = S.mode; S.mode = 'spell'; S.spell = null; S.spellTargets = [];
+    S.moveTiles = new Map(); S.targets = [];
+    render();
+  }
+  function pickSpell(id) {
+    if (S.mode !== 'spell' || !S.sel) return;
+    const sp = SPELLS.find(s => s.id === id);
+    if (!sp || S.sel.mp < sp.mp) return;
+    const t = spellTargets(S.sel, sp);
+    if (!t.length) return;
+    S.spell = id; S.spellTargets = t;
+    render();
+  }
+  function doAttack(a, d) {
+    combat(a, d);
+    a.done = true;
+    endUnit();
+  }
+  function endUnit() {
+    clearSel();
+    render();
+    if (checkEnd()) return;
+    const go = () => {
+      const ps = S.units.filter(u => u.team === 'p' && alive(u));
+      if (ps.every(u => u.done)) setTimeout(endPlayerTurn, FAST() ? 0 : 450);
+    };
+    if (S.pend.length && !FAST()) { S.busy = true; runPend().then(() => { S.busy = false; render(); go(); }); }
+    else { S.pend.length = 0; go(); }
+  }
+  function onCell(x, y) {
+    if (S.busy || S.over || S.phase !== 'player') return;
+    const u = unitAt(x, y);
+    if (S.mode === 'idle') {
+      if (u && u.team === 'p' && !u.done) { select(u); return; }
+      S.inspect = u || null; render(); return;
+    }
+    if (S.mode === 'spell') {
+      if (S.spell && u && S.spellTargets.includes(u)) cast(S.sel, SPELLS.find(s => s.id === S.spell), u);
+      return;
+    }
+    if (S.mode === 'selected') {
+      if (u && u.team === 'p' && u !== S.sel && !u.done) { select(u); return; }
+      if (u && u.team === 'e' && S.targets.includes(u)) { doAttack(S.sel, u); return; }
+      if (S.moveTiles.has(key(x, y))) { moveSel(x, y); return; }
+      deselect(); return;
+    }
+    if (S.mode === 'acting') {
+      if (u && u.team === 'e' && S.targets.includes(u)) doAttack(S.sel, u);
+    }
+  }
+
+  /* =====================  적 턴  ===================== */
+  function distMapTo(units, cls) {
+    const dm = new Map(); const q = [];
+    for (const p of units) { dm.set(key(p.x, p.y), 0); q.push([p.x, p.y, 0]); }
+    while (q.length) {
+      q.sort((a, b) => a[2] - b[2]);
+      const [x, y, c] = q.shift();
+      if (c > dm.get(key(x, y))) continue;
+      for (const [dx, dy] of D4) {
+        const nx = x + dx, ny = y + dy;
+        if (!inb(nx, ny)) continue;
+        const cost = costOf(cls, nx, ny);
+        if (cost >= NO) continue;
+        const nc = c + cost, k = key(nx, ny);
+        if (dm.has(k) && dm.get(k) <= nc) continue;
+        dm.set(k, nc); q.push([nx, ny, nc]);
+      }
+    }
+    return dm;
+  }
+  function fleeAct(e) {
+    const rm = reach(e);
+    const exits = [];
+    for (let y = BATTLE.exitY; y < H_; y++) for (let x = 0; x < W; x++) exits.push({ x, y });
+    const dmap = distMapTo(exits, e.cls);
+    let pick = null;
+    for (const k of rm.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      const v = dmap.has(k) ? dmap.get(k) : 999;
+      if (!pick || v < pick.v) pick = { x, y, v };
+    }
+    if (pick) { e.x = pick.x; e.y = pick.y; }
+    if (e.y >= BATTLE.exitY) {
+      e.res = true; e.esc = true; S.escaped++;
+      pop(e.x, e.y, '퇴각', 'miss'); addLog(`${e.name} 부대가 남쪽으로 달아났다`);
+      return;
+    }
+    const tg = targetsFrom(e, e.x, e.y);
+    if (tg.length) { tg.sort((a, b) => damage(e, b) - damage(e, a)); combat(e, tg[0]); }
+  }
+  function aiAct(e) {
+    const players = S.units.filter(u => u.team === 'p' && alive(u));
+    if (!players.length) return;
+    if (e.flee) { fleeAct(e); return; }
+    const woke = e.aggro && players.some(p => manh(p.x, p.y, e.x, e.y) <= e.aggro);
+    const holding = e.hold && !e.hurt && S.turn < e.holdUntil && !woke;
+    const rm = holding ? new Map([[key(e.x, e.y), 0]]) : reach(e);
+    const ec = CLS[e.cls];
+    let best = null;
+    for (const k of rm.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      for (const p of players) {
+        const d = manh(x, y, p.x, p.y);
+        if (d < ec.min || d > ec.max) continue;
+        const dm = damage(e, p, p.x, p.y, x, y);
+        const kill = dm >= p.hp;
+        let counter = 0;
+        const pc = CLS[p.cls];
+        if (!kill && d >= pc.min && d <= pc.max) counter = damage(p, e, x, y);
+        const score = dm + (kill ? 25 : 0) + (p.leader ? 6 : 0) - counter * 0.6 + T(x, y).def * 0.8;
+        if (!best || score > best.score) best = { x, y, p, score };
+      }
+    }
+    if (best) {
+      e.x = best.x; e.y = best.y;
+      combat(e, best.p);
+      return;
+    }
+    if (holding) return;
+    const dmap = distMapTo(players, e.cls);
+    let pick = null;
+    for (const k of rm.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      const v = dmap.has(k) ? dmap.get(k) : 999;
+      const s = v * 10 - T(x, y).def;
+      if (!pick || s < pick.s) pick = { x, y, s };
+    }
+    if (pick) { e.x = pick.x; e.y = pick.y; }
+  }
+  async function endPlayerTurn() {
+    if (S.over || S.phase !== 'player' || S.busy) return;
+    clearSel();
+    S.phase = 'enemy'; S.busy = true; S.inspect = null;
+    render();
+    for (const e of S.units.filter(u => u.team === 'e' && alive(u))) {
+      await sleep(380);
+      if (S.over) return;
+      if (!alive(e)) continue;
+      aiAct(e);
+      render();
+      if (checkEnd()) return;
+      if (S.pend.length) { await runPend(); render(); if (S.over) return; }
+      await sleep(380);
+    }
+    S.turn++;
+    const m = BATTLE.mode;
+    if (m === 'survive' || m === 'waves') {
+      if (S.turn > BATTLE.maxTurn) { finish(true, `${BATTLE.maxTurn}턴을 버텨냈습니다.`); return; }
+    } else if (BATTLE.limit && S.turn > BATTLE.limit) { finish(false, `${BATTLE.limit}턴 안에 목표를 이루지 못했습니다.`); return; }
+    spawnReserves(S.turn);
+    runEvents(S.turn);
+    queueTurn(S.turn);
+    S.units.forEach(u => { u.done = false; });
+    S.phase = 'player'; S.mode = 'idle';
+    addLog(`제 ${S.turn} 턴`);
+    render();
+    if (S.pend.length) { await runPend(); render(); }
+    S.busy = false;
+    render();
+  }
+
+  /* =====================  화면  ===================== */
+  function pop(x, y, text, cls) {
+    const s = document.createElement('span');
+    s.className = 'pop ' + cls;
+    s.textContent = text;
+    s.style.left = ((x + 0.5) / W * 100) + '%';
+    s.style.top = ((y + 0.5) / H_ * 100) + '%';
+    fxEl.appendChild(s);
+    setTimeout(() => s.remove(), 1100);
+  }
+  function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
+  const spr = u => `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  function tok(u) {
+    const r = u.hp / u.maxHp;
+    const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : ''].join(' ');
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+  }
+  function infoHtml(u) {
+    if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
+    const c = CLS[u.cls], t = T(u.x, u.y), r = u.hp / u.maxHp;
+    const kind = u.kind ? KIND[u.kind] : null;
+    const boat = onBoat(u);
+    const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
+    const portrait = H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
+    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}</small></div></div>
+<div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
+<dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
+<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><br>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
+  }
+  function hintText() {
+    if (S.over) return '전투가 끝났습니다.';
+    if (S.phase === 'enemy') return `${BATTLE.side.e}군이 움직이고 있습니다.`;
+    if (S.mode === 'idle') return '행동할 아군을 눌러 선택하세요. 맵은 좌우로 밀어서 볼 수 있습니다. 모든 아군이 행동하면 턴이 넘어갑니다.';
+    if (S.mode === 'spell') {
+      if (!S.spell) return '사용할 책략을 고르세요. 책략은 회피와 막기를 무시합니다.';
+      const sp = SPELLS.find(s => s.id === S.spell);
+      return `${sp.n}: ${sp.kind === 'heal' ? '초록 칸의 아군을' : '붉은 칸의 적을'} 누르세요.`;
+    }
+    if (S.mode === 'selected') return S.targets.length
+      ? '푸른 칸으로 이동하거나, 붉게 표시된 적을 눌러 바로 공격하세요.'
+      : '푸른 칸으로 이동하세요. 제자리에서 쉬려면 대기를 누르세요.';
+    return S.targets.length
+      ? '공격할 적을 누르세요. 공격하지 않으려면 대기를 누르세요.'
+      : '사거리 안에 적이 없습니다. 대기를 누르거나 취소하고 다시 고르세요.';
+  }
+  function spellMenuHtml() {
+    const u = S.sel;
+    return SPELLS.map(sp => {
+      const ok = u.mp >= sp.mp, has = ok && spellTargets(u, sp).length > 0;
+      return `<button type="button" data-sp="${sp.id}" class="${S.spell === sp.id ? 'on' : ''}" ${has ? '' : 'disabled'}><span><b>${sp.n}</b> <small>${sp.where}</small></span><small>기력 ${sp.mp}${ok ? '' : ' (부족)'}</small></button>`;
+    }).join('');
+  }
+  function render() {
+    let h = '';
+    cellsEl.style.gridTemplateColumns = `repeat(${W},1fr)`;
+    cellsEl.style.gridTemplateRows = `repeat(${H_},1fr)`;
+    $('board').style.aspectRatio = `${W} / ${H_}`;
+    const inSpell = S.mode === 'spell' && S.spell;
+    const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      const ch = MAP[y][x], u = unitAt(x, y);
+      const cls = ['c', 't' + (ch === '.' ? 'P' : ch)];
+      if (S.moveTiles.has(key(x, y))) cls.push('mv');
+      if (u && !inSpell && S.targets.includes(u)) cls.push('tg');
+      if (u && inSpell && S.spellTargets.includes(u)) cls.push(heal ? 'hl' : 'tg');
+      h += `<div class="${cls.join(' ')}" data-x="${x}" data-y="${y}">${u ? tok(u) : ''}</div>`;
+    }
+    cellsEl.innerHTML = h;
+    infoEl.innerHTML = infoHtml(S.sel || S.inspect);
+    hintEl.textContent = hintText();
+    if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }
+    logEl.innerHTML = S.log.slice(0, 8).map(t => `<li>${t}</li>`).join('');
+    const lim = BATTLE.maxTurn || BATTLE.limit;
+    turnEl.textContent = `제 ${S.turn}${lim ? ' / ' + lim : ''} 턴 · ${S.phase === 'player' ? BATTLE.side.p : BATTLE.side.e}${BATTLE.mode === 'waves' ? ` · 공세 ${S.cleared}/${BATTLE.goalWaves}` : ''}${BATTLE.mode === 'rout' ? ` · 퇴각 ${S.escaped}/${BATTLE.maxEscape}` : ''}`;
+    turnEl.className = 'turn ' + (S.phase === 'player' ? 'p' : 'e');
+    const mt = S.mor.p > 0 ? 'p' : 'e', mv = S.mor[mt];
+    morEl.hidden = mv === 0;
+    morEl.textContent = `${BATTLE.side[mt]}군 사기 +${mv * 2}`;
+    const pl = S.phase === 'player' && !S.busy && !S.over;
+    const act = pl && S.sel && (S.mode === 'selected' || S.mode === 'acting');
+    bWait.disabled = !act;
+    bSpell.disabled = !(act && S.sel.cls === 'sag');
+    bUndo.disabled = !(pl && S.sel);
+    bEnd.disabled = !pl;
+  }
+  function fillRules() {
+    const cols = ['inf', 'arc', 'cav', 'sag', 'nav'];
+    $('costTable').innerHTML = '<table><tr><th>지형</th>' + cols.map(c => `<th>${CLS[c].n}</th>`).join('') + '</tr>'
+      + Object.keys(TERR).filter(k => k !== 'X').map(k => `<tr><th>${TERR[k].n}</th>${cols.map(c => `<td>${TERR[k].cost[c] >= NO ? '불가' : TERR[k].cost[c]}</td>`).join('')}</tr>`).join('') + '</table>'
+      + '<p>숲은 방어 +2, 산·성루는 방어 +3, 성문은 +1입니다. 하천과 성벽은 건널 수 없고 여울·성문으로만 지나갑니다.</p>';
+    $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
+      + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
+      + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계로 숲을 태우면 황무지가 되고, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';
+  }
+  function updateSub() {
+    const n = t => UNITS.filter(u => u.team === t).length;
+    $('sub').textContent = `${BATTLE.year} · ${BATTLE.side.p} ${UNITS.filter(u => u.team === 'p' && !u.res).length} 대 ${BATTLE.side.e} ${UNITS.filter(u => u.team === 'e' && !(u.res && u.at !== 1)).length}${UNITS.some(u => u.res && u.at > 1) ? ' (증원 이어짐)' : ''}`;
+    $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}`;
+  }
+
+  /* =====================  전투 시작과 화면 전환  ===================== */
+  function loadBattle(id) {
+    BATTLE = BATTLES[id];
+    UNITS = buildUnits(BATTLE);
+    H_ = BATTLE.map.length; W = BATTLE.map[0].length;
+    for (let y = 0; y < H_; y++) MAP[y] = BATTLE.map[y].split('');
+    MAP.length = H_;
+    buildTerrain();
+    S = {
+      units: UNITS.map(derive),
+      turn: 1, phase: 'player', mode: 'idle',
+      sel: null, orig: null, inspect: null, prev: null,
+      moveTiles: new Map(), targets: [], spell: null, spellTargets: [],
+      mor: { p: 0, e: 0 }, cleared: 0, escaped: 0, busy: false, over: false, log: [], pend: [], fired: new Set()
+    };
+    resultEl.hidden = true; dlgEl.hidden = true;
+    fxEl.innerHTML = '';
+    $('bTitle').textContent = BATTLE.title;
+    spawnReserves(1);
+    S.pend.length = 0;
+    addLog((STORY[id] && STORY[id].log) || '전투 시작.');
+    updateSub();
+    render();
+    const st = $('stage');
+    const ps = UNITS.filter(u => u.team === 'p' && !u.res), ax = ps.reduce((a, u) => a + u.x + 0.5, 0) / Math.max(1, ps.length);
+    st.scrollLeft = Math.max(0, ax / W * st.scrollWidth - st.clientWidth / 2);
+  }
+  function addLog(t) { S.log.unshift(t); if (S.log.length > 30) S.log.pop(); }
+
+  /* ---------- 저장 ---------- */
+  let SAVE = { cleared: {}, openAll: false };
+  function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.cleared) SAVE = s; } catch (e) {} }
+  function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
+  function markCleared(id) { SAVE.cleared[id] = true; writeSave(); }
+  const isOpen = (nat, i) => SAVE.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
+
+  /* ---------- 화면 ---------- */
+  const VIEWS = ['vTitle', 'vNation', 'vBattle'];
+  function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
+  function showTitle() {
+    view('vTitle');
+    $('nGrid').innerHTML = NATIONS.map(n => {
+      const done = n.battles.filter(b => SAVE.cleared[b]).length;
+      return `<button type="button" class="ncard" data-n="${n.id}" style="--c:${n.color}"><b>${n.name}</b><small>${NATION_STORY[n.id].tag}</small><div class="pr">클리어 ${done} / ${n.battles.length}</div></button>`;
+    }).join('');
+    $('openAll').checked = !!SAVE.openAll;
+  }
+  let curNation = null;
+  async function showNation(id, withIntro) {
+    curNation = NATIONS.find(n => n.id === id);
+    const ns = NATION_STORY[id];
+    view('vNation');
+    $('nName').textContent = curNation.name; $('nName').style.color = curNation.color;
+    $('nBg').textContent = ns.bg;
+    renderBattleList();
+    if (withIntro && ns.intro && !SAVE['seen_' + id]) { SAVE['seen_' + id] = true; writeSave(); await playScene(ns.intro); }
+  }
+  function renderBattleList() {
+    const n = curNation, ns = NATION_STORY[n.id];
+    $('nProg').textContent = `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}`;
+    let h = '';
+    n.battles.forEach((bid, i) => {
+      const b = BATTLES[bid], open = isOpen(n, i), st = STORY[bid] || {};
+      if (i > 0 && ns.flow && ns.flow[i - 1]) h += `<div class="flow">${ns.flow[i - 1]}</div>`;
+      h += `<button type="button" class="bcard ${open ? '' : 'off'}" data-b="${bid}" style="--c:${n.color}" ${open ? '' : 'disabled'}>${SAVE.cleared[bid] ? '<span class="ok">클리어</span>' : (open ? '' : '<span class="lock">이전 전투를 클리어하면 열립니다</span>')}<span class="yr">${b.year}</span><b>${b.title}</b><small>${st.summary || ''}</small></button>`;
+    });
+    $('bList').innerHTML = h;
+  }
+  function showBrief(id) {
+    const b = BATTLES[id], st = STORY[id] || {};
+    $('brTitle').textContent = b.title; $('brYear').textContent = `${b.year} · ${b.side.p} 대 ${b.side.e}`;
+    $('brIntro').textContent = st.intro || '';
+    $('brWin').innerHTML = '<b>승리 조건</b> ' + b.goalWin; $('brLose').innerHTML = '<b>패배 조건</b> ' + b.goalLose;
+    $('brHist').textContent = st.history || '';
+    $('brGo').dataset.id = id; $('brGo').dataset.nation = b.nation;
+    $('brief').hidden = false; $('brGo').focus();
+  }
+  async function startBattle(id) {
+    $('brief').hidden = true;
+    view('vBattle');
+    loadBattle(id);
+    S.busy = true; render();
+    await playScene((STORY[id] || {}).pre);
+    S.busy = false; render();
+  }
+
+  cellsEl.addEventListener('click', ev => {
+    const c = ev.target.closest('.c');
+    if (c) onCell(+c.dataset.x, +c.dataset.y);
+  });
+  spellsEl.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-sp]');
+    if (b) pickSpell(b.dataset.sp);
+  });
+  bWait.addEventListener('click', waitSel);
+  bSpell.addEventListener('click', openSpell);
+  bUndo.addEventListener('click', cancel);
+  bEnd.addEventListener('click', endPlayerTurn);
+  $('nGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (b) showNation(b.dataset.n, true); });
+  $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
+  $('nBack').addEventListener('click', showTitle);
+  $('brGo').addEventListener('click', () => startBattle($('brGo').dataset.id));
+  $('brBack').addEventListener('click', () => { $('brief').hidden = true; });
+  const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; showNation(curNation ? curNation.id : 'gog', false); };
+  $('bBack').addEventListener('click', toList);
+  $('rList').addEventListener('click', toList);
+  $('rAgain').addEventListener('click', () => { resultEl.hidden = true; startBattle(BATTLE.id); });
+  $('rNext').addEventListener('click', () => { resultEl.hidden = true; showBrief($('rNext').dataset.id); });
+  $('openAll').addEventListener('change', ev => { SAVE.openAll = ev.target.checked; writeSave(); });
+  $('resetSave').addEventListener('click', () => { if (confirm('클리어 기록을 모두 지울까요?')) { SAVE = { cleared: {}, openAll: false }; writeSave(); showTitle(); } });
+
+  window.__g = {
+    get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
+    loadBattle, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
+    get SAVE() { return SAVE; }, showNation, showBrief, startBattle, showTitle
+  };
+  fillRules();
+  loadSave();
+  showTitle();
+  // 주소 뒤에 #b=전투id (바로 전투), #n=나라id (전투 목록), #brief=전투id (개요) 로 바로 이동할 수 있습니다.
+  const hm = location.hash.match(/^#(b|n|brief|scene)=(\w+)/);
+  if (hm) {
+    if (hm[1] === 'n' && NATIONS.some(n => n.id === hm[2])) showNation(hm[2], false);
+    else if (BATTLES[hm[2]]) {
+      curNation = NATIONS.find(n => n.id === BATTLES[hm[2]].nation);
+      if (hm[1] === 'brief') { showNation(curNation.id, false); showBrief(hm[2]); }
+      else if (hm[1] === 'scene') startBattle(hm[2]);
+      else { view('vBattle'); loadBattle(hm[2]); }
+    }
+  }
+})();
+</script>
+</body>
+</html>

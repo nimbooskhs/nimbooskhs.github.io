@@ -1,0 +1,102 @@
+<section class="view" id="vTitle">
+  <div class="title">
+    <h1>역사 전투</h1>
+    <p class="tag">조조전 방식의 턴제 격자 전술 · 한국사 편 (1차 시험판)</p>
+    <p class="muted" style="margin-bottom:12px">나라를 고르고, 그 나라의 역사 속 세 전투를 차례로 치릅니다.</p>
+    <div class="ngrid" id="nGrid"></div>
+    <div class="soon"><span>중국사 (준비 중)</span><span>세계사 (준비 중)</span><span>신장수 만들기 (한국사 + 중국사 클리어 후)</span></div>
+    <div class="fine">
+      <label><input type="checkbox" id="openAll"> 모든 전투 열어 두기 (시험용)</label>
+      <button type="button" class="ghost" id="resetSave">기록 지우기</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="vNation" hidden>
+  <div class="nav"><button type="button" class="ghost" id="nBack">← 나라 선택</button><span class="muted" id="nProg"></span></div>
+  <div class="nwrap">
+    <h2 id="nName"></h2>
+    <p class="bg" id="nBg"></p>
+    <div class="bl" id="bList"></div>
+  </div>
+</section>
+
+<section class="view" id="vBattle" hidden>
+<header class="top">
+  <div>
+    <h1 id="bTitle"></h1>
+    <p id="sub"></p>
+  </div>
+  <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div><div class="goal" id="goal"></div></div>
+</header>
+
+<main class="wrap">
+  <section class="stage" id="stage" aria-label="전장">
+    <div class="board" id="board">
+      <svg class="terrain" id="terrain" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="cells" id="cells"></div>
+      <div class="fx" id="fx"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="info"></div>
+    <p class="hint" id="hint"></p>
+    <div class="spells" id="spells" hidden></div>
+    <div class="btns">
+      <button type="button" id="bWait">대기</button>
+      <button type="button" id="bSpell">책략</button>
+      <button type="button" id="bUndo">취소</button>
+      <button type="button" id="bEnd">턴 종료</button>
+    </div>
+    <div class="card rules">
+      <b>전투 규칙</b>
+      <div class="uleg">
+        <span><img src="assets/units/inf-sil.svg" alt="">보병</span><em>›</em>
+        <span><img src="assets/units/arc-sil.svg" alt="">궁병</span><em>›</em>
+        <span><img src="assets/units/cav-sil.svg" alt="">기병</span><em>›</em>
+        <span><img src="assets/units/inf-sil.svg" alt="">보병</span>
+      </div>
+      <p>강한 쪽은 피해가 30% 늘고, 약한 쪽은 25% 줄어듭니다. 책사와 전함은 상성이 없습니다. 배 위(대하)에서는 모든 부대의 상성이 사라집니다.</p>
+      <p>공격할 때마다 확률로 치명타(1.5배), 상대의 회피(피해 0), 막기(피해 절반)가 나옵니다. 책략은 회피와 막기를 무시합니다.</p>
+      <p>대하(큰 강·바다)에 들어간 보병·궁병·기병·책사는 자동으로 배를 탑니다. 배에서는 지형 방어가 없고 이동이 느립니다. 육지에 오르면 원래대로 돌아옵니다. 전함은 대하와 여울에서만 움직입니다.</p>
+      <details><summary>병종별 지형 이동 비용</summary><div id="costTable"></div></details>
+      <details><summary>책략 종류</summary><div id="spellTable"></div></details>
+    </div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </aside>
+</main>
+</section>
+
+<div class="ov" id="brief" hidden>
+  <div class="box">
+    <h2 id="brTitle"></h2>
+    <p class="yr" id="brYear"></p>
+    <p id="brIntro"></p>
+    <div class="cond"><div class="cw" id="brWin"></div><div class="cl" id="brLose"></div></div>
+    <p class="hist" id="brHist"></p>
+    <div class="row"><button type="button" class="cta" id="brGo">전투 시작</button><button type="button" class="ghost" id="brBack">목록으로</button></div>
+  </div>
+</div>
+
+<div class="result" id="result" hidden>
+  <div class="box">
+    <p class="big" id="rBig"></p>
+    <p id="rMsg"></p>
+    <p class="hist" id="rHist"></p>
+    <p class="hist" id="rFlow" hidden></p>
+    <div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button type="button" id="rNext" hidden>다음 전투</button>
+      <button type="button" id="rAgain">다시 하기</button>
+      <button type="button" class="ghost" id="rList">목록으로</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" hidden>
+  <div class="dbox" id="dlgBox" role="dialog" aria-label="대화">
+    <div class="pt" id="dlgPt"></div>
+    <div><div class="nn" id="dlgName"></div><p class="tx" id="dlgTx"></p></div>
+    <div class="ft"><span id="dlgPos"></span><span><button type="button" id="dlgSkip">건너뛰기</button> <button type="button" id="dlgNext">다음 ▶</button></span></div>
+  </div>
+</div>

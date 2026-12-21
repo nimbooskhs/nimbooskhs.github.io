@@ -1,0 +1,76 @@
+/* =====================  규칙 데이터  ===================== */
+const D4 = [[1,0],[-1,0],[0,1],[0,-1]];
+const CLS = {
+  inf: { n:'보병', min:1, max:1, mov:4, defB:1 },
+  arc: { n:'궁병', min:2, max:2, mov:4, defB:0 },
+  cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
+  sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
+  nav: { n:'전함', min:1, max:2, mov:5, defB:1 }
+};
+const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
+const NO = 99;
+const TERR = {
+  '.': { n:'평지',   def:0, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'F': { n:'숲',     def:2, cost:{ inf:1, arc:1, cav:2, sag:2, nav:NO } },
+  'M': { n:'산',     def:3, cost:{ inf:2, arc:2, cav:3, sag:3, nav:NO } },
+  'w': { n:'여울',   def:0, cost:{ inf:2, arc:2, cav:3, sag:2, nav:2 } },
+  'D': { n:'황무지', def:0, cost:{ inf:1, arc:1, cav:2, sag:2, nav:NO } },
+  'W': { n:'하천',   def:0, cost:{ inf:NO, arc:NO, cav:NO, sag:NO, nav:NO } },
+  'B': { n:'대하',   def:0, cost:{ inf:2, arc:2, cav:2, sag:2, nav:1 } },
+  'X': { n:'성벽',   def:0, cost:{ inf:NO, arc:NO, cav:NO, sag:NO, nav:NO } },
+  'G': { n:'성문',   def:1, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'K': { n:'성루',   def:3, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
+};
+const KIND = {
+  last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
+  divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
+  cmd:    { n:'지휘',      note:'3칸 안의 아군은 공격 +1.' },
+  guard:  { n:'진형',      note:'2칸 안의 아군은 방어 +1.' },
+  wall:   { n:'성주',      note:'스스로 방어 +2, 3칸 안의 아군은 방어 +1.' },
+  kaema:  { n:'개마무사',  note:'중갑 기병. 방어 +2, 이동 -1.' },
+  valor:  { n:'백의 무쌍', note:'치명타 확률 +10%.' }
+};
+const SPELLS = [
+  { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
+  { id:'water', n:'수계',   mp:8, kind:'atk',  terr:['w','B'],     pw:.34, where:'여울·대하(배)의 적',         fx:'' },
+  { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
+  { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G'], pw:.22, where:'성루·성문 밖 어디든',     fx:'' },
+  { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' }
+];
+const SPELL_RANGE = [1, 3], HEAL_RANGE = [0, 2];
+
+/* =====================  상태와 도구  ===================== */
+let W = 12, H_ = 12, MAP = [], BATTLE = null, UNITS = [];
+const $ = id => document.getElementById(id);
+const cellsEl = $('cells'), fxEl = $('fx'), infoEl = $('info'), hintEl = $('hint'), logEl = $('log'), turnEl = $('turn'), morEl = $('mor'), spellsEl = $('spells');
+const bWait = $('bWait'), bSpell = $('bSpell'), bUndo = $('bUndo'), bEnd = $('bEnd');
+const resultEl = $('result');
+const FAST = () => !!window.__fast;
+const sleep = ms => new Promise(r => setTimeout(r, FAST() ? 0 : ms));
+const rnd = () => (window.__rand ? window.__rand() : Math.random());
+let S;
+const key = (x, y) => x + ',' + y;
+const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H_;
+const T = (x, y) => TERR[MAP[y][x]];
+const costOf = (cls, x, y) => TERR[MAP[y][x]].cost[cls];
+const alive = u => u.hp > 0 && !u.res;
+const unitAt = (x, y) => S.units.find(u => alive(u) && u.x === x && u.y === y);
+const manh = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);
+const pct = v => Math.min(25, Math.round(v * 0.25));
+const onBoat = (u, x = u.x, y = u.y) => u.cls !== 'nav' && MAP[y][x] === 'B';
+const SAVE_KEY = 'krhist.v1';
+
+function derive(src) {
+  const u = { ...src };
+  const [tong, mu, ji, min, haeng] = u.st, c = CLS[u.cls];
+  u.maxHp = Math.round(tong * 0.5); u.hp = u.maxHp;
+  u.atk = Math.round(mu * 0.18);
+  u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
+  u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
+  u.int = ji;
+  u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : 0; u.mp = u.mpMax;
+  u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
+  u.done = false; u.hurt = false; u.fell = false;
+  return u;
+}
+function buildUnits(b) { return b.units.map(u => ({ ...u })); }

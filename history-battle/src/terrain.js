@@ -1,0 +1,141 @@
+  /* ---------- 지형 그림: 칸 경계 없이 이어지도록 한 장으로 그린다 ---------- */
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function buildTerrain() {
+    const C = 100, NW = W * C, NH = H_ * C;
+    const cells = (...chs) => {
+      const a = [];
+      for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) if (chs.includes(MAP[y][x])) a.push([x, y]);
+      return a;
+    };
+    const isIn = (...chs) => (x, y) => inb(x, y) && chs.includes(MAP[y][x]);
+    const rectsFor = (list, member, inflate) => list.map(([x, y]) => {
+      const e = (nx, ny) => !inb(nx, ny) ? 40 : (member(nx, ny) ? 0 : inflate);
+      const x0 = x * C - e(x - 1, y), x1 = (x + 1) * C + e(x + 1, y);
+      const y0 = y * C - e(x, y - 1), y1 = (y + 1) * C + e(x, y + 1);
+      return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/>`;
+    }).join('');
+    const f = n => n.toFixed(1);
+    let o = `<defs>
+<filter id="goo" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
+<radialGradient id="gF"><stop offset="0" stop-color="#16321f" stop-opacity=".95"/><stop offset=".6" stop-color="#16321f" stop-opacity=".82"/><stop offset="1" stop-color="#16321f" stop-opacity="0"/></radialGradient>
+<radialGradient id="gM"><stop offset="0" stop-color="#5a5547" stop-opacity=".95"/><stop offset=".55" stop-color="#4b473d" stop-opacity=".8"/><stop offset="1" stop-color="#4b473d" stop-opacity="0"/></radialGradient>
+<radialGradient id="gD"><stop offset="0" stop-color="#7d6a47" stop-opacity=".9"/><stop offset=".6" stop-color="#6e5d3e" stop-opacity=".7"/><stop offset="1" stop-color="#6e5d3e" stop-opacity="0"/></radialGradient>
+</defs>`;
+    o += `<rect width="${NW}" height="${NH}" fill="#27322e"/>`;
+
+    // 땅: 풀과 얼룩
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      if ('WwB'.includes(MAP[y][x])) continue;
+      const r = rng(x * 131 + y * 71 + 13);
+      for (let i = 0; i < 2; i++)
+        o += `<ellipse cx="${(x * C + 10 + r() * 80) | 0}" cy="${(y * C + 10 + r() * 80) | 0}" rx="${(12 + r() * 10) | 0}" ry="${(3 + r() * 2) | 0}" fill="#1f2924" opacity=".5"/>`;
+      o += `<g fill="none" stroke="#3b4c44" stroke-width="2.2" stroke-linecap="round" opacity=".8">`;
+      for (let i = 0; i < 5; i++) {
+        const tx = (x * C + 8 + r() * 84) | 0, ty = (y * C + 12 + r() * 78) | 0;
+        o += `<path d="M${tx} ${ty}q4 -9 8 0"/>`;
+      }
+      o += `</g>`;
+    }
+
+    // 황무지: 메마른 흙, 갈라진 금, 자갈
+    const wastes = cells('D');
+    for (const [x, y] of wastes) o += `<circle cx="${x * C + 50}" cy="${y * C + 50}" r="62" fill="url(#gD)"/>`;
+    for (const [x, y] of wastes) {
+      const r = rng(x * 97 + y * 41 + 7);
+      o += `<g fill="none" stroke="#4a3e2a" stroke-width="2" stroke-linecap="round" opacity=".75">`;
+      for (let i = 0; i < 3; i++) {
+        const sx = x * C + 16 + r() * 68, sy = y * C + 18 + r() * 64;
+        o += `<path d="M${f(sx)} ${f(sy)}l${f(8 + r() * 8)} ${f(5 + r() * 6)}l${f(-4 + r() * 8)} ${f(8 + r() * 6)}"/>`;
+      }
+      o += `</g>`;
+      for (let i = 0; i < 4; i++)
+        o += `<ellipse cx="${f(x * C + 14 + r() * 72)}" cy="${f(y * C + 14 + r() * 72)}" rx="${f(3 + r() * 3)}" ry="${f(2 + r() * 2)}" fill="#a39574" opacity=".55"/>`;
+    }
+
+    // 물: 하천(깊음)과 여울(얕음). 이웃한 물칸은 하나의 물줄기로 합쳐진다
+    const water = cells('W', 'w', 'B'), deep = cells('W'), sea = cells('B');
+    if (water.length) {
+      const wm = isIn('W', 'w', 'B'), dm = isIn('W'), sm = isIn('B');
+      o += `<g filter="url(#goo)" fill="#5c7462">${rectsFor(water, wm, 11)}</g>`;
+      o += `<g filter="url(#goo)" fill="#3f8aa6">${rectsFor(water, wm, 0)}</g>`;
+      if (sea.length) o += `<g filter="url(#goo)" fill="#2c6f99">${rectsFor(sea, sm, -9)}</g><g filter="url(#goo)" fill="#245f88" opacity=".8">${rectsFor(sea, sm, -22)}</g>`;
+      o += `<g filter="url(#goo)" fill="#1b3d57">${rectsFor(deep, dm, -12)}</g>`;
+      o += `<mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="${NW}" height="${NH}"><g filter="url(#goo)" fill="#fff">${rectsFor(water, wm, -2)}</g></mask>`;
+      o += `<g mask="url(#wm)" fill="none" stroke="#8fc9e8" stroke-width="2.2" stroke-linecap="round" opacity=".4">`;
+      const rows = [...new Set(water.map(w => w[1]))];
+      const reps = Math.ceil((NW + 80) / 24);
+      for (const ry of rows) for (let k = 0; k < 3; k++) {
+        const sx = -40 + (k % 2) * 12, yy = ry * C + 26 + k * 24;
+        o += `<path d="M${sx} ${yy}q12 -7 24 0${' t24 0'.repeat(reps)}"/>`;
+      }
+      o += `</g>`;
+      for (const [x, y] of cells('w')) {
+        const r = rng(x * 59 + y * 83 + 11);
+        for (let i = 0; i < 6; i++)
+          o += `<ellipse cx="${f(x * C + 14 + r() * 72)}" cy="${f(y * C + 16 + r() * 68)}" rx="${f(4 + r() * 4)}" ry="${f(3 + r() * 2)}" fill="#b9c2b8" opacity=".75"/><ellipse cx="${f(x * C + 14 + r() * 72)}" cy="${f(y * C + 16 + r() * 68)}" rx="3" ry="2" fill="#7f8a82" opacity=".6"/>`;
+      }
+    }
+
+    // 숲
+    const forests = cells('F'), trees = [];
+    for (const [x, y] of forests) o += `<circle cx="${x * C + 50}" cy="${y * C + 50}" r="66" fill="url(#gF)"/>`;
+    for (const [x, y] of forests) {
+      const r = rng(x * 211 + y * 97 + 5);
+      for (let i = 0; i < 4; i++) trees.push({ x: x * C + 16 + r() * 68, y: y * C + 24 + r() * 60, r: 13 + r() * 5 });
+    }
+    trees.sort((a, b) => a.y - b.y).forEach(t => {
+      o += `<path d="M${f(t.x)} ${f(t.y + t.r - 2)}v10" stroke="#10241a" stroke-width="3" stroke-linecap="round"/>`
+        + `<circle cx="${f(t.x)}" cy="${f(t.y)}" r="${f(t.r)}" fill="#27553c"/>`
+        + `<circle cx="${f(t.x - t.r * .3)}" cy="${f(t.y - t.r * .25)}" r="${f(t.r * .68)}" fill="#2f6a49"/>`
+        + `<circle cx="${f(t.x - t.r * .4)}" cy="${f(t.y - t.r * .45)}" r="${f(t.r * .26)}" fill="#8fd0aa" opacity=".22"/>`;
+    });
+
+    // 산
+    const mts = cells('M'), peaks = [];
+    for (const [x, y] of mts) o += `<circle cx="${x * C + 50}" cy="${y * C + 52}" r="80" fill="url(#gM)"/>`;
+    for (const [x, y] of mts) {
+      const r = rng(x * 53 + y * 29 + 3);
+      const cx = x * C + 50, cy = y * C + 50;
+      peaks.push({ bx: cx - 20 + r() * 6, by: cy + 24, h: 44 + r() * 8, hw: 27 });
+      peaks.push({ bx: cx + 20 + r() * 6, by: cy + 28, h: 36 + r() * 8, hw: 24 });
+      peaks.push({ bx: cx + r() * 8 - 4, by: cy + 18, h: 58 + r() * 8, hw: 31 });
+    }
+    peaks.sort((a, b) => a.by - b.by).forEach(p => {
+      const { bx, by, h, hw } = p;
+      o += `<polygon points="${f(bx - hw)},${f(by)} ${f(bx)},${f(by - h)} ${f(bx + hw * .1)},${f(by)}" fill="#6e6857"/>`
+        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx + hw)},${f(by)} ${f(bx + hw * .1)},${f(by)}" fill="#443f35"/>`
+        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx - hw * .22)},${f(by - h * .72)} ${f(bx - hw * .06)},${f(by - h * .8)} ${f(bx + hw * .05)},${f(by - h * .7)} ${f(bx + hw * .2)},${f(by - h * .76)}" fill="#e6e1d0" opacity=".55"/>`
+        + `<ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(hw * 1.3)}" ry="7" fill="#e6e1d0" opacity=".1"/>`;
+    });
+    for (const [x, y] of mts) o += `<ellipse cx="${x * C + 50}" cy="${y * C + 86}" rx="62" ry="12" fill="#27322e" opacity=".35"/>`;
+
+    // 성벽·성루·성문
+    const isWall = (x, y) => inb(x, y) && 'XKG'.includes(MAP[y][x]);
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      const ch = MAP[y][x];
+      if (!'XKG'.includes(ch)) continue;
+      const X0 = x * C, Y0 = y * C;
+      if (ch === 'X') {
+        o += `<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#8a8574"/><rect x="${X0}" y="${Y0 + 70}" width="${C}" height="30" fill="#4f4b40"/><rect x="${X0}" y="${Y0}" width="${C}" height="8" fill="#b1ab97"/>`
+          + `<path d="M${X0} ${Y0 + 30}h${C}M${X0} ${Y0 + 56}h${C}M${X0 + 34} ${Y0 + 8}v22M${X0 + 70} ${Y0 + 30}v26M${X0 + 24} ${Y0 + 56}v14" stroke="#5f5b4e" stroke-width="2.4" fill="none"/>`;
+        if (!isWall(x, y - 1)) for (let i = 0; i < 4; i++) o += `<rect x="${X0 + 6 + i * 24}" y="${Y0 - 9}" width="14" height="11" fill="#a29c88"/>`;
+      } else if (ch === 'K') {
+        o += `<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#767160"/><path d="M${X0} ${Y0 + 33}h${C}M${X0} ${Y0 + 66}h${C}M${X0 + 50} ${Y0}v33M${X0 + 25} ${Y0 + 33}v33M${X0 + 75} ${Y0 + 33}v33M${X0 + 50} ${Y0 + 66}v34" stroke="#5a5648" stroke-width="2" fill="none" opacity=".8"/><rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="none" stroke="#9c9680" stroke-width="3" opacity=".55"/>`;
+      } else {
+        o += `<rect x="${X0}" y="${Y0}" width="${C}" height="${C}" fill="#5a4028"/><path d="M${X0 + 12} ${Y0 + 100}v-52a38 38 0 0 1 76 0v52z" fill="#3d2a18"/><path d="M${X0 + 32} ${Y0 + 100}v-56M${X0 + 50} ${Y0 + 100}v-62M${X0 + 68} ${Y0 + 100}v-56" stroke="#6f5233" stroke-width="3" fill="none"/><rect x="${X0}" y="${Y0}" width="${C}" height="8" fill="#b1ab97"/>`;
+      }
+    }
+
+    const el = $('terrain');
+    el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
+    el.innerHTML = o;
+  }
+  function setTile(x, y, ch) { MAP[y][x] = ch; buildTerrain(); }

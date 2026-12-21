@@ -1,0 +1,249 @@
+  /* =====================  전투 규칙  ===================== */
+  function reach(u) {
+    const best = new Map([[key(u.x, u.y), 0]]);
+    const q = [[u.x, u.y, 0]];
+    while (q.length) {
+      q.sort((a, b) => a[2] - b[2]);
+      const [x, y, c] = q.shift();
+      if (c > best.get(key(x, y))) continue;
+      for (const [dx, dy] of D4) {
+        const nx = x + dx, ny = y + dy;
+        if (!inb(nx, ny)) continue;
+        const cost = costOf(u.cls, nx, ny);
+        if (cost >= NO) continue;
+        const o = unitAt(nx, ny);
+        if (o && o.team !== u.team) continue;
+        const nc = c + cost;
+        if (nc > u.mov) continue;
+        const k = key(nx, ny);
+        if (best.has(k) && best.get(k) <= nc) continue;
+        best.set(k, nc);
+        q.push([nx, ny, nc]);
+      }
+    }
+    for (const k of [...best.keys()]) {
+      const [x, y] = k.split(',').map(Number);
+      const o = unitAt(x, y);
+      if (o && o !== u) best.delete(k);
+    }
+    return best;
+  }
+  function targetsFrom(u, x, y) {
+    const c = CLS[u.cls];
+    return S.units.filter(e => alive(e) && e.team !== u.team && (() => {
+      const d = manh(x, y, e.x, e.y);
+      return d >= c.min && d <= c.max;
+    })());
+  }
+  function mult(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
+    if (onBoat(a, ax, ay) || onBoat(d, dx, dy)) return 1;
+    if (BEATS[a.cls] === d.cls) return 1.3;
+    if (BEATS[d.cls] === a.cls) return 0.75;
+    return 1;
+  }
+  const near = (u, x, y, kind, r) => S.units.find(v => v.kind === kind && alive(v) && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
+  function rawAtk(a, ax = a.x, ay = a.y) {
+    let v = a.atk;
+    if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
+    v += S.mor[a.team] * 2;
+    if (near(a, ax, ay, 'divine', 3)) v += 2;
+    if (near(a, ax, ay, 'cmd', 3)) v += 1;
+    return v;
+  }
+  function auraDef(d, dx, dy) {
+    let v = 0;
+    if (d.kind === 'wall') v += 2;
+    if (near(d, dx, dy, 'guard', 2)) v += 1;
+    if (near(d, dx, dy, 'wall', 3)) v += 1;
+    return v;
+  }
+  function damage(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
+    return Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+  }
+  function afterDamage(u) {
+    if (u.hp > 0) return;
+    addLog(u.team === 'p' ? `${u.name} 쓰러짐` : `${u.name} 격파`);
+    queueDead(u);
+    if (u.hwarang && !u.fell) {
+      u.fell = true; S.mor[u.team]++;
+      addLog(`${u.name}의 죽음을 본 ${BATTLE.side[u.team]}군의 사기가 오른다. ${u.team === 'p' ? '아군' : '적군'} 공격 +2`);
+    }
+  }
+  function strike(a, d, counter) {
+    const lbl = counter ? '반격' : '공격';
+    if (rnd() * 100 < d.dodge) {
+      pop(d.x, d.y, '회피', 'miss');
+      addLog(`${a.name}의 ${lbl}. ${d.name}에게는 빗나갔다`);
+      return;
+    }
+    const m = mult(a, d);
+    let dm = damage(a, d), crit = false, blk = false;
+    if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
+    if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
+    d.hp = Math.max(0, d.hp - dm); d.hurt = true;
+    pop(d.x, d.y, (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit ? 'crit' : counter ? 'cnt' : 'dmg');
+    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
+    afterDamage(d);
+  }
+  function combat(a, d) {
+    strike(a, d, false);
+    if (!alive(d) || !alive(a)) return;
+    const dist = manh(a.x, a.y, d.x, d.y), c = CLS[d.cls];
+    if (dist >= c.min && dist <= c.max) strike(d, a, true);
+  }
+
+  /* ---------- 책략 ---------- */
+  const inRange = (u, t, r) => { const d = manh(u.x, u.y, t.x, t.y); return d >= r[0] && d <= r[1]; };
+  const spellOk = (sp, x, y) => (!sp.terr || sp.terr.includes(MAP[y][x])) && !(sp.not && sp.not.includes(MAP[y][x]));
+  function spellTargets(u, sp) {
+    if (sp.kind === 'heal')
+      return S.units.filter(t => alive(t) && t.team === u.team && t.hp < t.maxHp && inRange(u, t, HEAL_RANGE));
+    return S.units.filter(t => alive(t) && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
+  }
+  const spellBonus = (sp, t) => (sp.id === 'fire' && (MAP[t.y][t.x] === 'F' || MAP[t.y][t.x] === 'B')) ? 1.3 : 1;
+  function cast(u, sp, t) {
+    u.mp -= sp.mp;
+    if (sp.kind === 'heal') {
+      const amt = Math.round(u.int * sp.pw), before = t.hp;
+      t.hp = Math.min(t.maxHp, t.hp + amt);
+      pop(t.x, t.y, '+' + (t.hp - before), 'heal');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
+    } else {
+      const onForest = sp.id === 'fire' && MAP[t.y][t.x] === 'F';
+      const dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) - t.def * 0.4));
+      t.hp = Math.max(0, t.hp - dm); t.hurt = true;
+      pop(t.x, t.y, sp.n + ' -' + dm, 'spl');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}에게 ${dm} 피해`);
+      afterDamage(t);
+      if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
+    }
+    u.done = true;
+    endUnit();
+  }
+
+  /* ---------- 승패와 증원 ---------- */
+  const waveDone = n => S.units.filter(u => u.wave === n).every(u => u.hp <= 0);
+  const pendingOf = team => S.units.some(u => u.team === team && u.res && u.at && !u.esc);
+  function checkEnd() {
+    if (S.over) return true;
+    const pl = S.units.find(u => u.team === 'p' && u.leader);
+    if (pl && pl.hp <= 0) { finish(false, `${pl.name}이(가) 쓰러졌습니다.`); return true; }
+    if (!S.units.some(u => u.team === 'p' && alive(u)) && !pendingOf('p')) { finish(false, `${BATTLE.side.p}군이 전멸했습니다.`); return true; }
+    const m = BATTLE.mode;
+    if (m === 'leader') {
+      const bosses = S.units.filter(u => u.team === 'e' && u.leader);
+      if (bosses.length && bosses.every(b => b.hp <= 0)) { finish(true, `제 ${S.turn} 턴에 ${bosses[0].name}을(를) 쓰러뜨렸습니다.`); return true; }
+    } else if (m === 'rout') {
+      if (S.escaped > (BATTLE.maxEscape || 0)) { finish(false, `수군 ${S.escaped}부대가 남쪽으로 달아났습니다.`); return true; }
+      if (!S.units.some(u => u.team === 'e' && alive(u)) && !pendingOf('e')) { finish(true, `제 ${S.turn} 턴에 적을 물리쳤습니다. 달아난 부대는 ${S.escaped}부대입니다.`); return true; }
+    } else if (m === 'waves') {
+      let c = 0;
+      for (let n = 1; n <= BATTLE.goalWaves; n++) if (waveDone(n)) c++;
+      if (c !== S.cleared) { S.cleared = c; addLog(`${BATTLE.side.e}군의 ${c}차 공세를 막아냈다.`); }
+      if (c >= BATTLE.goalWaves) { finish(true, `제 ${S.turn} 턴에 ${BATTLE.side.e}군의 ${BATTLE.goalWaves}차 공세를 모두 막아냈습니다.`); return true; }
+    }
+    return false;
+  }
+  function spawnReserves(t) {
+    const group = S.units.filter(u => u.res && u.at === t);
+    if (!group.length) return;
+    for (const u of group) {
+      let spot = null;
+      for (let r = 0; r < 7 && !spot; r++) for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
+        const x = u.x + dx, y = u.y + dy;
+        if (inb(x, y) && costOf(u.cls, x, y) < NO && !unitAt(x, y)) spot = [x, y];
+      }
+      if (spot) { u.x = spot[0]; u.y = spot[1]; u.res = false; }
+    }
+    const msg = (group.find(u => u.msg) || {}).msg || `${BATTLE.side[group[0].team]}군의 증원이 도착했다!`;
+    addLog(msg);
+    S.pend.push({ narr: msg });
+    queueSpawn(t);
+  }
+  function runEvents(t) {
+    for (const ev of (BATTLE.events || []).filter(e => e.turn === t)) {
+      for (const [x, y, ch] of ev.tiles || []) { MAP[y][x] = ch; }
+      buildTerrain(); addLog(ev.msg); S.pend.push({ narr: ev.msg });
+    }
+  }
+  function finish(win, msg) {
+    S.over = true; S.busy = true; S.mode = 'idle'; S.sel = null; S.spell = null;
+    render();
+    (async () => {
+      await runPend();
+      const st = STORY[BATTLE.id] || {};
+      await playScene(win ? st.win : st.lose);
+      S.busy = false;
+      showResult(win, msg);
+    })();
+  }
+  function showResult(win, msg) {
+    const st = STORY[BATTLE.id] || {};
+    const nat = NATIONS.find(n => n.id === BATTLE.nation);
+    const idx = nat.battles.indexOf(BATTLE.id), next = nat.battles[idx + 1];
+    $('rBig').textContent = win ? '승리' : '패배';
+    $('rBig').className = 'big ' + (win ? 'win' : 'lose');
+    $('rMsg').textContent = msg;
+    $('rHist').textContent = BATTLE.history || (st.history || '');
+    const fl = $('rFlow');
+    let flow = '';
+    if (win) {
+      markCleared(BATTLE.id);
+      flow = st.after || '';
+      if (!next) flow += (flow ? '\n\n' : '') + (NATION_STORY[nat.id].done || '');
+    }
+    fl.hidden = !flow; fl.textContent = flow; fl.style.whiteSpace = 'pre-line';
+    $('rNext').hidden = !(win && next);
+    $('rNext').dataset.id = next || '';
+    setTimeout(() => { resultEl.hidden = false; }, FAST() ? 0 : 500);
+  }
+
+  /* =====================  대화 연출  ===================== */
+  const dlgEl = $('dlg');
+  function lineName(l) { return l.w && H[l.w] ? H[l.w].name : (l.n || ''); }
+  function playScene(lines) {
+    if (!lines || !lines.length || FAST()) return Promise.resolve();
+    return new Promise(resolve => {
+      let i = 0;
+      const sideP = new Set(((BATTLE && BATTLE.units) || []).filter(u => u.team === 'p').map(u => u.fac));
+      const show = () => {
+        const l = lines[i], nm = lineName(l);
+        const enemy = l.w && H[l.w] && !sideP.has(H[l.w].fac);
+        $('dlgPt').className = 'pt' + (enemy ? ' e' : '');
+        $('dlgPt').innerHTML = l.w && H[l.w] ? `<img src="assets/portraits/${l.w}.svg" alt="${nm}">` : '';
+        $('dlgPt').style.visibility = l.w ? 'visible' : 'hidden';
+        $('dlgName').innerHTML = (nm || '해설') + (l.fic ? '<small class="fic">가상 대사</small>' : '');
+        const tx = $('dlgTx'); tx.textContent = l.t; tx.className = 'tx' + (l.w ? '' : ' nar');
+        $('dlgPos').textContent = (i + 1) + ' / ' + lines.length;
+        $('dlgNext').textContent = i === lines.length - 1 ? '닫기' : '다음 ▶';
+      };
+      const done = () => { dlgEl.hidden = true; off(); resolve(); };
+      const next = () => { if (++i >= lines.length) done(); else show(); };
+      const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); } else if (e.key === 'Escape') done(); };
+      const bn = ev => { ev.stopPropagation(); next(); }, bs = ev => { ev.stopPropagation(); done(); }, bb = () => next();
+      const off = () => { document.removeEventListener('keydown', onKey); $('dlgNext').removeEventListener('click', bn); $('dlgSkip').removeEventListener('click', bs); $('dlgBox').removeEventListener('click', bb); };
+      document.addEventListener('keydown', onKey);
+      $('dlgNext').addEventListener('click', bn); $('dlgSkip').addEventListener('click', bs); $('dlgBox').addEventListener('click', bb);
+      dlgEl.hidden = false; show(); $('dlgNext').focus();
+    });
+  }
+  // 전투 중 대화: 쓰러짐·턴·증원에 맞춰 쌓아 두었다가 한꺼번에 보여 준다
+  function queueDead(u) {
+    const st = STORY[BATTLE.id]; if (!st || !st.events) return;
+    for (const ev of st.events) if (ev.dead && ev.dead === u.id && !S.fired.has(ev)) { S.fired.add(ev); S.pend.push(ev.lines); }
+  }
+  function queueTurn(t) {
+    const st = STORY[BATTLE.id]; if (!st || !st.events) return;
+    for (const ev of st.events) if (ev.turn === t && !S.fired.has(ev)) { S.fired.add(ev); S.pend.push(ev.lines); }
+  }
+  function queueSpawn(t) {
+    const st = STORY[BATTLE.id]; if (!st || !st.events) return;
+    for (const ev of st.events) if (ev.spawn === t && !S.fired.has(ev)) { S.fired.add(ev); S.pend.push(ev.lines); }
+  }
+  async function runPend() {
+    while (S.pend.length) {
+      const item = S.pend.shift();
+      if (Array.isArray(item)) await playScene(item);
+      else if (item && item.narr && !FAST()) { /* 해설은 로그에 이미 기록됨 */ }
+    }
+  }
