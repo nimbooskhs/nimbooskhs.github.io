@@ -695,13 +695,11 @@ function buildResult(units,B,out){
     Object.keys(grp).forEach(key=>{const [i,p]=key.split('_').map(Number),kf=c[`k${i}_${p}`]||1,list=grp[key].slice().sort((a,b)=>(/남/.test(S.studs[a].sex)?0:1)-(/남/.test(S.studs[b].sex)?0:1)||Math.abs(S.assign[S.studs[a].id])-Math.abs(S.assign[S.studs[b].id])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
       list.forEach((j,q)=>{sec[j][i]={sec:`${L[p]}${q%kf+1}반`,fixed:false}})})});
   const bandNo=st=>{const a=S.assign[st.id];return a>0?a:nb+(-a)},bandLab=st=>{const a=S.assign[st.id];if(a>0){const b=S.bands[a-1],sb=S.subs[b.subj];return `${S.axis&&S.axis.types[b.type]&&!S.axis.none?S.axis.types[b.type].name+' | ':''}${S.groups[sb.g].sem} ${sb.name}`}return '혼합반 '+String.fromCharCode(65+(-a-1))};
-  const order=S.studs.map((st,j)=>j).sort((a,b)=>bandNo(S.studs[a])-bandNo(S.studs[b])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
-  const seq={},nw={};order.forEach(j=>{const st=S.studs[j],bn=bandNo(st);seq[bn]=(seq[bn]||0)+1;nw[j]=`${(+String(st.id)[0]||2)+1}${pad(bn)}${pad(seq[bn])}`});
-  const studs=S.studs.map((st,j)=>{const o={old:String(st.id),nw:nw[j],name:'',sex:st.sex,band:String(bandNo(st)),fix:bandLab(st),mi:{},sem:{}};
+  const studs=S.studs.map((st,j)=>{const o={old:String(st.id),nw:'',name:'',sex:st.sex,band:String(bandNo(st)),fix:bandLab(st),mi:{},sem:{}};
     units.forEach(u=>{o.sem[u.key]=u.subs.filter(i=>slotOf[j][i]!=null).map(i=>({slot:L[slotOf[j][i]],subj:S.subs[i].name,sec:sec[j][i].sec,fixed:sec[j][i].fixed}));o.mi[u.key]=''});
     axG().forEach(gk=>{const key=(S.groups[gk].sem.match(/\d+/)||[S.groups[gk].sem])[0],p=st.picks.find(i=>S.subs[i].g===gk);if(p!=null&&o.mi[key]!=null)o.mi[key]=S.subs[p].name});return o});
   S.res=studs;S.sk=units.map(u=>u.key);R={studs,sk:S.sk,file:'(이 화면에서 계산)'};$('rBox').hidden=false;renderResult();
-  rMsg('이 화면에서 계산한 결과입니다. 이름은 읽지 않았으므로 개별 시간표에 이름이 비어 있고, 신학번은 구학번 순으로 매겼어요.')}
+  rMsg('이 화면에서 계산한 결과입니다. 이름은 읽지 않았으므로 이름과 신학번은 비어 있습니다.')}
 </script>
 </body>
 </html>
