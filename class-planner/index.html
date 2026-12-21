@@ -154,6 +154,29 @@ summary{cursor:pointer;min-height:32px}
   <p class="small">작업 저장 파일을 나중에 「이어서 하기」로 올리면 지금 상태 그대로 계속할 수 있습니다. 엑셀에는 학번이 들어가는 점검 시트가 있을 수 있습니다.</p>
   <p class="msg" id="saveMsg" role="status"></p>
 </section>
+
+<section id="s9">
+  <h2>8. 편성 결과 점검·출력</h2>
+  <p class="small">타임 배정까지 끝난 결과 엑셀(「학생별_시간표」 시트: 이동반·신학번·구학번·이름·성별, 「1학기 과목1~5」 같은 열에 「A:과목 (A1반)」 형식)을 올리면 충돌과 분반 인원을 점검하고, 분반별 명단과 반별 개별 시간표를 만들어 줍니다. 이 결과 파일에는 이름이 들어 있으며, 파일은 이 화면 안에서만 읽고 어디로도 보내지 않습니다. 내려받은 파일은 선생님 컴퓨터에서만 보관하세요.</p>
+  <div class="tools"><input type="file" id="rfile" accept=".xlsx" hidden><button type="button" class="pri" id="rpick">결과 엑셀 올리기</button></div>
+  <p class="msg" id="rMsg" role="status"></p>
+  <div id="rBox" hidden>
+    <div class="figs" id="rFigs"></div>
+    <div class="set">
+      <div><label for="rMax">분반 최대 인원</label><input type="number" id="rMax" value="34" min="1"></div>
+      <div><label for="rMin">분반 최소 인원</label><input type="number" id="rMin" value="20" min="1"></div>
+    </div>
+    <div id="rCheck"></div>
+    <div id="rTables"></div>
+    <div class="card"><div class="step">출력</div>
+      <div class="tools"><button type="button" class="pri" id="rExpSec">분반별 명단·요약 엑셀</button></div>
+      <p class="small">반별 개별 시간표: 학생마다 A4 한 쪽이 되도록 만듭니다. 담임 선생님께는 각 반 파일만 나눠 주세요.</p>
+      <div class="set"><div><label for="rTitle">제목</label><input type="text" id="rTitle" value="이동수업 개별 시간표" style="width:260px;text-align:left"></div>
+      <div><label for="rCls">반 선택</label><select id="rCls"></select></div></div>
+      <div class="tools"><button type="button" class="pri" id="rExpPrint">개별 시간표 엑셀 받기</button></div>
+    </div>
+  </div>
+</section>
 </main>
 
 <script>
@@ -494,6 +517,104 @@ $('xls').addEventListener('click',async()=>{if(!S)return;const m=$('saveMsg');m.
   if(S.bands&&S.bands.length&&S.assign){const w4=wb.addWorksheet('이동반 구성');w4.addRow(['반','유형','고정과목','인원','남','여']);const tt=Array.from({length:S.bands.length},()=>({n:0,m:0}));S.studs.forEach(st=>{const a=S.assign[st.id];if(a>0){tt[a-1].n++;if(/남/.test(st.sex))tt[a-1].m++}});S.bands.forEach((b,r)=>{const sb=S.subs[b.subj];w4.addRow([r+1,(S.axis&&S.axis.types[b.type]?S.axis.types[b.type].name:''),sb?S.groups[sb.g].sem+' '+sb.name:'',tt[r].n,tt[r].m,tt[r].n-tt[r].m])});for(let m=0;m<S.cfg.mix;m++){let n=0,mm=0;S.studs.forEach(st=>{if(S.assign[st.id]===-(m+1)){n++;if(/남/.test(st.sex))mm++}});w4.addRow(['혼합반 '+String.fromCharCode(65+m),'혼합','',n,mm,n-mm])}w4.getRow(1).font={bold:true};w4.columns.forEach(c=>c.width=18)}
   [w1,w2,w3].forEach(w=>{w.getRow(1).font={bold:true};w.columns.forEach(c=>c.width=16)});w1.getColumn(3).width=26;
   await saveFile('이동수업_수강신청_집계.xlsx',new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'saveMsg')});
+
+/* ---------- 8. 편성 결과 점검·출력 (3단계) ---------- */
+let R=null;
+const SLOT=/^\s*([A-Za-z]):\s*(.+?)\s*\((.+)\)\s*$/;
+function rMsg(t,err){const m=$('rMsg');m.textContent=t;m.className='msg'+(err?' err':'')}
+$('rpick').addEventListener('click',()=>$('rfile').click());
+$('rfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f)await readResult(f)});
+async function readResult(file){
+  if(!/\.xlsx$/i.test(file.name)){rMsg('엑셀 파일(.xlsx)만 올릴 수 있어요.',1);return}
+  rMsg('파일을 읽는 중…');
+  let X;try{X=await loadExcelJS()}catch(e){rMsg('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',1);return}
+  try{
+    const wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+    let ws=wb.getWorksheet('학생별_시간표');
+    if(!ws)ws=wb.worksheets.find(w=>{for(let c=1;c<=w.columnCount;c++)if(cv(w.getCell(1,c))==='구학번')return true;return false});
+    if(!ws){rMsg('「학생별_시간표」 시트(1행에 「구학번」 열)를 찾지 못했어요.',1);return}
+    const H={};for(let c=1;c<=ws.columnCount;c++){const v=String(cv(ws.getCell(1,c))||'');if(v)H[v]=c}
+    const sems={};Object.keys(H).forEach(k=>{const m=k.match(/^(\d)학기 과목(\d)$/);if(m)(sems[m[1]]=sems[m[1]]||[]).push([+m[2],H[k]])});
+    const sk=Object.keys(sems).sort();
+    if(!H['구학번']||!sk.length){rMsg('「구학번」 열과 「1학기 과목1」 같은 열이 필요해요.',1);return}
+    const g=(r,k)=>H[k]?cv(ws.getCell(r,H[k])):'',studs=[];
+    for(let r=2;r<=ws.rowCount;r++){const old=g(r,'구학번');if(old==='')continue;
+      const st={old:String(old),nw:String(g(r,'신학번')),name:String(g(r,'이름')),sex:String(g(r,'성별')),band:String(g(r,'이동반')),fix:String(g(r,'고정반 구성')),mi:{},sem:{}};
+      sk.forEach(k=>{st.mi[k]=String(g(r,k+'학기 음미'));
+        st.sem[k]=sems[k].sort((a,b)=>a[0]-b[0]).map(([_,c])=>{const t=String(cv(ws.getCell(r,c))||''),m=t.match(SLOT);return m?{slot:m[1].toUpperCase(),subj:m[2],sec:m[3],fixed:/고정/.test(m[3])}:{slot:'',subj:t,sec:'',fixed:false}})});
+      studs.push(st)}
+    if(!studs.length){rMsg('학생 행을 찾지 못했어요.',1);return}
+    R={studs,sk,file:file.name};$('rBox').hidden=false;renderResult();
+    rMsg(`학생 ${studs.length}명을 읽었어요. (파일은 이 화면 안에서만 처리됩니다.)`)
+  }catch(e){console.error(e);rMsg('파일을 읽지 못했어요. 올바른 결과 엑셀인지 확인해 주세요.',1)}
+}
+const classOf=o=>String(o).length>=5?String(o).slice(0,-2):String(o);
+const classLabel=c=>/^\d{3,}$/.test(c)?`${c[0]}학년 ${+c.slice(1)}반`:c;
+function analyze(){
+  const mx=+$('rMax').value||34,mn=+$('rMin').value||1,issues=[],secs=new Map(),bands=new Map(),seenOld=new Map(),seenNew=new Map();
+  R.studs.forEach(st=>{
+    seenOld.set(st.old,(seenOld.get(st.old)||0)+1);if(st.nw)seenNew.set(st.nw,(seenNew.get(st.nw)||0)+1);
+    const bk=st.band||'-';if(!bands.has(bk))bands.set(bk,{band:bk,fix:st.fix,n:0,m:0});const b=bands.get(bk);b.n++;if(/남/.test(st.sex))b.m++;
+    R.sk.forEach(k=>{const a=st.sem[k],slots=a.map(x=>x.slot),subs=a.map(x=>x.subj);
+      if(slots.some(x=>!x))issues.push(`${st.old} ${st.name} ${k}학기: 비어 있거나 형식이 다른 칸이 있습니다`);
+      else if(new Set(slots).size<slots.length)issues.push(`${st.old} ${st.name} ${k}학기: 같은 타임에 과목이 겹칩니다`);
+      if(new Set(subs).size<subs.length)issues.push(`${st.old} ${st.name} ${k}학기: 같은 과목이 두 번 들어 있습니다`);
+      a.forEach(x=>{if(!x.slot)return;const key=k+'|'+x.subj+'|'+x.sec;if(!secs.has(key))secs.set(key,{sem:k,subj:x.subj,sec:x.sec,slot:x.slot,fixed:x.fixed,n:0,m:0,bd:{},list:[]});
+        const o=secs.get(key);o.n++;if(/남/.test(st.sex))o.m++;o.bd[bk]=(o.bd[bk]||0)+1;o.list.push(st)})})});
+  seenOld.forEach((v,k)=>{if(v>1)issues.push(`구학번 ${k}이(가) ${v}번 들어 있습니다`)});
+  seenNew.forEach((v,k)=>{if(v>1)issues.push(`신학번 ${k}이(가) ${v}번 들어 있습니다`)});
+  const sl=[...secs.values()].sort((a,b)=>a.sem.localeCompare(b.sem)||a.subj.localeCompare(b.subj,'ko')||a.sec.localeCompare(b.sec,'ko'));
+  sl.forEach(o=>{o.j=o.fixed?['고정반','']:o.n>mx?['정원 초과','bad']:o.n<mn?['소규모','amb']:['적정','ok']});
+  const sec=sl.filter(o=>o.j[1]==='bad'||o.j[1]==='amb');
+  return {sl,bands:[...bands.values()].sort((a,b)=>String(a.band).localeCompare(String(b.band),'ko',{numeric:true})),issues,sec,mx,mn}}
+function renderResult(){
+  const A=analyze(),n=R.studs.length,male=R.studs.filter(s=>/남/.test(s.sex)).length;R.A=A;
+  $('rFigs').innerHTML=[['학생',n],['남 / 여',`${male} / ${n-male}`],['이동반',A.bands.length],['분반',A.sl.length],['충돌·오류',A.issues.length]].map(([k,v])=>`<div class="fig"><b>${v}</b><span>${k}</span></div>`).join('');
+  let h='';
+  h+=A.issues.length?`<div class="note"><strong>확인할 점 ${A.issues.length}건</strong> (앞 20건)<ul class="steps">${A.issues.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="ok">모든 학생의 타임이 겹치지 않고, 학번 중복도 없습니다.</p>';
+  if(A.sec.length)h+=`<div class="note"><strong>분반 인원 점검 ${A.sec.length}개</strong>: ${A.sec.map(o=>`${o.sem}학기 ${esc(o.subj)} ${esc(o.sec)} ${o.n}명(${o.j[0]})`).join(', ')}</div>`;
+  else h+=`<p class="ok">모든 분반이 ${A.mn}~${A.mx}명 안에 있습니다.</p>`;
+  $('rCheck').innerHTML=h;
+  $('rTables').innerHTML=`<div class="card"><h3>이동반별 인원</h3><div class="scroll"><table><thead><tr><th class="l">이동반</th><th class="l">고정반 구성</th><th>인원</th><th>남</th><th>여</th></tr></thead><tbody>${A.bands.map(b=>`<tr><td class="l">${esc(b.band)}</td><td class="l">${esc(b.fix)}</td><td>${b.n}</td><td>${b.m}</td><td>${b.n-b.m}</td></tr>`).join('')}</tbody></table></div></div>
+  <details class="card"><summary>분반별 인원 (${A.sl.length}개)</summary><div class="scroll"><table><thead><tr><th class="l">학기</th><th class="l">과목</th><th>타임</th><th class="l">분반</th><th>인원</th><th>남</th><th>여</th><th class="l">판정</th></tr></thead><tbody>${A.sl.map(o=>`<tr><td class="l">${o.sem}학기</td><td class="l">${esc(o.subj)}</td><td>${o.slot}</td><td class="l">${esc(o.sec)}</td><td>${o.n}</td><td>${o.m}</td><td>${o.n-o.m}</td><td class="l ${o.j[1]}">${o.j[0]}</td></tr>`).join('')}</tbody></table></div></details>`;
+  const cs={};R.studs.forEach(st=>{const c=classOf(st.old);cs[c]=(cs[c]||0)+1});
+  $('rCls').innerHTML='<option value="*">전체 반 (반별 시트로 한 파일)</option>'+Object.keys(cs).sort().map(c=>`<option value="${esc(c)}">${esc(classLabel(c))} (${cs[c]}명)</option>`).join('')}
+['rMax','rMin'].forEach(id=>$(id).addEventListener('change',()=>{if(R)renderResult()}));
+$('rExpSec').addEventListener('click',async()=>{if(!R)return;rMsg('엑셀을 만드는 중…');
+  let X;try{X=await loadExcelJS()}catch(e){rMsg('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',1);return}
+  const A=R.A,wb=new X.Workbook(),w1=wb.addWorksheet('분반별_요약'),w2=wb.addWorksheet('분반별_명단');
+  w1.addRow(['학기','과목','타임','분반','인원','남','여','판정','포함 이동반(인원)']);
+  A.sl.forEach(o=>w1.addRow([o.sem+'학기',o.subj,o.slot,o.sec,o.n,o.m,o.n-o.m,o.j[0],Object.keys(o.bd).sort((a,b)=>String(a).localeCompare(String(b),'ko',{numeric:true})).map(k=>`${k}반 ${o.bd[k]}`).join(', ')]));
+  w2.addRow(['학기','과목','타임','분반','번호','신학번','구학번','이름','성별','이동반']);
+  A.sl.forEach(o=>o.list.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach((st,i)=>w2.addRow([o.sem+'학기',o.subj,o.slot,o.sec,i+1,st.nw,st.old,st.name,st.sex,st.band])));
+  [w1,w2].forEach(w=>{w.getRow(1).font={bold:true};w.columns.forEach(c=>c.width=14);w.views=[{state:'frozen',ySplit:1}];w.autoFilter={from:{row:1,column:1},to:{row:1,column:w.columnCount}}});
+  w1.getColumn(9).width=50;await saveFile('분반별_명단.xlsx',new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'rMsg')});
+$('rExpPrint').addEventListener('click',async()=>{if(!R)return;rMsg('엑셀을 만드는 중…');
+  let X;try{X=await loadExcelJS()}catch(e){rMsg('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',1);return}
+  const sel=$('rCls').value,title=$('rTitle').value.trim()||'이동수업 개별 시간표',wb=new X.Workbook();
+  const codes=[...new Set(R.studs.map(st=>classOf(st.old)))].sort().filter(c=>sel==='*'||c===sel);
+  const thin={style:'thin',color:{argb:'FF555555'}},bd={left:thin,right:thin,top:thin,bottom:thin},ctr={horizontal:'center',vertical:'middle'};
+  const hf={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9E1F2'}},yf={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}};
+  const maxS=Math.max(...R.studs.flatMap(st=>R.sk.map(k=>st.sem[k].length))),PH=5+R.sk.length*(3+maxS)+1;
+  codes.forEach(code=>{
+    const lst=R.studs.filter(st=>classOf(st.old)===code).sort((a,b)=>String(a.old).localeCompare(String(b.old),'ko',{numeric:true}));
+    const w=wb.addWorksheet(classLabel(code).slice(0,31));[3,12,34,12].forEach((x,i)=>w.getColumn(i+1).width=x);
+    const box=(r,c,v,o={})=>{const cell=w.getCell(r,c);cell.value=v;cell.border=bd;cell.alignment=ctr;if(o.fill)cell.fill=o.fill;if(o.font)cell.font=o.font;return cell};
+    lst.forEach((st,i)=>{const b=i*PH+1;
+      w.mergeCells(b,2,b,4);const t=w.getCell(b,2);t.value=title;t.font={bold:true,size:16};t.alignment=ctr;w.getRow(b).height=30;
+      box(b+2,2,'이름',{fill:hf,font:{bold:true,size:12}});box(b+2,3,st.name,{font:{size:12}});
+      box(b+3,2,'구학번',{fill:hf,font:{bold:true,size:12}});box(b+3,3,/^\d+$/.test(st.old)?+st.old:st.old,{font:{size:12}});
+      R.sk.forEach((k,si)=>{const base=b+5+si*(3+maxS);
+        w.getCell(base,2).value=`${k}학기 이동수업`;w.getCell(base,2).font={bold:true,size:12};
+        box(base+1,2,'타임',{fill:hf,font:{bold:true}});box(base+1,3,'과목',{fill:hf,font:{bold:true}});
+        const arr=st.sem[k].slice().sort((a,c)=>a.slot.localeCompare(c.slot));
+        for(let q=0;q<maxS;q++){const x=arr[q];box(base+2+q,2,x?x.slot:'');const c=box(base+2+q,3,x?(x.fixed?'★ ':'')+x.subj:'');if(x&&x.fixed){c.fill=yf;c.font={bold:true}}w.getRow(base+2+q).height=22}
+        if(st.mi[k]){box(base+2+maxS,2,'음악·미술',{fill:hf,font:{bold:true}});box(base+2+maxS,3,st.mi[k])}});
+      w.getCell(b+5+R.sk.length*(3+maxS),2).value='★ 표시 과목은 같은 이동반 학생이 모두 함께 듣는 고정학급입니다.';w.getCell(b+5+R.sk.length*(3+maxS),2).font={size:9,color:{argb:'FF555555'}};
+      if(i<lst.length-1)w.getRow(b+PH-1).addPageBreak()});
+    w.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printArea:`A1:E${lst.length*PH}`};w.views=[{showGridLines:false}]});
+  const fn=sel==='*'?'이동수업_개별시간표_전체.xlsx':`${classLabel(sel)} 이동수업 개별시간표.xlsx`;
+  await saveFile(fn,new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'rMsg')});
 </script>
 </body>
 </html>
