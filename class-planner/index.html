@@ -145,8 +145,16 @@ summary{cursor:pointer;min-height:32px}
   </div>
 </section>
 
+<section id="s5d" hidden>
+  <h2>7. 같은 반이 되면 안 되는 학생 (선택)</h2>
+  <p class="small">한 줄에 구학번 두 개씩(예: 20401 20512) 적습니다. 이동반(고정학급)이 같지 않도록 이동반 구성을 최소한으로 바꾸고, 타임 배정 계산 뒤에는 이동수업 분반도 가능하면 분리합니다. 분리할 수 없는 쌍은 그대로 두고 목록으로 알려 드립니다. 입력한 학번은 이 화면 안에서만 쓰이며, 작업 저장 파일에는 들어갑니다.</p>
+  <textarea id="pairTxt" rows="5" style="width:100%;max-width:420px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit" aria-label="같은 반이 되면 안 되는 학생 쌍"></textarea>
+  <div class="tools"><button type="button" id="pairSave">쌍 적용·확인</button><button type="button" class="pri" id="pairSep">이동반에서 분리하기</button></div>
+  <div id="pairOut"></div>
+</section>
+
 <section id="s5c" hidden>
-  <h2>7. 타임 배정 계산</h2>
+  <h2>8. 타임 배정 계산</h2>
   <p class="small">위에서 정한 이동반 구성을 바탕으로, 학생마다 한 학기 과목이 모두 다른 타임에 들어가도록 타임과 분반을 계산합니다. 계산은 이 컴퓨터의 브라우저 안에서 하며, 처음에 계산 도구(약 4MB)를 인터넷에서 내려받습니다. 학기마다 보통 10초~1분, 길면 몇 분이 걸립니다. 계산하는 동안 화면을 닫지 마세요.</p>
   <div class="set"><div><label for="pTL">학기당 시간 제한(초)</label><input type="number" id="pTL" value="180" min="10"></div></div>
   <div class="tools"><button type="button" class="pri" id="pRun">타임 배정 계산 시작</button><button type="button" id="pStop" disabled>중단</button></div>
@@ -154,7 +162,7 @@ summary{cursor:pointer;min-height:32px}
 </section>
 
 <section id="s6" hidden>
-  <h2>8. 저장하기</h2>
+  <h2>9. 저장하기</h2>
   <div class="tools">
     <button type="button" class="pri" id="xls">집계 결과 엑셀로 받기</button>
     <button type="button" id="save">작업 저장(.json) 받기</button>
@@ -164,7 +172,7 @@ summary{cursor:pointer;min-height:32px}
 </section>
 
 <section id="s9">
-  <h2>9. 편성 결과 점검·출력</h2>
+  <h2>10. 편성 결과 점검·출력</h2>
   <p class="small">타임 배정까지 끝난 결과 엑셀(「학생별_시간표」 시트: 이동반·신학번·구학번·이름·성별, 「1학기 과목1~5」 같은 열에 「A:과목 (A1반)」 형식)을 올리면 충돌과 분반 인원을 점검하고, 분반별 명단과 반별 개별 시간표를 만들어 줍니다. 이 결과 파일에는 이름이 들어 있으며, 파일은 이 화면 안에서만 읽고 어디로도 보내지 않습니다. 내려받은 파일은 선생님 컴퓨터에서만 보관하세요.</p>
   <div class="tools"><input type="file" id="rfile" accept=".xlsx" hidden><button type="button" class="pri" id="rpick">결과 엑셀 올리기</button></div>
   <p class="msg" id="rMsg" role="status"></p>
@@ -288,7 +296,7 @@ async function readXlsx(file){
 /* ---------- 계산·화면 ---------- */
 function counts(){const n=S.subs.map(()=>0);S.studs.forEach(s=>s.picks.forEach(i=>n[i]++));return n}
 function suggest(force){const n=counts();S.subs.forEach((s,i)=>{if(s.wish==null||force)s.wish=S.set.defW;if(s.classes==null||force)s.classes=Math.max(1,Math.round(n[i]/s.wish))})}
-function finish(){suggest(false);['s3','s4','s5','s5b','s5c','s6'].forEach(id=>$(id).hidden=false);ensureBands();['cTot','cMix','cLo','cHi','cMixLo','cTol'].forEach((id,k)=>$(id).value=[S.cfg.tot,S.cfg.mix,S.cfg.lo,S.cfg.hi,S.cfg.mixLo,S.cfg.tol][k]);$('recOut').innerHTML='';renderAxis();renderBandTbl();if(S.assign)showBands();else $('bandOut').innerHTML='';$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
+function finish(){suggest(false);['s3','s4','s5','s5b','s5d','s5c','s6'].forEach(id=>$(id).hidden=false);ensureBands();['cTot','cMix','cLo','cHi','cMixLo','cTol'].forEach((id,k)=>$(id).value=[S.cfg.tot,S.cfg.mix,S.cfg.lo,S.cfg.hi,S.cfg.mixLo,S.cfg.tol][k]);$('recOut').innerHTML='';renderAxis();renderBandTbl();if(S.assign)showBands();else $('bandOut').innerHTML='';$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
 function judge(avg,cls,cnt){if(!cnt)return ['신청 없음','amb'];if(avg>S.set.max)return ['정원 초과','bad'];if(avg<S.set.min)return ['소규모','amb'];return ['적정','ok']}
 const fx=x=>Number.isInteger(x)?String(x):x.toFixed(1);
 
@@ -505,11 +513,11 @@ let _seed=0;$('rerun').addEventListener('click',()=>{if(S)runBands(++_seed)});
 
 /* ---------- 저장·불러오기 ---------- */
 $('save').addEventListener('click',()=>{if(!S)return;
-  const o={app:'class-planner',v:5,tt:S.tt||null,res:S.res||null,sk:S.sk||null,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
+  const o={app:'class-planner',v:6,pairs:PAIRS,tt:S.tt||null,res:S.res||null,sk:S.sk||null,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
   saveFile('이동수업_작업저장.json',new Blob([JSON.stringify(o)],{type:'application/json'}),'saveMsg')});
 $('load').addEventListener('click',()=>$('jfile').click());
 $('jfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,tt:o.tt||null,res:o.res||null,sk:o.sk||null,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};finish();if(S.res&&S.res.length){R={studs:S.res,sk:S.sk,tt:S.tt,file:'저장'};$('rBox').hidden=false;renderResult()}setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
+  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,tt:o.tt||null,res:o.res||null,sk:o.sk||null,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};PAIRS=Array.isArray(o.pairs)?o.pairs:[];$('pairTxt').value=PAIRS.map(x=>x.join(' ')).join('\n');finish();if(S.res&&S.res.length){R={studs:S.res,sk:S.sk,tt:S.tt,file:'저장'};$('rBox').hidden=false;renderResult()}setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
   catch(e){setMsg('이 페이지에서 저장한 작업 파일(.json)이 아니에요.',1)}});
 
 /* ---------- 집계 결과 엑셀 ---------- */
@@ -585,6 +593,7 @@ function renderResult(){
   $('rCheck').innerHTML=h;
   $('rTables').innerHTML=`<div class="card"><h3>이동반별 인원</h3><div class="scroll"><table><thead><tr><th class="l">이동반</th><th class="l">고정반 구성</th><th>인원</th><th>남</th><th>여</th></tr></thead><tbody>${A.bands.map(b=>`<tr><td class="l">${esc(b.band)}</td><td class="l">${esc(b.fix)}</td><td>${b.n}</td><td>${b.m}</td><td>${b.n-b.m}</td></tr>`).join('')}</tbody></table></div></div>
   <details class="card"><summary>분반별 인원 (${A.sl.length}개)</summary><div class="scroll"><table><thead><tr><th class="l">학기</th><th class="l">과목</th><th>타임</th><th class="l">분반</th><th>인원</th><th>남</th><th>여</th><th class="l">판정</th></tr></thead><tbody>${A.sl.map(o=>`<tr><td class="l">${o.sem}학기</td><td class="l">${esc(o.subj)}</td><td>${o.slot}</td><td class="l">${esc(o.sec)}</td><td>${o.n}</td><td>${o.m}</td><td>${o.n-o.m}</td><td class="l ${o.j[1]}">${o.j[0]}</td></tr>`).join('')}</tbody></table></div></details>`;
+  $('rCheck').innerHTML+=pairReport();
   if(R.tt){const L='ABCDEFGHIJKLMNOP',vi=Object.keys(R.tt).reduce((a,k)=>a+R.tt[k].viol,0);
     $('rCheck').innerHTML+=vi?`<div class="note">같은 과목이 다른 타임의 같은 줄에 놓인 경우가 ${vi}건 있습니다.</div>`:'<p class="ok">같은 과목이 다른 타임의 같은 줄에 놓인 경우가 없습니다.</p>';
     $('rTables').innerHTML+=`<details class="card"><summary>이동수업 타임테이블</summary>`+Object.keys(R.tt).sort().map(k=>{const t=R.tt[k];return `<h3>${k}학기</h3><div class="scroll"><table><thead><tr><th>줄</th>${Array.from({length:t.P},(_,p)=>`<th class="l">${L[p]}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr><td>${i+1}</td>${r.map(x=>x?`<td class="l"${x.f?' style="font-weight:700"':''}>${x.f?'('+esc(x.s)+')':esc(x.s)}</td>`:'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`}).join('')+`<p class="small">괄호는 이동반이 함께 듣는 고정학급입니다. 줄 번호는 고정학급에서만 의미가 있습니다.</p></details>`}
@@ -683,7 +692,7 @@ $('pRun').addEventListener('click',()=>{
   const fail=(k,m)=>{state[k]=m;paint()};
   const finishAll=()=>{clearInterval(tick);_workers.forEach(w=>w.terminate());_workers=[];$('pRun').disabled=false;$('pStop').disabled=true;
     if(out.filter(Boolean).length!==units.length){pMsg(units.map((u,k)=>`<p>${esc(u.sem)}: ${state[k]}</p>`).join('')+'<div class="note">해를 찾지 못한 학기가 있습니다. 위 표에서 학급 수·분반 최소/최대 인원을 조정하거나 이동반 구성을 바꿔 다시 시도하세요. 시간 제한을 늘려 보는 것도 방법입니다.</div>');return}
-    try{buildResult(units,B,out);pMsg(units.map((u,k)=>`<p class="ok">${esc(u.sem)}: ${state[k]}</p>`).join('')+'<p class="ok">계산을 마쳤습니다. 아래 「9. 편성 결과 점검·출력」에서 확인하세요.</p>');$('s9').scrollIntoView({behavior:'smooth'})}
+    try{buildResult(units,B,out);pMsg(units.map((u,k)=>`<p class="ok">${esc(u.sem)}: ${state[k]}</p>`).join('')+'<p class="ok">계산을 마쳤습니다. 아래 「10. 편성 결과 점검·출력」에서 확인하세요.</p>');$('s9').scrollIntoView({behavior:'smooth'})}
     catch(e){console.error(e);pMsg('<div class="note">결과를 정리하지 못했어요.</div>')}};
   units.forEach((u,k)=>{const w=new Worker(url);_workers.push(w);
     w.onmessage=e=>{const d=e.data;const hasK=d.cols&&Object.keys(d.cols).some(c=>c[0]==='k');
@@ -714,6 +723,7 @@ function buildResult(units,B,out){
     const grp={};Object.keys(c).forEach(n=>{if(n[0]==='x'){const [j,i,p]=n.slice(1).split('_').map(Number);slotOf[j][i]=p;(grp[i+'_'+p]=grp[i+'_'+p]||[]).push(j)}});
     Object.keys(grp).forEach(key=>{const [i,p]=key.split('_').map(Number),kf=c[`k${i}_${p}`]||1,list=grp[key].slice().sort((a,b)=>(/남/.test(S.studs[a].sex)?0:1)-(/남/.test(S.studs[b].sex)?0:1)||Math.abs(S.assign[S.studs[a].id])-Math.abs(S.assign[S.studs[b].id])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
       list.forEach((j,q)=>{sec[j][i]={sec:`${L[p]}${q%kf+1}반`,fixed:false}})})});
+  separateSections(units,sec);
   const bandNo=st=>{const a=S.assign[st.id];return a>0?a:nb+(-a)},bandLab=st=>{const a=S.assign[st.id];if(a>0){const b=S.bands[a-1],sb=S.subs[b.subj];return `${S.axis&&S.axis.types[b.type]&&!S.axis.none?S.axis.types[b.type].name+' | ':''}${S.groups[sb.g].sem} ${sb.name}`}return '혼합반 '+String.fromCharCode(65+(-a-1))};
   const studs=S.studs.map((st,j)=>{const o={old:String(st.id),nw:'',name:'',sex:st.sex,band:String(bandNo(st)),fix:bandLab(st),mi:{},sem:{}};
     units.forEach(u=>{o.sem[u.key]=u.subs.filter(i=>slotOf[j][i]!=null).map(i=>({slot:L[slotOf[j][i]],subj:S.subs[i].name,sec:sec[j][i].sec,fixed:sec[j][i].fixed}));o.mi[u.key]=''});
@@ -726,6 +736,66 @@ function buildResult(units,B,out){
     inst.forEach((x,t)=>{rows[r.rowOf[t]][x.slot]={s:x.subj,f:x.fixed}});tt[u.key]={P:u.P,per:u.per,rows,viol:r.viol}});
   S.tt=tt;S.res=studs;S.sk=units.map(u=>u.key);R={studs,sk:S.sk,tt,file:'(이 화면에서 계산)'};$('rBox').hidden=false;renderResult();
   rMsg('이 화면에서 계산한 결과입니다. 이름은 읽지 않았으므로 이름과 신학번은 비어 있습니다.')}
+
+/* ---------- 7. 같은 반 금지 쌍 ---------- */
+let PAIRS=[];
+function parsePairs(t){const out=[],bad=[];t.split(/\n/).forEach(l=>{if(!l.trim())return;const m=l.match(/\d{4,7}/g);if(m&&m.length===2&&m[0]!==m[1])out.push([m[0],m[1]]);else bad.push(l.trim())});return {out,bad}}
+function pairIdx(){const ix=new Map(S.studs.map((st,j)=>[String(st.id),j]));return PAIRS.map(([a,b])=>[ix.get(a),ix.get(b),a,b])}
+function bandName(a){return a>0?`${a}반`:`혼합반 ${String.fromCharCode(65+(-a-1))}`}
+function pairStatus(){
+  if(!S||!S.assign)return {same:[],missing:[]};
+  const same=[],missing=[];pairIdx().forEach(([x,y,a,b])=>{if(x==null||y==null)missing.push([a,b]);else if(S.assign[S.studs[x].id]===S.assign[S.studs[y].id])same.push([a,b,S.assign[S.studs[x].id]])});return {same,missing}}
+function paintPairs(extra){
+  const {same,missing}=pairStatus();let h='';
+  h+=`<p>입력한 쌍 ${PAIRS.length}개</p>`;
+  if(missing.length)h+=`<div class="note"><strong>파일에서 찾지 못한 학번이 있는 쌍 ${missing.length}개:</strong> ${missing.map(x=>esc(x.join('·'))).join(', ')}</div>`;
+  if(S&&S.assign)h+=same.length?`<div class="note"><strong>같은 이동반에 들어 있는 쌍 ${same.length}개:</strong> ${same.map(x=>esc(x[0]+'·'+x[1])+' ('+bandName(x[2])+')').join(', ')}</div>`:(PAIRS.length?'<p class="ok">입력한 쌍은 모두 서로 다른 이동반에 있습니다.</p>':'');
+  else if(PAIRS.length)h+='<p class="small">이동반 배정(6번 「자동 배정」)을 한 뒤 「이동반에서 분리하기」를 누르세요.</p>';
+  $('pairOut').innerHTML=h+(extra||'')}
+$('pairSave').addEventListener('click',()=>{const r=parsePairs($('pairTxt').value);PAIRS=r.out;paintPairs(r.bad.length?`<div class="note">형식이 맞지 않아 읽지 못한 줄 ${r.bad.length}개: ${r.bad.map(esc).join(' / ')}</div>`:'')});
+$('pairSep').addEventListener('click',()=>{if(!S)return;const r=parsePairs($('pairTxt').value);PAIRS=r.out;
+  if(!S.assign){paintPairs();return}
+  const tp=S.studs.map(typeOf),bandOf=j=>S.assign[S.studs[j].id],ix=pairIdx().filter(p=>p[0]!=null&&p[1]!=null),partners=S.studs.map(()=>new Set());
+  ix.forEach(([x,y])=>{partners[x].add(y);partners[y].add(x)});
+  const elig=(j,b)=>b<0?true:(tp[j].t===S.bands[b-1].type&&S.studs[j].picks.includes(S.bands[b-1].subj));
+  const clash=(j,Y,ex)=>{for(const q of partners[j])if(q!==ex&&bandOf(q)===Y)return true;return false};
+  const male=j=>/남/.test(S.studs[j].sex)?1:0;let moved=0;const fail=[];
+  ix.forEach(([x,y,a,b])=>{if(bandOf(x)!==bandOf(y))return;
+    let best=null;
+    for(const cand of [x,y]){const X=bandOf(cand);
+      for(let c=0;c<S.studs.length;c++){const Y=bandOf(c);if(Y===X||c===cand)continue;
+        if(!elig(cand,Y)||!elig(c,X)||clash(cand,Y,c)||clash(c,X,cand))continue;
+        const cost=(male(cand)!==male(c)?1000:0)+((X<0||Y<0)&&tp[cand].key!==tp[c].key?10:0)+Math.random();
+        if(!best||cost<best.cost)best={cost,cand,c,X,Y}}}
+    if(best){S.assign[S.studs[best.cand].id]=best.Y;S.assign[S.studs[best.c].id]=best.X;moved++}else fail.push([a,b])});
+  S.res=null;S.tt=null;R=null;$('rBox').hidden=true;if(typeof showBands==='function')showBands();
+  paintPairs(`<p class="${fail.length?'':'ok'}">${moved}쌍을 서로 다른 이동반으로 옮겼습니다.${moved?' (학생 2명씩 맞바꿔 인원은 그대로입니다. 타임 배정은 다시 계산해야 합니다.)':''}</p>`+(fail.length?`<div class="note"><strong>분리하지 못한 쌍 ${fail.length}개:</strong> ${fail.map(x=>esc(x.join('·'))).join(', ')}</div>`:''))});
+/* 분반 분리: 같은 타임·같은 과목의 다른 분반 학생과 분반을 맞바꿈 */
+function separateSections(units,sec){
+  if(!PAIRS.length)return;
+  const ix=pairIdx().filter(p=>p[0]!=null&&p[1]!=null),partners=S.studs.map(()=>new Set());ix.forEach(([x,y])=>{partners[x].add(y);partners[y].add(x)});
+  const subjAll=new Set();units.forEach(u=>u.subs.forEach(i=>subjAll.add(i)));
+  const members=new Map();const key=(i,l)=>i+'|'+l;
+  S.studs.forEach((st,j)=>{subjAll.forEach(i=>{const e=sec[j][i];if(e)(members.get(key(i,e.sec))||members.set(key(i,e.sec),[]).get(key(i,e.sec))).push(j)})});
+  const slotL=l=>l[0];
+  ix.forEach(([x,y])=>{subjAll.forEach(i=>{const ex=sec[x][i],ey=sec[y][i];if(!ex||!ey||ex.sec!==ey.sec||ex.fixed)return;
+    for(const cand of [x,y]){const cur=sec[cand][i].sec,list=[...subjAll].length?[...members.entries()].filter(([k])=>k.startsWith(i+'|')&&slotL(k.split('|')[1])===slotL(cur)&&k.split('|')[1]!==cur):[];
+      let done=false;
+      for(const [k,l] of list){const tgt=k.split('|')[1];
+        for(const c of l){if(sec[c][i].fixed)continue;
+          const badC=[...partners[cand]].some(q=>sec[q][i]&&sec[q][i].sec===tgt),badD=[...partners[c]].some(q=>sec[q][i]&&sec[q][i].sec===cur&&q!==cand);
+          if(badC||badD)continue;
+          sec[cand][i].sec=tgt;sec[c][i].sec=cur;
+          const a1=members.get(key(i,cur)),a2=members.get(key(i,tgt));a1.splice(a1.indexOf(cand),1,c);a2.splice(a2.indexOf(c),1,cand);done=true;break}
+        if(done)break}
+      if(done)break}})})}
+function pairReport(){ // 결과(R)에서 금지 쌍이 같은 이동반·같은 분반인 경우
+  if(!R||!PAIRS.length)return '';
+  const by=new Map(R.studs.map(st=>[st.old,st])),band=[],secs=[];
+  PAIRS.forEach(([a,b])=>{const x=by.get(a),y=by.get(b);if(!x||!y)return;
+    if(x.band===y.band&&x.band!=='')band.push(`${a}·${b} (${x.band}반)`);
+    R.sk.forEach(k=>{(x.sem[k]||[]).forEach(e=>{const f=(y.sem[k]||[]).find(g=>g.subj===e.subj&&g.sec===e.sec);if(f&&!e.fixed)secs.push(`${a}·${b}: ${k}학기 ${e.subj} ${e.sec}`)})})});
+  return (band.length?`<div class="note"><strong>같은 이동반인 금지 쌍 ${band.length}개:</strong> ${band.map(esc).join(', ')}</div>`:'')+(secs.length?`<div class="note"><strong>같은 분반에 남은 금지 쌍 ${secs.length}건</strong> (그 타임에 분반이 하나뿐이거나 서로 맞바꿀 학생이 없어 그대로 두었습니다): ${secs.map(esc).join(' / ')}</div>`:(band.length?'':'<p class="ok">입력한 금지 쌍은 이동반과 분반 모두 서로 다릅니다.</p>'))}
 </script>
 </body>
 </html>
