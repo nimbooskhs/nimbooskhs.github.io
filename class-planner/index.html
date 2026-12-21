@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이동수업 편성 도우미 (1단계)</title>
+<meta name="description" content="수강신청 엑셀을 올리면 과목별 신청 인원과 예상 학급 수를 집계합니다. 파일은 내 컴퓨터 안에서만 처리됩니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ed);--mute:light-dark(#5d6168,#9fb3a8);--line:light-dark(#e3e6e8,#1e3328);--mist:light-dark(#eafaf2,#0d2419);--g:#00a862;--gd:#00703f;--card:light-dark(#ffffff,#0b1b13);--warn:light-dark(#d1242f,#ff6b6b);--amber:light-dark(#9a6b00,#f0b400);--amberbg:light-dark(#fff6dc,#2a2208)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:700}
+h2{font-size:22px;margin:0 0 6px;line-height:1.25}
+h3{font-size:17px;margin:0 0 8px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+section{padding:26px 0;border-top:1px solid var(--line)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=number],input[type=text]{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:84px;text-align:right}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.hero{background:var(--gd);color:#fff;padding:26px 0 30px}
+.hero h1{font-size:clamp(28px,5.5vw,44px);line-height:1.1;margin:0 0 8px}
+.hero p{margin:0;opacity:.92;max-width:62ch}
+.badge{display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:14px}
+.privacy{background:var(--mist);border:1px solid var(--line);border-left:5px solid var(--g);border-radius:10px;padding:12px 14px;margin:18px 0 0;font-size:15px}
+.small{font-size:13.5px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.drop{display:block;border:2px dashed var(--g);border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--mist)}
+.drop.over{background:var(--card);border-style:solid}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop strong{display:block;font-size:17px}
+.msg{margin:10px 0 0;font-size:15px;min-height:1.4em}
+.msg.err{color:var(--warn)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+@media(max-width:620px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:var(--mist);border-radius:12px;padding:12px 14px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:30px;line-height:1.1}
+.fig span{font-size:14px;color:var(--mute)}
+.set{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;margin-top:10px}
+.set label{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 14px 10px;margin-top:14px}
+.card header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;justify-content:space-between;margin-bottom:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}
+th{font-weight:500;color:var(--mute);font-size:14px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.ok{color:var(--gd);font-weight:700}
+.bad{color:var(--warn);font-weight:700}
+.amb{color:var(--amber);font-weight:700}
+.note{background:var(--amberbg);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px}
+.steps{margin:8px 0 0;padding-left:20px}
+.steps li{margin:2px 0}
+details{margin-top:10px}
+summary{cursor:pointer;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <h1>이동수업 편성 도우미</h1>
+  <p>수강신청 엑셀을 올리면 과목별 신청 인원과 예상 학급 수를 집계합니다. 1단계: 수강신청 집계와 학급 수 점검.</p>
+  <span class="badge">테스트 중인 페이지</span>
+</div></div>
+
+<main class="wrap">
+<div class="privacy"><strong>학생 정보는 이 컴퓨터를 떠나지 않습니다.</strong> 올린 파일은 지금 열려 있는 브라우저 안에서만 처리되고 서버나 GitHub로 전송·저장되지 않습니다. <strong>이름 열은 읽지 않고 버립니다.</strong> 학번과 성별, 과목 선택만 사용합니다. 저장한 작업 파일에는 학번이 들어 있으니 내 컴퓨터에서만 보관하세요.</div>
+
+<section id="s1">
+  <h2>1. 업로드 양식 받기</h2>
+  <p class="small">처음이라면 빈 양식을 받아 채우세요. 이미 쓰던 수강신청 양식(학번·성별 열과 과목별 1 표시, 위쪽 줄에 「1학기 [택4]」 같은 묶음 이름)도 그대로 올릴 수 있습니다.</p>
+  <div class="tools"><button type="button" class="pri" id="tpl">빈 양식(.xlsx) 내려받기</button></div>
+  <p class="msg" id="tplMsg" role="status"></p>
+</section>
+
+<section id="s2">
+  <h2>2. 수강신청 파일 올리기</h2>
+  <label class="drop" id="drop" for="file">
+    <input type="file" id="file" accept=".xlsx">
+    <strong>수강신청 엑셀(.xlsx)을 끌어다 놓거나 눌러서 선택</strong>
+    <span class="small">같은 파일에 「개설과목」 시트가 있으면 학급 수와 희망 인원도 함께 읽습니다.</span>
+  </label>
+  <div class="tools">
+    <button type="button" id="load">저장해 둔 작업(.json) 이어서 하기</button>
+    <input type="file" id="jfile" accept=".json" hidden>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+
+<section id="s3" hidden>
+  <h2>3. 현황</h2>
+  <div class="figs" id="figs"></div>
+  <div class="set">
+    <div><label for="maxN">학급 최대 인원</label><input type="number" id="maxN" value="34" min="1"></div>
+    <div><label for="minN">학급 최소 인원</label><input type="number" id="minN" value="20" min="1"></div>
+    <div><label for="defW">희망 인원 기본값</label><input type="number" id="defW" value="30" min="1"></div>
+    <button type="button" id="resug">학급 수를 희망 인원 기준으로 다시 제안</button>
+  </div>
+  <p class="small">학급 수와 희망 인원은 표에서 직접 고칠 수 있습니다. 학급 수는 올린 파일에 값이 없으면 신청 인원 ÷ 희망 인원으로 처음 제안합니다.</p>
+</section>
+
+<section id="s4" hidden>
+  <h2>4. 과목별 집계</h2>
+  <p class="small">묶음마다 필요한 학급 수(타임 수 × 타임당 학급 수)와 입력한 학급 수의 합을 비교합니다.</p>
+  <div id="groups"></div>
+</section>
+
+<section id="s5" hidden>
+  <h2>5. 신청 점검</h2>
+  <div id="checks"></div>
+</section>
+
+<section id="s6" hidden>
+  <h2>6. 저장하기</h2>
+  <div class="tools">
+    <button type="button" class="pri" id="xls">집계 결과 엑셀로 받기</button>
+    <button type="button" id="save">작업 저장(.json) 받기</button>
+  </div>
+  <p class="small">작업 저장 파일을 나중에 「이어서 하기」로 올리면 지금 상태 그대로 계속할 수 있습니다. 엑셀에는 학번이 들어가는 점검 시트가 있을 수 있습니다.</p>
+  <p class="msg" id="saveMsg" role="status"></p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STD=['순번','학번','이름','성별','과정','메모','과목수','합계'];
+let S=null; // {groups:{gkey:{sem,kind,slots,per}}, subs:[{g,name,classes,wish}], studs:[{id,sex,picks:[subIdx]}], set:{max,min,defW}}
+
+/* ---------- 엑셀 도구 ---------- */
+function loadExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=()=>ok(window.ExcelJS);s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+function cv(c){let v=c&&c.value;if(v==null)return '';if(typeof v==='object'){if(v.result!=null)v=v.result;else if(v.richText)v=v.richText.map(t=>t.text).join('');else if(v.text!=null)v=v.text;else v=''}return typeof v==='string'?v.trim():v}
+async function saveFile(name,data,msgId){
+  if(window.__fileHook){window.__fileHook(name,data);return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove();$(msgId).textContent=`‘${name}’ 파일을 내려받았어요.`;$(msgId).className='msg'}
+  catch(e){$(msgId).textContent='이 화면에서는 파일 저장이 막혀 있어요.';$(msgId).className='msg err'}
+}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+/* ---------- 빈 양식 ---------- */
+$('tpl').addEventListener('click',async()=>{
+  const m=$('tplMsg');m.className='msg';m.textContent='양식을 만드는 중…';
+  let X;try{X=await loadExcelJS()}catch(e){m.textContent='엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';m.className='msg err';return}
+  const wb=new X.Workbook(),ws=wb.addWorksheet('수강신청');
+  ws.getCell('A1').value='학번';ws.getCell('B1').value='성별';
+  ws.mergeCells('A1:A2');ws.mergeCells('B1:B2');
+  const groups=[['1학기 [택4]',['예시 과목 가','예시 과목 나','예시 과목 다']],['2학기 [택5]',['예시 과목 라','예시 과목 마']]];
+  let c=3;
+  for(const [g,names] of groups){ws.getCell(1,c).value=g;if(names.length>1)ws.mergeCells(1,c,1,c+names.length-1);names.forEach((n,i)=>{ws.getCell(2,c+i).value=n});c+=names.length}
+  [[10101,'남',1,1,'',1,''],[10102,'여','',1,1,'',1]].forEach((r,i)=>r.forEach((v,j)=>{if(v!=='')ws.getCell(3+i,1+j).value=v}));
+  ws.eachRow(r=>r.eachCell(cell=>{cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};cell.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}}));
+  [1,2].forEach(r=>ws.getRow(r).font={bold:true});ws.columns.forEach(col=>col.width=14);
+  const w2=wb.addWorksheet('개설과목');w2.addRow(['학기','구분','과목','학급 수','희망 인원']);
+  w2.addRow(['1학기','택4','예시 과목 가',3,30]);w2.addRow(['1학기','택4','예시 과목 나',2,30]);w2.addRow(['2학기','택5','예시 과목 라',4,30]);
+  w2.getRow(1).font={bold:true};w2.columns.forEach(col=>col.width=16);
+  const w3=wb.addWorksheet('안내');
+  ['이름 열은 없습니다. 학번과 성별만 씁니다.','「수강신청」 시트: 위쪽 줄은 「1학기 [택4]」처럼 묶음 이름(칸을 합쳐도 됩니다), 아래쪽 줄은 과목 이름입니다.','학생이 신청한 과목 칸에 1을 적습니다. 비워 두면 신청하지 않은 것입니다.','「개설과목」 시트는 선택입니다. 학기, 구분(묶음 이름의 [ ] 안 글자), 과목, 학급 수, 희망 인원을 적으면 올릴 때 함께 읽습니다.','예시 과목과 예시 학생은 지우고 쓰세요.'].forEach((t,i)=>{w3.getCell(i+1,1).value=t});w3.getColumn(1).width=110;
+  await saveFile('이동수업_수강신청_빈양식.xlsx',new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'tplMsg');
+});
+
+/* ---------- 파일 올리기 ---------- */
+const drop=$('drop');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)readXlsx(f)});
+$('file').addEventListener('change',ev=>{const f=ev.target.files[0];if(f)readXlsx(f);ev.target.value=''});
+
+function setMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'')}
+const isPick=v=>typeof v==='number'?v>0:(v===true||['1','o','O','○','●','y','Y','v','V','✓'].includes(String(v).trim()));
+function kindOf(lbl){const m=/\[(.+?)\]/.exec(lbl);return m?m[1]:lbl}
+function semOf(lbl){const m=/(\d)\s*학기/.exec(lbl);return m?m[1]+'학기':lbl.replace(/\[.*?\]/,'').trim()||'기타'}
+function defSlots(kind){const m=/택\s*(\d+)/.exec(kind);return m?+m[1]:1}
+
+async function readXlsx(file){
+  if(!/\.xlsx$/i.test(file.name)){setMsg('엑셀 파일(.xlsx)만 올릴 수 있어요.',1);return}
+  setMsg('파일을 읽는 중…');
+  let X;try{X=await loadExcelJS()}catch(e){setMsg('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',1);return}
+  try{
+    const wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+    const ws=wb.getWorksheet('수강신청')||wb.worksheets.find(w=>{for(let r=1;r<=6;r++)for(let c=1;c<=8;c++)if(cv(w.getCell(r,c))==='학번')return true;return false});
+    if(!ws){setMsg('「학번」이 있는 시트를 찾지 못했어요. 빈 양식과 같은 모양인지 확인해 주세요.',1);return}
+    let hr=0,idC=0,sexC=0,lastStd=0;
+    for(let r=1;r<=6&&!hr;r++)for(let c=1;c<=12;c++)if(cv(ws.getCell(r,c))==='학번'){hr=r;idC=c;break}
+    // 합쳐진 머리글은 행이 2줄(묶음 + 과목)인 경우를 먼저 본다
+    const maxC=ws.columnCount;let hdrRow=hr,grpRow=hr-1;
+    const txt=(r,c)=>String(cv(ws.getCell(r,c))||'');
+    // 학번이 위쪽 줄에 있으면(두 줄 머리글) 과목 이름은 한 줄 아래
+    const subRow=(grpRow>=1&&[...Array(maxC)].some((_,i)=>/\[.*?\]/.test(txt(grpRow,i+1))))?hr:hr+1;
+    const gRow=subRow===hr?grpRow:hr;
+    for(let c=1;c<=maxC;c++){const h=txt(hr,c);if(h==='성별')sexC=c;if(STD.includes(h))lastStd=Math.max(lastStd,c)}
+    let nameDropped=false;for(let c=1;c<=maxC;c++)if(txt(hr,c)==='이름')nameDropped=true;
+    const groups={},subs=[],colSub={};let curG='';
+    for(let c=lastStd+1;c<=maxC;c++){
+      const gc=ws.getCell(gRow,c),t=txt(gRow,c);
+      const start=t!==''&&(gc.isMerged?gc.master.address===gc.address:true);
+      if(start){let k=t.replace(/\s+/g,' '),n=2;while(groups[k]){k=t.replace(/\s+/g,' ')+' ('+n+')';n++}
+        const base=t.replace(/\s+/g,' ');groups[k]={sem:semOf(base),kind:kindOf(base),slots:defSlots(kindOf(base)),per:12};curG=k}
+      const name=txt(subRow,c);if(!name||STD.includes(name))continue;
+      if(!curG){curG='미분류';groups[curG]={sem:'기타',kind:'미분류',slots:1,per:12}}
+      colSub[c]=subs.length;subs.push({g:curG,name,classes:null,wish:null});
+    }
+    if(!subs.length){setMsg('과목 열을 찾지 못했어요. 학번·성별 열 오른쪽에 과목 열이 있는지 확인해 주세요.',1);return}
+    const studs=[],seen=new Set();let dup=0;
+    for(let r=subRow+1;r<=ws.rowCount;r++){
+      const id=cv(ws.getCell(r,idC));if(id===''||/합/.test(String(id)))continue;
+      const sid=String(id);if(seen.has(sid)){dup++;continue}seen.add(sid);
+      const picks=[];for(const c in colSub)if(isPick(cv(ws.getCell(r,+c))))picks.push(colSub[c]);
+      studs.push({id:sid,sex:sexC?String(cv(ws.getCell(r,sexC))||''):'',picks});
+    }
+    if(!studs.length){setMsg('학생 행을 찾지 못했어요.',1);return}
+    const set={max:+$('maxN').value||34,min:+$('minN').value||20,defW:+$('defW').value||30};
+    // 개설과목 시트
+    let found=0;const ws2=wb.getWorksheet('개설과목');
+    if(ws2){for(let r=2;r<=ws2.rowCount;r++){const sem=String(cv(ws2.getCell(r,1))||''),kind=String(cv(ws2.getCell(r,2))||''),nm=String(cv(ws2.getCell(r,3))||'');
+      const s=subs.find(s=>s.name===nm&&semOf(s.g)===semOf(sem)&&(!kind||kindOf(s.g)===kind));if(!s)continue;
+      const cl=+cv(ws2.getCell(r,4)),wi=+cv(ws2.getCell(r,5));if(cl>0)s.classes=cl;if(wi>0)s.wish=wi;found++}}
+    S={groups,subs,studs,set};finish();
+    setMsg(`학생 ${studs.length}명, 과목 ${subs.length}개를 읽었어요.${nameDropped?' (이름 열은 읽지 않았어요.)':''}${dup?` 학번이 겹치는 ${dup}행은 제외했어요.`:''}${found?` 개설과목 ${found}개의 학급 수·희망 인원을 반영했어요.`:''}`);
+  }catch(e){console.error(e);setMsg('파일을 읽지 못했어요. 올바른 .xlsx 파일인지 확인해 주세요.',1)}
+}
+
+/* ---------- 계산·화면 ---------- */
+function counts(){const n=S.subs.map(()=>0);S.studs.forEach(s=>s.picks.forEach(i=>n[i]++));return n}
+function suggest(force){const n=counts();S.subs.forEach((s,i)=>{if(s.wish==null||force)s.wish=S.set.defW;if(s.classes==null||force)s.classes=Math.max(1,Math.round(n[i]/s.wish))})}
+function finish(){suggest(false);['s3','s4','s5','s6'].forEach(id=>$(id).hidden=false);$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
+function judge(avg,cls,cnt){if(!cnt)return ['신청 없음','amb'];if(avg>S.set.max)return ['정원 초과','bad'];if(avg<S.set.min)return ['소규모','amb'];return ['적정','ok']}
+const fx=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+
+function render(){
+  const n=counts(),male=S.studs.filter(s=>/남/.test(s.sex)).length,fem=S.studs.filter(s=>/여/.test(s.sex)).length;
+  $('figs').innerHTML=[['학생',S.studs.length],['남 / 여',`${male} / ${fem}`],['과목',S.subs.length],['묶음',Object.keys(S.groups).length]].map(([k,v])=>`<div class="fig"><b>${v}</b><span>${k}</span></div>`).join('');
+  let h='';
+  for(const gk in S.groups){
+    const g=S.groups[gk],idx=S.subs.map((s,i)=>i).filter(i=>S.subs[i].g===gk);
+    const need=g.slots*g.per,sum=idx.reduce((a,i)=>a+(+S.subs[i].classes||0),0),diff=sum-need;
+    h+=`<div class="card"><header><h3>${esc(gk)}</h3><div class="set" style="margin:0">
+      <div><label>타임 수</label><input type="number" min="1" value="${g.slots}" data-g="${esc(gk)}" data-f="slots"></div>
+      <div><label>타임당 학급 수</label><input type="number" min="1" value="${g.per}" data-g="${esc(gk)}" data-f="per"></div></div></header>
+      <div class="scroll"><table><thead><tr><th class="l">과목</th><th>신청 인원</th><th>학급 수</th><th>희망 인원</th><th>학급당 평균</th><th class="l">판정</th></tr></thead><tbody>`;
+    for(const i of idx){const s=S.subs[i],avg=s.classes>0?n[i]/s.classes:0,[t,cl]=judge(avg,s.classes,n[i]);
+      h+=`<tr><td class="l">${esc(s.name)}</td><td>${n[i]}</td><td><input type="number" min="0" value="${s.classes}" data-s="${i}" data-f="classes" aria-label="${esc(s.name)} 학급 수"></td><td><input type="number" min="1" value="${s.wish}" data-s="${i}" data-f="wish" aria-label="${esc(s.name)} 희망 인원"></td><td>${s.classes>0?fx(avg):'-'}</td><td class="l ${cl}">${t}</td></tr>`}
+    h+=`<tr class="tot"><td class="l">합계</td><td>${idx.reduce((a,i)=>a+n[i],0)}</td><td>${sum}</td><td></td><td></td><td class="l ${diff===0?'ok':'bad'}">필요 ${need}학급 · ${diff===0?'일치':(diff>0?`${diff}학급 많음`:`${-diff}학급 부족`)}</td></tr></tbody></table></div></div>`;
+  }
+  $('groups').innerHTML=h;
+  // 점검
+  let ck='';const bad=[];
+  S.studs.forEach(s=>{for(const gk in S.groups){const g=S.groups[gk],c=s.picks.filter(i=>S.subs[i].g===gk).length;if(c!==g.slots)bad.push([s.id,gk,g.slots,c])}});
+  ck+=bad.length?`<div class="note"><strong>신청 수가 묶음의 타임 수와 다른 학생 ${new Set(bad.map(b=>b[0])).size}명</strong> (${bad.length}건)입니다. 아래는 앞 20건입니다.</div><div class="scroll"><table><thead><tr><th class="l">학번</th><th class="l">묶음</th><th>필요</th><th>신청</th></tr></thead><tbody>${bad.slice(0,20).map(b=>`<tr><td class="l">${esc(b[0])}</td><td class="l">${esc(b[1])}</td><td>${b[2]}</td><td class="bad">${b[3]}</td></tr>`).join('')}</tbody></table></div>`:'<p class="ok">모든 학생의 신청 수가 묶음의 타임 수와 같습니다.</p>';
+  const over=S.subs.filter((s,i)=>s.classes>0&&n[i]/s.classes>S.set.max);
+  ck+=over.length?`<div class="note"><strong>정원 초과 과목 ${over.length}개:</strong> ${over.map(s=>esc(s.g+' '+s.name)).join(', ')}</div>`:'';
+  $('checks').innerHTML=ck;
+}
+document.addEventListener('input',e=>{const t=e.target;if(!S||!t.dataset||!t.dataset.f)return;const v=Math.max(0,Math.floor(+t.value||0));
+  if(t.dataset.s!=null)S.subs[+t.dataset.s][t.dataset.f]=v;else S.groups[t.dataset.g][t.dataset.f]=v||1;
+  clearTimeout(window._t);window._t=setTimeout(()=>{const a=document.activeElement,id=a&&a.dataset?{s:a.dataset.s,g:a.dataset.g,f:a.dataset.f}:null;render();
+    if(id){const q=id.s!=null?`[data-s="${id.s}"][data-f="${id.f}"]`:`[data-g="${CSS.escape(id.g)}"][data-f="${id.f}"]`;const el=document.querySelector(q);if(el){el.focus();el.setSelectionRange&&0}}},500)});
+['maxN','minN','defW'].forEach(id=>$(id).addEventListener('change',()=>{if(!S)return;S.set={max:+$('maxN').value||34,min:+$('minN').value||20,defW:+$('defW').value||30};render()}));
+$('resug').addEventListener('click',()=>{if(!S)return;S.set.defW=+$('defW').value||30;suggest(true);render()});
+
+/* ---------- 저장·불러오기 ---------- */
+$('save').addEventListener('click',()=>{if(!S)return;
+  const o={app:'class-planner',v:1,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs};
+  saveFile('이동수업_작업저장.json',new Blob([JSON.stringify(o)],{type:'application/json'}),'saveMsg')});
+$('load').addEventListener('click',()=>$('jfile').click());
+$('jfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set};finish();setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
+  catch(e){setMsg('이 페이지에서 저장한 작업 파일(.json)이 아니에요.',1)}});
+
+/* ---------- 집계 결과 엑셀 ---------- */
+$('xls').addEventListener('click',async()=>{if(!S)return;const m=$('saveMsg');m.textContent='엑셀을 만드는 중…';m.className='msg';
+  let X;try{X=await loadExcelJS()}catch(e){m.textContent='엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';m.className='msg err';return}
+  const n=counts(),wb=new X.Workbook(),w1=wb.addWorksheet('과목별 집계');
+  w1.addRow(['학기','구분','과목','신청 인원','학급 수','희망 인원','학급당 평균','판정']);
+  S.subs.forEach((s,i)=>{const g=S.groups[s.g],avg=s.classes>0?Math.round(n[i]/s.classes*10)/10:'';w1.addRow([g.sem,g.kind,s.name,n[i],s.classes,s.wish,avg,judge(n[i]/(s.classes||1),s.classes,n[i])[0]])});
+  const w2=wb.addWorksheet('묶음 점검');w2.addRow(['학기','구분','타임 수','타임당 학급 수','필요 학급 수','입력 학급 수','차이']);
+  for(const gk in S.groups){const g=S.groups[gk],sum=S.subs.reduce((a,s)=>a+(s.g===gk?(+s.classes||0):0),0);w2.addRow([g.sem,g.kind,g.slots,g.per,g.slots*g.per,sum,sum-g.slots*g.per])}
+  const w3=wb.addWorksheet('신청 수 점검');w3.addRow(['학번','묶음','필요 신청 수','실제 신청 수']);
+  S.studs.forEach(s=>{for(const gk in S.groups){const g=S.groups[gk],c=s.picks.filter(i=>S.subs[i].g===gk).length;if(c!==g.slots)w3.addRow([s.id,gk,g.slots,c])}});
+  [w1,w2,w3].forEach(w=>{w.getRow(1).font={bold:true};w.columns.forEach(c=>c.width=16)});w1.getColumn(3).width=26;
+  await saveFile('이동수업_수강신청_집계.xlsx',new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'saveMsg')});
+</script>
+</body>
+</html>
