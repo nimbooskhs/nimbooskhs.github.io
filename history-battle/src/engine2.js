@@ -1,4 +1,12 @@
   /* =====================  전투 규칙  ===================== */
+  // ZOC(통제 구역): 보이는 적 바로 옆 칸에 들어서면 그 칸에서 이동이 멈춘다.
+  function inZoc(u, x, y) {
+    for (const [dx, dy] of D4) {
+      const o = unitAt(x + dx, y + dy);
+      if (o && alive(o) && o.team !== u.team && !o.hid) return true;
+    }
+    return false;
+  }
   function reach(u) {
     const best = new Map([[key(u.x, u.y), 0]]);
     const q = [[u.x, u.y, 0]];
@@ -6,6 +14,7 @@
       q.sort((a, b) => a[2] - b[2]);
       const [x, y, c] = q.shift();
       if (c > best.get(key(x, y))) continue;
+      if ((x !== u.x || y !== u.y) && inZoc(u, x, y)) continue;
       for (const [dx, dy] of D4) {
         const nx = x + dx, ny = y + dy;
         if (!inb(nx, ny)) continue;
