@@ -60,6 +60,11 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 details{margin-top:10px}
 summary{cursor:pointer;min-height:32px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px}
+.tybox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.tybox input[type=text]{width:140px;text-align:left;font-weight:700}
+.step{font-weight:700;margin:14px 0 4px}
 </style>
 </head>
 <body>
@@ -118,18 +123,26 @@ summary{cursor:pointer;min-height:32px}
 
 <section id="s5b" hidden>
   <h2>6. 이동반 구성 (고정과목)</h2>
-  <p class="small">음악·미술 유형과 고정과목을 정하면, 그 조건에 맞는 학생을 이동반에 자동으로 나눕니다. 조건에 못 들어간 학생과 음악·미술을 엇갈려 신청한 학생은 혼합반으로 갑니다.</p>
+  <p class="small">먼저 이동반을 나누는 기준을 직접 정합니다. 기준으로 쓸 묶음을 고르고, 유형(예: 음악·미술 등)별로 속하는 과목을 체크하세요. 기준을 정하면 고정과목 후보와 추천 조합을 먼저 계산해 볼 수 있습니다.</p>
+  <div class="card"><div class="step">① 기준 정하기</div><div id="axisBox"></div><div id="axisNote"></div><div class="tools"><button type="button" id="preset">예시 불러오기 (우리 학교 2027 3학년안: 음악·미술 기준 + 고정과목)</button></div></div>
+  <div id="bandArea" hidden>
   <div class="figs" id="tfigs"></div>
   <div class="set">
+    <div><label for="cTot">이동반 전체 수</label><input type="number" id="cTot" value="12" min="1"></div>
     <div><label for="cMix">혼합반 수</label><input type="number" id="cMix" value="2" min="0"></div>
     <div><label for="cLo">순수반 최소</label><input type="number" id="cLo" value="29" min="1"></div>
     <div><label for="cHi">순수반 최대</label><input type="number" id="cHi" value="32" min="1"></div>
     <div><label for="cMixLo">혼합반 최소</label><input type="number" id="cMixLo" value="29" min="1"></div>
     <div><label for="cTol">남녀 차이 허용</label><input type="number" id="cTol" value="4" min="0"></div>
   </div>
-  <div class="card"><div class="scroll"><table id="bandTbl"><thead><tr><th class="l">반</th><th class="l">유형</th><th class="l">고정과목</th><th>가능 인원</th><th>최소</th><th>최대</th><th>배정</th><th>남</th><th>여</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
-  <div class="tools"><button type="button" id="addBand">순수반 추가</button><button type="button" id="preset">2027 현재안 채우기</button><button type="button" class="pri" id="runBand">자동 배정</button><button type="button" id="rerun">다른 배정 시도</button></div></div>
+  <div class="card"><div class="step">② 고정과목 후보와 추천 조합 먼저 산출</div>
+  <p class="small">유형별로 고정과목이 될 수 있는 과목(가능 인원이 순수반 최소 이상)을 표로 보여주고, 인원 조건을 맞출 수 있는 조합을 최대 3안까지 추천합니다. 마음에 드는 안을 「이 안 적용」으로 아래 표에 채울 수 있습니다.</p>
+  <div class="tools"><button type="button" class="pri" id="recBtn">후보 표·추천 조합 산출</button></div>
+  <div id="recOut"></div></div>
+  <div class="card"><div class="step">③ 이동반 구성 확정과 자동 배정</div><div class="scroll"><table id="bandTbl"><thead><tr><th class="l">반</th><th class="l">유형</th><th class="l">고정과목</th><th>가능 인원</th><th>최소</th><th>최대</th><th>배정</th><th>남</th><th>여</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
+  <div class="tools"><button type="button" id="addBand">순수반 추가</button><button type="button" class="pri" id="runBand">자동 배정</button><button type="button" id="rerun">다른 배정 시도</button></div></div>
   <div id="bandOut"></div>
+  </div>
 </section>
 
 <section id="s6" hidden>
@@ -244,7 +257,7 @@ async function readXlsx(file){
 /* ---------- 계산·화면 ---------- */
 function counts(){const n=S.subs.map(()=>0);S.studs.forEach(s=>s.picks.forEach(i=>n[i]++));return n}
 function suggest(force){const n=counts();S.subs.forEach((s,i)=>{if(s.wish==null||force)s.wish=S.set.defW;if(s.classes==null||force)s.classes=Math.max(1,Math.round(n[i]/s.wish))})}
-function finish(){suggest(false);['s3','s4','s5','s5b','s6'].forEach(id=>$(id).hidden=false);ensureBands();['cMix','cLo','cHi','cMixLo','cTol'].forEach((id,k)=>$(id).value=[S.cfg.mix,S.cfg.lo,S.cfg.hi,S.cfg.mixLo,S.cfg.tol][k]);renderBandTbl();if(S.assign)showBands();else $('bandOut').innerHTML='';$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
+function finish(){suggest(false);['s3','s4','s5','s5b','s6'].forEach(id=>$(id).hidden=false);ensureBands();['cTot','cMix','cLo','cHi','cMixLo','cTol'].forEach((id,k)=>$(id).value=[S.cfg.tot,S.cfg.mix,S.cfg.lo,S.cfg.hi,S.cfg.mixLo,S.cfg.tol][k]);$('recOut').innerHTML='';renderAxis();renderBandTbl();if(S.assign)showBands();else $('bandOut').innerHTML='';$('maxN').value=S.set.max;$('minN').value=S.set.min;$('defW').value=S.set.defW;render()}
 function judge(avg,cls,cnt){if(!cnt)return ['신청 없음','amb'];if(avg>S.set.max)return ['정원 초과','bad'];if(avg<S.set.min)return ['소규모','amb'];return ['적정','ok']}
 const fx=x=>Number.isInteger(x)?String(x):x.toFixed(1);
 
@@ -282,30 +295,107 @@ $('resug').addEventListener('click',()=>{if(!S)return;S.set.defW=+$('defW').valu
 
 /* ---------- 이동반 구성 ---------- */
 const isMus=n=>/음악/.test(n),isArt=n=>/미술/.test(n),isMi=n=>isMus(n)||isArt(n);
-function ensureBands(){if(!S.bands)S.bands=[];if(!S.cfg)S.cfg={mix:2,lo:29,hi:32,mixLo:29,tol:4};if(!S.assign)S.assign=null}
-function typeOf(st){ // 학기별 음악(M)/미술(A) 신청 → 'M','A','S'
-  const seq={};st.picks.forEach(i=>{const sb=S.subs[i];if(!isMi(sb.name))return;seq[S.groups[sb.g].sem]=isMus(sb.name)?'M':'A'});
-  const keys=Object.keys(seq).sort(),v=keys.map(k=>seq[k]);
-  return {t:v.length&&v.every(x=>x===v[0])?v[0]:(v.length?'S':'-'),key:v.join('')};}
-function subOpts(sel){return S.subs.map((s,i)=>[i,s]).filter(([i,s])=>!isMi(s.name)).map(([i,s])=>`<option value="${i}"${i===sel?' selected':''}>${esc(S.groups[s.g].sem)} ${esc(s.name)}</option>`).join('')}
+function ensureBands(){if(!S.bands)S.bands=[];if(!S.cfg)S.cfg={mix:2,lo:29,hi:32,mixLo:29,tol:4};if(S.cfg.tot==null)S.cfg.tot=Math.max(1,...Object.values(S.groups).map(g=>+g.per||1));if(!S.assign)S.assign=null;if(S.axis===undefined)S.axis=null}
+const axisOK=()=>!!(S.axis&&S.axis.groups.length&&S.axis.types.length&&S.axis.types.every(t=>t.subs.length));
+const axisSet=()=>{const a=S.axis,st=new Set();if(a)S.subs.forEach((x,i)=>{if(a.groups.includes(x.g))st.add(i)});return st};
+function typeOf(st){ // 기준 묶음별로 속한 유형 번호 → 모두 같으면 순수(t=유형 번호), 아니면 'S'
+  if(!axisOK())return {t:'-',key:'',v:[]};
+  const tmap=new Map();S.axis.types.forEach((ty,k)=>ty.subs.forEach(i=>tmap.set(i,k)));
+  const v=S.axis.groups.map(gk=>{const p=st.picks.find(i=>S.subs[i].g===gk&&tmap.has(i));return p==null?-1:tmap.get(p)});
+  return {t:v.every(x=>x>=0&&x===v[0])?v[0]:'S',key:v.join(''),v};}
+function subOpts(sel){const ax=axisSet();return S.subs.map((s,i)=>[i,s]).filter(([i,s])=>!ax.has(i)).map(([i,s])=>`<option value="${i}"${i===sel?' selected':''}>${esc(S.groups[s.g].sem)} ${esc(s.name)}</option>`).join('')}
+function renderAxis(){
+  ensureBands();const ax=S.axis||{groups:[],types:[]},gks=Object.keys(S.groups);
+  let h=`<p class="small"><b>기준 묶음</b> (두 개 이상 고르면 모든 기준 묶음에서 같은 유형을 신청한 학생만 순수반에 갈 수 있습니다)</p><div>`+gks.map(gk=>`<label class="chk"><input type="checkbox" data-ax="g" value="${esc(gk)}"${ax.groups.includes(gk)?' checked':''}>${esc(gk)}</label>`).join('')+'</div>';
+  if(ax.groups.length){
+    h+=`<p class="small" style="margin-top:12px"><b>유형</b> (이름을 정하고 속하는 과목을 체크하세요. 한 과목은 한 유형에만 들어갑니다)</p>`;
+    ax.types.forEach((ty,k)=>{
+      h+=`<div class="tybox"><div class="tools" style="margin-top:0"><input type="text" data-ax="tn" data-k="${k}" value="${esc(ty.name)}" aria-label="유형 ${k+1} 이름"><button type="button" data-ax="td" data-k="${k}">유형 지우기</button></div><div>`+
+      S.subs.map((x,i)=>[i,x]).filter(([i,x])=>ax.groups.includes(x.g)).map(([i,x])=>`<label class="chk"><input type="checkbox" data-ax="ts" data-k="${k}" value="${i}"${ty.subs.includes(i)?' checked':''}>${esc(S.groups[x.g].sem)} ${esc(x.name)}</label>`).join('')+'</div></div>'});
+    h+=`<div class="tools"><button type="button" data-ax="ta">유형 추가</button></div>`}
+  $('axisBox').innerHTML=h;
+  $('axisNote').innerHTML=axisOK()?'':`<div class="note">${ax.groups.length?'유형마다 속하는 과목을 하나 이상 체크하면 다음 단계가 열립니다.':'기준으로 쓸 묶음을 하나 이상 고르면 유형을 만들 수 있습니다. (예: 학기마다 하나씩 고르는 음악·미술 묶음)'}</div>`}
+function axisChanged(){ // 기준이 바뀌면 이미 만든 반 구성은 다시 확인
+  const n=S.axis?S.axis.types.length:0,ax=axisSet();
+  S.bands=S.bands.filter(b=>b.type<n&&!ax.has(b.subj));S.assign=null;$('recOut').innerHTML='';$('bandOut').innerHTML='';renderAxis();renderBandTbl()}
+document.addEventListener('change',e=>{const t=e.target;if(!S||!t.dataset||!t.dataset.ax)return;ensureBands();
+  if(!S.axis)S.axis={groups:[],types:[]};const ax=S.axis,k=+t.dataset.k;
+  if(t.dataset.ax==='g'){if(t.checked){if(!ax.groups.includes(t.value))ax.groups.push(t.value);if(!ax.types.length)ax.types=[{name:'유형 1',subs:[]},{name:'유형 2',subs:[]}]}else{ax.groups=ax.groups.filter(x=>x!==t.value);ax.types.forEach(ty=>ty.subs=ty.subs.filter(i=>ax.groups.includes(S.subs[i].g)))}
+    if(!ax.groups.length)S.axis=null}
+  else if(t.dataset.ax==='tn')ax.types[k].name=t.value.trim()||('유형 '+(k+1));
+  else if(t.dataset.ax==='ts'){const i=+t.value;ax.types.forEach(ty=>ty.subs=ty.subs.filter(x=>x!==i));if(t.checked)ax.types[k].subs.push(i)}
+  axisChanged()});
+document.addEventListener('click',e=>{const t=e.target;if(!S||!t.dataset||(t.dataset.ax!=='td'&&t.dataset.ax!=='ta'))return;const ax=S.axis;if(!ax)return;
+  if(t.dataset.ax==='ta')ax.types.push({name:'유형 '+(ax.types.length+1),subs:[]});else ax.types.splice(+t.dataset.k,1);
+  S.bands=S.bands.filter(b=>b.type<ax.types.length);axisChanged()});
 function renderBandTbl(res){
-  ensureBands();const tb=document.querySelector('#bandTbl tbody'),tp=S.studs.map(typeOf);
-  const cnt={M:0,A:0,S:0};tp.forEach(x=>{if(cnt[x.t]!=null)cnt[x.t]++});
-  $('tfigs').innerHTML=[['순수 음악(두 학기 모두)',cnt.M],['순수 미술(두 학기 모두)',cnt.A],['엇갈려 신청',cnt.S],['순수반 수',S.bands.length]].map(([k,v])=>`<div class="fig"><b>${v}</b><span>${k}</span></div>`).join('');
+  ensureBands();$('bandArea').hidden=!axisOK();if(!axisOK())return;const tb=document.querySelector('#bandTbl tbody'),tp=S.studs.map(typeOf),TY=S.axis.types;
+  const cnt=TY.map(()=>0);let nS=0;tp.forEach(x=>{if(x.t==='S')nS++;else if(cnt[x.t]!=null)cnt[x.t]++});
+  $('tfigs').innerHTML=[...TY.map((t,k)=>[`순수 ${t.name}`,cnt[k]]),['엇갈려 신청',nS],['순수반 수',S.bands.length]].map(([k,v])=>`<div class="fig"><b>${v}</b><span>${esc(k)}</span></div>`).join('');
   tb.innerHTML=S.bands.map((b,r)=>{
     const el=S.studs.filter((st,j)=>tp[j].t===b.type&&b.subj>=0&&st.picks.includes(b.subj)).length;
     const o=res&&res.bands[r];
-    return `<tr><td class="l">${r+1}반</td><td class="l"><select data-b="${r}" data-f="type" aria-label="${r+1}반 유형"><option value="M"${b.type==='M'?' selected':''}>음악</option><option value="A"${b.type==='A'?' selected':''}>미술</option></select></td>
+    return `<tr><td class="l">${r+1}반</td><td class="l"><select data-b="${r}" data-f="type" aria-label="${r+1}반 유형">${TY.map((t,k)=>`<option value="${k}"${b.type===k?' selected':''}>${esc(t.name)}</option>`).join('')}</select></td>
     <td class="l"><select data-b="${r}" data-f="subj" aria-label="${r+1}반 고정과목"><option value="-1">선택</option>${subOpts(b.subj)}</select></td><td>${el}</td><td><input type="number" min="1" value="${b.lo||S.cfg.lo}" data-b="${r}" data-f="lo" aria-label="${r+1}반 최소 인원"></td><td><input type="number" min="1" value="${b.hi||S.cfg.hi}" data-b="${r}" data-f="hi" aria-label="${r+1}반 최대 인원"></td>
     <td>${o?o.n:'-'}</td><td>${o?o.m:'-'}</td><td>${o?o.n-o.m:'-'}</td><td class="l"><button type="button" data-del="${r}" aria-label="${r+1}반 지우기">지우기</button></td></tr>`}).join('')||'<tr><td class="l" colspan="10">순수반이 없습니다. 「순수반 추가」를 누르세요.</td></tr>';
 }
-document.addEventListener('change',e=>{const t=e.target;if(!S||t.dataset.b==null)return;const b=S.bands[+t.dataset.b];if(t.dataset.f==='type')b.type=t.value;else if(t.dataset.f==='subj')b.subj=+t.value;else b[t.dataset.f]=+t.value||null;S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
+document.addEventListener('change',e=>{const t=e.target;if(!S||t.dataset.b==null)return;const b=S.bands[+t.dataset.b];if(t.dataset.f==='type')b.type=+t.value;else if(t.dataset.f==='subj')b.subj=+t.value;else b[t.dataset.f]=+t.value||null;S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
 document.addEventListener('click',e=>{const t=e.target;if(!S||t.dataset.del==null)return;S.bands.splice(+t.dataset.del,1);S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
-$('addBand').addEventListener('click',()=>{ensureBands();S.bands.push({type:'M',subj:-1});S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
+$('addBand').addEventListener('click',()=>{ensureBands();S.bands.push({type:0,subj:-1});S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
 $('preset').addEventListener('click',()=>{ensureBands();
-  const P=[['M','2학기','융합과학 탐구'],['M','2학기','정치'],['M','2학기','도시의 미래 탐구'],['M','2학기','심화 일본어'],['M','2학기','기후변화와 환경생태'],['A','1학기','일본 문화'],['A','2학기','기후변화와 환경생태'],['A','2학기','정보 처리와 관리'],['A','2학기','윤리문제 탐구'],['A','2학기','여행지리']];
-  S.bands=P.map(([t,sem,nm])=>({type:t,subj:S.subs.findIndex(s=>s.name===nm&&S.groups[s.g].sem===sem),lo:nm==='일본 문화'?32:null,hi:null}));S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
-['cMix','cLo','cHi','cMixLo','cTol'].forEach(id=>$(id).addEventListener('change',()=>{if(!S)return;ensureBands();S.cfg={mix:+$('cMix').value||0,lo:+$('cLo').value||1,hi:+$('cHi').value||1,mixLo:+$('cMixLo').value||1,tol:+$('cTol').value||0};S.assign=null;$('bandOut').innerHTML=''}));
+  const gM=Object.keys(S.groups).filter(gk=>S.subs.some(x=>x.g===gk&&isMi(x.name)));
+  S.axis={groups:gM,types:[{name:'음악',subs:[]},{name:'미술',subs:[]}]};
+  S.subs.forEach((x,i)=>{if(gM.includes(x.g)){if(isMus(x.name))S.axis.types[0].subs.push(i);else if(isArt(x.name))S.axis.types[1].subs.push(i)}});
+  if(!axisOK()){S.axis=null;renderAxis();$('axisNote').innerHTML='<div class="note">이 예시는 음악·미술 과목이 있는 파일에서만 쓸 수 있습니다.</div>';return}
+  const P=[[0,'2학기','융합과학 탐구'],[0,'2학기','정치'],[0,'2학기','도시의 미래 탐구'],[0,'2학기','심화 일본어'],[0,'2학기','기후변화와 환경생태'],[1,'1학기','일본 문화'],[1,'2학기','기후변화와 환경생태'],[1,'2학기','정보 처리와 관리'],[1,'2학기','윤리문제 탐구'],[1,'2학기','여행지리']];
+  S.bands=P.map(([t,sem,nm])=>({type:t,subj:S.subs.findIndex(s=>s.name===nm&&S.groups[s.g].sem===sem),lo:nm==='일본 문화'?32:null,hi:null}));S.assign=null;$('recOut').innerHTML='';renderAxis();renderBandTbl();$('bandOut').innerHTML=''});
+['cTot','cMix','cLo','cHi','cMixLo','cTol'].forEach(id=>$(id).addEventListener('change',()=>{if(!S)return;ensureBands();S.cfg={tot:+$('cTot').value||1,mix:+$('cMix').value||0,lo:+$('cLo').value||1,hi:+$('cHi').value||1,mixLo:+$('cMixLo').value||1,tol:+$('cTol').value||0};S.assign=null;$('bandOut').innerHTML='';$('recOut').innerHTML=''}));
+
+/* 후보 표·추천 조합 */
+function candRows(tp){const rows=[],ax=axisSet();S.axis.types.forEach((ty,k)=>{S.subs.forEach((x,i)=>{if(ax.has(i))return;const n=S.studs.reduce((a,st,j)=>a+(tp[j].t===k&&st.picks.includes(i)?1:0),0);if(n)rows.push({k,i,n})})});return rows}
+function scoreSet(anchors,ctx){
+  const {N,cfg,n,male,elig,ord}=ctx,nb=anchors.length,el=Array.from({length:N},()=>[]);
+  anchors.forEach(([k,i],b)=>elig[k+':'+i].forEach(j=>el[j].push(b)));
+  const cap=Math.max(0,N-cfg.mix*cfg.mixLo),asg=flowAssign(el,nb,new Array(nb).fill(cfg.lo),new Array(nb).fill(cfg.hi),ord,cap);
+  const sizes=new Array(nb).fill(0),mal=new Array(nb).fill(0);let used=0;asg.forEach((b,j)=>{if(b>=0){sizes[b]++;mal[b]+=male[j];used++}});
+  let sh=0,gp=0,over=0,cl=0;sizes.forEach((z,b)=>{sh+=Math.max(0,cfg.lo-z);gp+=Math.max(0,Math.abs(2*mal[b]-z)-cfg.tol)});
+  const mixSh=Math.max(0,cfg.mix*cfg.mixLo-(N-used)),by={};
+  anchors.forEach(([k,i],b)=>{const o=by[i]=by[i]||{bl:0,fx:0};o.bl++;o.fx+=sizes[b]});
+  Object.keys(by).forEach(i=>{const x=S.subs[+i],rem=(+x.classes||0)-by[i].bl;cl+=+x.classes||0;if(rem<=0)over+=cfg.hi;else over+=Math.max(0,n[+i]-by[i].fx-rem*S.set.max)});
+  return {score:1000*(sh+mixSh)+20*over+5*gp+cl,sh,mixSh,over,gp,sizes,pool:N-used};}
+function recommend(tp){
+  const cfg=S.cfg,T=S.axis.types.length,N=S.studs.length,n=counts(),nb=Math.max(0,cfg.tot-cfg.mix),male=S.studs.map(st=>/남/.test(st.sex)?1:0);
+  const all=candRows(tp),rows=all.filter(r=>r.n>=cfg.lo),byT=S.axis.types.map((_,k)=>rows.filter(r=>r.k===k)),pc=S.axis.types.map((_,k)=>tp.filter(x=>x.t===k).length),P=pc.reduce((a,b)=>a+b,0);
+  const elig={};rows.forEach(r=>{elig[r.k+':'+r.i]=[]});S.studs.forEach((st,j)=>{if(tp[j].t==='S')return;st.picks.forEach(i=>{const key=tp[j].t+':'+i;if(elig[key])elig[key].push(j)})});
+  const want=pc.map(x=>P?x*nb/P:0);let w=want.map(Math.floor),rest=nb-w.reduce((a,b)=>a+b,0);
+  want.map((x,k)=>[x-Math.floor(x),k]).sort((a,b)=>b[0]-a[0]).forEach(([_,k])=>{if(rest>0){w[k]++;rest--}});
+  w=w.map((x,k)=>Math.max(0,Math.min(x,byT[k].length,Math.floor(pc[k]/cfg.lo))));
+  const out={rows,all,w,nb,pc,opts:[]};if(!w.reduce((a,b)=>a+b,0))return out;
+  let sd=2027;const rnd=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
+  const ctx={N,cfg,n,male,elig,ord:[...Array(N).keys()]},found=new Map();
+  for(let st=0;st<10;st++){
+    let cur=[];byT.forEach((list,k)=>{const pool=[...list];for(let c=0;c<w[k];c++)cur.push([k,pool.splice(Math.floor(rnd()*pool.length),1)[0].i])});
+    let sc=scoreSet(cur,ctx);
+    for(let it=0;it<120;it++){const b=Math.floor(rnd()*cur.length),k=cur[b][0],c=byT[k][Math.floor(rnd()*byT[k].length)];
+      if(cur.some(a=>a[0]===k&&a[1]===c.i))continue;const nx=cur.slice();nx[b]=[k,c.i];const r=scoreSet(nx,ctx);if(r.score<=sc.score){cur=nx;sc=r}}
+    cur.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const key=cur.map(a=>a.join(':')).join('|');if(!found.has(key))found.set(key,{anchors:cur,r:sc})}
+  out.opts=[...found.values()].sort((a,b)=>a.r.score-b.r.score).slice(0,3);return out}
+let _opts=[];
+$('recBtn').addEventListener('click',()=>{if(!S||!axisOK())return;const box=$('recOut');box.innerHTML='<p class="small">계산 중…</p>';
+  setTimeout(()=>{const tp=S.studs.map(typeOf),R=recommend(tp),cfg=S.cfg,TY=S.axis.types;_opts=R.opts;
+    const nm=i=>`${S.groups[S.subs[i].g].sem} ${S.subs[i].name}`;
+    let h='';
+    h+=`<p class="small">이동반 ${cfg.tot}개 중 혼합반 ${cfg.mix}개를 빼고 순수반 ${R.nb}개를 만듭니다. 유형별 순수반 수는 순수 인원 비율로 정했습니다: ${TY.map((t,k)=>`${esc(t.name)} ${R.pc[k]}명 → ${R.w[k]}개`).join(', ')}.</p>`;
+    if(!R.opts.length)h+='<div class="note">조건에 맞는 고정과목 조합을 찾지 못했습니다. 순수반 최소 인원을 낮추거나 이동반 전체 수·혼합반 수를 조정해 보세요.</div>';
+    R.opts.forEach((o,x)=>{const r=o.r,iss=[];if(r.sh)iss.push(`순수반 인원 ${r.sh}명분 미달`);if(r.mixSh)iss.push(`혼합반 인원 ${r.mixSh}명 부족`);if(r.over)iss.push(`고정반을 뺀 나머지 학급이 정원을 넘는 인원 ${r.over}명분`);if(r.gp)iss.push(`남녀 차이 초과 ${r.gp}명분 (자동 배정에서 조정)`);
+      h+=`<div class="card"><h3>추천 ${x+1}안 <span class="${iss.length?'bad':'ok'}">${iss.length?'확인할 점 '+iss.length+'개':'조건 충족(예상)'}</span></h3>`+TY.map((t,k)=>{const l=o.anchors.filter(a=>a[0]===k);return l.length?`<p><b>${esc(t.name)}</b> ${l.length}개: ${l.map(a=>esc(nm(a[1]))+` (${R.rows.find(q=>q.k===k&&q.i===a[1]).n}명)`).join(', ')}</p>`:''}).join('')+
+      `<p class="small">순수반 예상 인원 ${Math.min(...r.sizes)}~${Math.max(...r.sizes)}명, 혼합반 ${r.pool}명${iss.length?' · '+esc(iss.join(' / ')):''}</p><div class="tools"><button type="button" class="pri" data-apply="${x}">이 안 적용</button></div></div>`});
+    h+=`<details><summary>고정과목 후보 표 (가능 인원 ${cfg.lo}명 이상)</summary>`+TY.map((t,k)=>{const l=R.rows.filter(q=>q.k===k).sort((a,b)=>b.n-a.n);
+      return `<h3>${esc(t.name)}</h3><div class="scroll"><table><thead><tr><th class="l">과목</th><th>가능 인원</th><th>학급 수</th><th class="l"></th></tr></thead><tbody>${l.map(q=>`<tr><td class="l">${esc(nm(q.i))}</td><td>${q.n}</td><td>${S.subs[q.i].classes}</td><td class="l"><button type="button" data-addc="${q.k}:${q.i}">반 추가</button></td></tr>`).join('')||'<tr><td class="l" colspan="4">해당하는 과목이 없습니다.</td></tr>'}</tbody></table></div>`}).join('')+`<p class="small">가능 인원이 ${cfg.lo}명 미만인 과목은 표시하지 않았습니다. 표의 가능 인원은 그 유형의 순수 학생 중 해당 과목을 신청한 인원입니다.</p></details>`;
+    box.innerHTML=h},30)});
+document.addEventListener('click',e=>{const t=e.target;if(!S||!t.dataset)return;
+  if(t.dataset.apply!=null){const o=_opts[+t.dataset.apply];if(!o)return;S.bands=o.anchors.map(([k,i])=>({type:k,subj:i,lo:null,hi:null}));S.assign=null;$('bandOut').innerHTML='';renderBandTbl();$('bandTbl').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(t.dataset.addc!=null){const [k,i]=t.dataset.addc.split(':').map(Number);S.bands.push({type:k,subj:i,lo:null,hi:null});S.assign=null;$('bandOut').innerHTML='';renderBandTbl()}});
 
 /* 최대 유량(디닉) — 학생→반, 반 최소 인원부터 채우고 최대까지 늘림, 순수반 전체 인원 상한(cap) 적용 */
 function flowAssign(el,nb,los,his,order,cap){
@@ -325,14 +415,12 @@ function solveBands(seed,tp){
   if(seed)for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
   const cap=cfg.mix>0?Math.max(0,N-cfg.mix*cfg.mixLo):N;
   const los=S.bands.map(b=>b.lo||cfg.lo),his=S.bands.map(b=>b.hi||cfg.hi),asg=flowAssign(el,nb,los,his,ord,cap);
-  const male=S.studs.map(st=>/남/.test(st.sex)?1:0),sems=[...new Set(Object.values(S.groups).map(g=>g.sem))].sort();
-  const mus=S.studs.map(st=>sems.map(sem=>st.picks.some(i=>S.groups[S.subs[i].g].sem===sem&&isMus(S.subs[i].name))?1:0));
-  const has=S.studs.map(st=>sems.map(sem=>st.picks.some(i=>S.groups[S.subs[i].g].sem===sem&&isMi(S.subs[i].name))?1:0));
-  const sizes=new Array(nb).fill(0),mal=new Array(nb).fill(0),pM=sems.map(()=>0),pH=sems.map(()=>0);let pN=0,pMale=0;
-  const put=(i,b,sg)=>{if(b>=0){sizes[b]+=sg;mal[b]+=sg*male[i]}else{pN+=sg;pMale+=sg*male[i];sems.forEach((_,k)=>{pM[k]+=sg*mus[i][k];pH[k]+=sg*has[i][k]})}};
+  const male=S.studs.map(st=>/남/.test(st.sex)?1:0),TY=S.axis.types.length,GN=S.axis.groups.length;
+  const sizes=new Array(nb).fill(0),mal=new Array(nb).fill(0),pc=Array.from({length:GN},()=>new Array(TY).fill(0)),pt=new Array(GN).fill(0);let pN=0,pMale=0;
+  const put=(i,b,sg)=>{if(b>=0){sizes[b]+=sg;mal[b]+=sg*male[i]}else{pN+=sg;pMale+=sg*male[i];tp[i].v.forEach((x,k)=>{if(x>=0){pc[k][x]+=sg;pt[k]+=sg}})}};
   asg.forEach((b,i)=>put(i,b,1));
   const cost=()=>{let c=0;for(let b=0;b<nb;b++){const d=Math.abs(2*mal[b]-sizes[b]);c+=Math.max(0,d-cfg.tol)*1000+d}
-    sems.forEach((_,k)=>{c+=30*Math.abs(2*pM[k]-pH[k])});c+=3*Math.abs(2*pMale-pN);return c};
+    for(let k=0;k<GN;k++)for(let t=0;t<TY;t++)c+=15*Math.abs(TY*pc[k][t]-pt[k]);c+=3*Math.abs(2*pMale-pN);return c};
   const setA=(i,nb2)=>{put(i,asg[i],-1);asg[i]=nb2;put(i,nb2,1)};
   let cur=cost();
   for(let pass=0;pass<40;pass++){let ch=false;
@@ -356,7 +444,7 @@ function runBands(seed){
   S.assign={};asg.forEach((b,i)=>{S.assign[S.studs[i].id]=b>=0?b+1:0});mixed.forEach((l,m)=>l.forEach(i=>{S.assign[S.studs[i].id]=-(m+1)}));
   showBands(tp);}
 function showBands(tp){
-  ensureBands();tp=tp||S.studs.map(typeOf);const cfg=S.cfg,nb=S.bands.length,male=s=>/남/.test(s.sex)?1:0;
+  ensureBands();if(!axisOK())return;tp=tp||S.studs.map(typeOf);const cfg=S.cfg,nb=S.bands.length,male=s=>/남/.test(s.sex)?1:0;
   const byId=new Map(S.studs.map((s,j)=>[s.id,j]));
   const bands=S.bands.map(()=>({n:0,m:0}));const mixed=Array.from({length:cfg.mix},()=>[]);
   S.studs.forEach((s,j)=>{const a=S.assign[s.id];if(a>0){bands[a-1].n++;bands[a-1].m+=male(s)}else if(a<0&&mixed[-a-1])mixed[-a-1].push(j)});
@@ -364,7 +452,7 @@ function showBands(tp){
   const n=counts();let h='';
   const semSet=[...new Set(Object.values(S.groups).map(g=>g.sem))].sort();
   const mixLines=mixed.map((l,m)=>{const mm=l.filter(j=>male(S.studs[j])).length,
-    sm=semSet.map(sem=>{let mu=0,ar=0;l.forEach(j=>S.studs[j].picks.forEach(i=>{const sb=S.subs[i];if(S.groups[sb.g].sem!==sem||!isMi(sb.name))return;if(isMus(sb.name))mu++;else ar++}));return `${sem} 음악 ${mu}·미술 ${ar}`});
+    sm=S.axis.groups.map((gk,gi)=>{const c=S.axis.types.map(()=>0);l.forEach(j=>{const x=tp[j].v[gi];if(x>=0)c[x]++});return `${gk} ${S.axis.types.map((t,k)=>t.name+' '+c[k]).join('·')}`});
     return `<tr><td class="l">혼합반 ${String.fromCharCode(65+m)}</td><td>${l.length}</td><td>${mm}</td><td>${l.length-mm}</td><td class="l">${sm.join(' / ')}</td><td class="l ${l.length>=cfg.mixLo?'ok':'bad'}">${l.length>=cfg.mixLo?'최소 인원 충족':`최소 ${cfg.mixLo}명 미달`}</td></tr>`}).join('');
   const assigned=bands.reduce((a,b)=>a+b.n,0),poolN=S.studs.length-assigned;
   h+=`<div class="card"><h3>배정 결과</h3><p>순수반 ${assigned}명, 혼합반 ${poolN}명 (엇갈려 신청 ${tp.filter(x=>x.t==='S').length}명 포함)</p>`;
@@ -381,11 +469,11 @@ let _seed=0;$('rerun').addEventListener('click',()=>{if(S)runBands(++_seed)});
 
 /* ---------- 저장·불러오기 ---------- */
 $('save').addEventListener('click',()=>{if(!S)return;
-  const o={app:'class-planner',v:2,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
+  const o={app:'class-planner',v:3,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
   saveFile('이동수업_작업저장.json',new Blob([JSON.stringify(o)],{type:'application/json'}),'saveMsg')});
 $('load').addEventListener('click',()=>$('jfile').click());
 $('jfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,bands:o.bands||[],cfg:o.cfg||undefined,assign:o.assign||null};finish();setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
+  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};finish();setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
   catch(e){setMsg('이 페이지에서 저장한 작업 파일(.json)이 아니에요.',1)}});
 
 /* ---------- 집계 결과 엑셀 ---------- */
@@ -398,7 +486,7 @@ $('xls').addEventListener('click',async()=>{if(!S)return;const m=$('saveMsg');m.
   for(const gk in S.groups){const g=S.groups[gk],sum=S.subs.reduce((a,s)=>a+(s.g===gk?(+s.classes||0):0),0);w2.addRow([g.sem,g.kind,g.slots,g.per,g.slots*g.per,sum,sum-g.slots*g.per])}
   const w3=wb.addWorksheet('신청 수 점검');w3.addRow(['학번','묶음','필요 신청 수','실제 신청 수']);
   S.studs.forEach(s=>{for(const gk in S.groups){const g=S.groups[gk],c=s.picks.filter(i=>S.subs[i].g===gk).length;if(c!==g.slots)w3.addRow([s.id,gk,g.slots,c])}});
-  if(S.bands&&S.bands.length&&S.assign){const w4=wb.addWorksheet('이동반 구성');w4.addRow(['반','유형','고정과목','인원','남','여']);const tt=Array.from({length:S.bands.length},()=>({n:0,m:0}));S.studs.forEach(st=>{const a=S.assign[st.id];if(a>0){tt[a-1].n++;if(/남/.test(st.sex))tt[a-1].m++}});S.bands.forEach((b,r)=>{const sb=S.subs[b.subj];w4.addRow([r+1,b.type==='M'?'음악':'미술',sb?S.groups[sb.g].sem+' '+sb.name:'',tt[r].n,tt[r].m,tt[r].n-tt[r].m])});for(let m=0;m<S.cfg.mix;m++){let n=0,mm=0;S.studs.forEach(st=>{if(S.assign[st.id]===-(m+1)){n++;if(/남/.test(st.sex))mm++}});w4.addRow(['혼합반 '+String.fromCharCode(65+m),'혼합','',n,mm,n-mm])}w4.getRow(1).font={bold:true};w4.columns.forEach(c=>c.width=18)}
+  if(S.bands&&S.bands.length&&S.assign){const w4=wb.addWorksheet('이동반 구성');w4.addRow(['반','유형','고정과목','인원','남','여']);const tt=Array.from({length:S.bands.length},()=>({n:0,m:0}));S.studs.forEach(st=>{const a=S.assign[st.id];if(a>0){tt[a-1].n++;if(/남/.test(st.sex))tt[a-1].m++}});S.bands.forEach((b,r)=>{const sb=S.subs[b.subj];w4.addRow([r+1,(S.axis&&S.axis.types[b.type]?S.axis.types[b.type].name:''),sb?S.groups[sb.g].sem+' '+sb.name:'',tt[r].n,tt[r].m,tt[r].n-tt[r].m])});for(let m=0;m<S.cfg.mix;m++){let n=0,mm=0;S.studs.forEach(st=>{if(S.assign[st.id]===-(m+1)){n++;if(/남/.test(st.sex))mm++}});w4.addRow(['혼합반 '+String.fromCharCode(65+m),'혼합','',n,mm,n-mm])}w4.getRow(1).font={bold:true};w4.columns.forEach(c=>c.width=18)}
   [w1,w2,w3].forEach(w=>{w.getRow(1).font={bold:true};w.columns.forEach(c=>c.width=16)});w1.getColumn(3).width=26;
   await saveFile('이동수업_수강신청_집계.xlsx',new Blob([await wb.xlsx.writeBuffer()],{type:XLSX_MIME}),'saveMsg')});
 </script>
