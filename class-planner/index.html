@@ -124,7 +124,7 @@ summary{cursor:pointer;min-height:32px}
 <section id="s5b" hidden>
   <h2>6. 이동반 구성 (고정과목)</h2>
   <p class="small">먼저 이동반을 나누는 기준을 직접 정합니다. 기준으로 쓸 묶음을 고르고, 유형(예: 음악·미술 등)별로 속하는 과목을 체크하세요. 기준을 정하면 고정과목 후보와 추천 조합을 먼저 계산해 볼 수 있습니다.</p>
-  <div class="card"><div class="step">① 기준 정하기</div><div id="axisBox"></div><div id="axisNote"></div><div class="tools"><button type="button" id="preset">예시 불러오기 (우리 학교 2027 3학년안: 음악·미술 기준 + 고정과목)</button></div></div>
+  <div class="card"><div class="step">① 기준 정하기</div><div id="axisBox"></div><div id="axisNote"></div><div class="tools"><button type="button" id="noAxis">기준 없이 시작 (전체를 한 유형으로)</button><button type="button" id="preset">예시 불러오기 (우리 학교 2027 3학년안: 음악·미술 기준 + 고정과목)</button></div></div>
   <div id="bandArea" hidden>
   <div class="figs" id="tfigs"></div>
   <div class="set">
@@ -296,11 +296,12 @@ $('resug').addEventListener('click',()=>{if(!S)return;S.set.defW=+$('defW').valu
 /* ---------- 이동반 구성 ---------- */
 const isMus=n=>/음악/.test(n),isArt=n=>/미술/.test(n),isMi=n=>isMus(n)||isArt(n);
 function ensureBands(){if(!S.bands)S.bands=[];if(!S.cfg)S.cfg={mix:2,lo:29,hi:32,mixLo:29,tol:4};if(S.cfg.tot==null)S.cfg.tot=Math.max(1,...Object.values(S.groups).map(g=>+g.per||1));if(!S.assign)S.assign=null;if(S.axis===undefined)S.axis=null}
-const axisOK=()=>!!(S.axis&&S.axis.groups.length&&S.axis.types.length&&S.axis.types.every(t=>t.subs.length));
+const axisOK=()=>!!(S.axis&&(S.axis.none||S.axis.groups.length)&&S.axis.types.length&&S.axis.types.every(t=>S.axis.none||t.subs.length));
 const axG=()=>S.axis?S.axis.groups.filter(gk=>S.axis.types.some(t=>t.subs.some(i=>S.subs[i].g===gk))):[]; // 유형에 쓰인 과목이 하나도 없는 묶음은 기준에서 제외
 const axisSet=()=>{const g=axG(),st=new Set();S.subs.forEach((x,i)=>{if(g.includes(x.g))st.add(i)});return st};
 function typeOf(st){ // 기준 묶음별로 속한 유형 번호 → 모두 같으면 순수(t=유형 번호), 아니면 'S'
   if(!axisOK())return {t:'-',key:'',v:[]};
+  if(S.axis.none)return {t:0,key:'0',v:[]};
   const tmap=new Map();S.axis.types.forEach((ty,k)=>ty.subs.forEach(i=>tmap.set(i,k)));
   const v=axG().map(gk=>{const p=st.picks.find(i=>S.subs[i].g===gk&&tmap.has(i));return p==null?-1:tmap.get(p)});
   return {t:v.every(x=>x>=0&&x===v[0])?v[0]:'S',key:v.join(''),v};}
@@ -314,13 +315,14 @@ function renderAxis(){
       h+=`<div class="tybox"><div class="tools" style="margin-top:0"><input type="text" data-ax="tn" data-k="${k}" value="${esc(ty.name)}" aria-label="유형 ${k+1} 이름"><button type="button" data-ax="td" data-k="${k}">유형 지우기</button></div><div>`+
       S.subs.map((x,i)=>[i,x]).filter(([i,x])=>ax.groups.includes(x.g)).map(([i,x])=>`<label class="chk"><input type="checkbox" data-ax="ts" data-k="${k}" value="${i}"${ty.subs.includes(i)?' checked':''}>${esc(S.groups[x.g].sem)} ${esc(x.name)}</label>`).join('')+'</div></div>'});
     h+=`<div class="tools"><button type="button" data-ax="ta">유형 추가</button></div>`}
+  if(S.axis&&S.axis.none)h='<p class="small"><b>기준 없이 진행 중입니다.</b> 모든 학생을 한 유형으로 보고, 어떤 과목이든 고정과목 후보가 됩니다. 기준을 쓰려면 아래에서 묶음을 고르세요.</p>'+h;
   $('axisBox').innerHTML=h;
   if(!axisOK())$('axisNote').innerHTML=`<div class="note">${ax.groups.length?'유형마다 속하는 과목을 하나 이상 체크하면 다음 단계가 열립니다.':'기준으로 쓸 묶음을 하나 이상 고르면 유형을 만들 수 있습니다. (예: 학기마다 하나씩 고르는 음악·미술 묶음)'}</div>`}
 function axisChanged(){ // 기준이 바뀌면 이미 만든 반 구성은 다시 확인
   const n=S.axis?S.axis.types.length:0,ax=axisSet();
   S.bands=S.bands.filter(b=>b.type<n&&!ax.has(b.subj));S.assign=null;$('recOut').innerHTML='';$('bandOut').innerHTML='';renderAxis();renderBandTbl()}
 document.addEventListener('change',e=>{const t=e.target;if(!S||!t.dataset||!t.dataset.ax)return;ensureBands();
-  if(!S.axis)S.axis={groups:[],types:[]};const ax=S.axis,k=+t.dataset.k;
+  if(!S.axis||S.axis.none)S.axis={groups:[],types:[]};const ax=S.axis,k=+t.dataset.k;
   if(t.dataset.ax==='g'){if(t.checked){if(!ax.groups.includes(t.value))ax.groups.push(t.value);if(!ax.types.length)ax.types=[{name:'유형 1',subs:[]},{name:'유형 2',subs:[]}]}else{ax.groups=ax.groups.filter(x=>x!==t.value);ax.types.forEach(ty=>ty.subs=ty.subs.filter(i=>ax.groups.includes(S.subs[i].g)))}
     if(!ax.groups.length)S.axis=null}
   else if(t.dataset.ax==='tn')ax.types[k].name=t.value.trim()||('유형 '+(k+1));
@@ -344,6 +346,7 @@ function renderBandTbl(res){
 document.addEventListener('change',e=>{const t=e.target;if(!S||t.dataset.b==null)return;const b=S.bands[+t.dataset.b];if(t.dataset.f==='type')b.type=+t.value;else if(t.dataset.f==='subj')b.subj=+t.value;else b[t.dataset.f]=+t.value||null;S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
 document.addEventListener('click',e=>{const t=e.target;if(!S||t.dataset.del==null)return;S.bands.splice(+t.dataset.del,1);S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
 $('addBand').addEventListener('click',()=>{ensureBands();S.bands.push({type:0,subj:-1});S.assign=null;renderBandTbl();$('bandOut').innerHTML=''});
+$('noAxis').addEventListener('click',()=>{ensureBands();S.axis={none:true,groups:[],types:[{name:'전체',subs:[]}]};S.bands=[];S.assign=null;$('recOut').innerHTML='';$('bandOut').innerHTML='';renderAxis();renderBandTbl()});
 $('preset').addEventListener('click',()=>{ensureBands();
   const gM=Object.keys(S.groups).filter(gk=>S.subs.some(x=>x.g===gk&&isMi(x.name)));
   S.axis={groups:gM,types:[{name:'음악',subs:[]},{name:'미술',subs:[]}]};
