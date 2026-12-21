@@ -76,6 +76,23 @@ header p{margin:8px 0 0;color:var(--mute)}
 </div>
 
 <style>
+.drop{display:block;position:relative;border:2px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;color:var(--mute);margin:0}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--g);background:var(--mist);color:var(--ink)}
+.drop strong{color:var(--ink);font-size:16px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<section class="wrap">
+  <h2>학사일정 파일 올리기 <span class="small">(선택)</span></h2>
+  <p class="small">이 페이지의 ‘엑셀 파일 만들기’로 받은 파일을 올리면 일정과 설정을 그대로 불러와요. 엑셀의 ‘일정 목록’ 시트에서 일정을 고친 뒤 올려도 돼요. 올리지 않으면 예시 자료로 시작해요.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".xlsx">
+    <strong>엑셀 파일(.xlsx)을 여기에 끌어다 놓거나 눌러서 선택</strong><br>
+    <span>입력한 내용은 이 브라우저에도 자동으로 저장돼요</span>
+  </label>
+  <div class="tools"><button type="button" id="reset">예시 자료로 되돌리기</button><span class="small" id="ioMsg" role="status"></span></div>
+</section>
+
+<style>
 .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
 .term{border:1px solid var(--line);border-radius:12px;padding:12px}
 .term .r{display:grid;grid-template-columns:3.5em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
@@ -210,24 +227,10 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px}
     <button type="button" id="copyT">결과 표 복사</button>
     <span class="small" id="xMsg" role="status"></span>
   </div>
+  <textarea id="io" hidden aria-label="복사할 내용" style="min-height:110px;font-size:13px;font-family:ui-monospace,monospace"></textarea>
 </section>
 
-<section class="wrap io">
-  <h2>불러오기 · 저장</h2>
-  <p class="small">이 페이지에서 저장한 파일이나 기존 ‘학사일정 도우미’의 작업 파일(.json)을 불러올 수 있어요. 입력한 내용은 이 브라우저에도 자동 저장돼요.</p>
-  <div class="tools">
-    <label for="file" style="margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--g);color:#fff;font-weight:700;font-size:16px;cursor:pointer">json 파일 불러오기</label>
-    <input type="file" id="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0">
-    <button type="button" id="save">작업 파일로 저장</button>
-    <button type="button" id="copyIo">내용 복사</button>
-    <button type="button" id="reset">예시 자료로 되돌리기</button>
-  </div>
-  <p class="small" id="ioMsg" role="status"></p>
-  <details><summary class="small">파일 대신 내용을 붙여 넣어 불러오기</summary>
-    <textarea id="io" aria-label="일정 데이터"></textarea>
-    <div class="tools"><button type="button" id="imp">붙여 넣은 내용 불러오기</button></div>
-  </details>
-</section>
+
 <footer class="wrap">기본 예시는 2027학년도 학사일정 예시 자료예요. 실제 운영 전에 날짜와 대상 학년을 한 번 더 확인해 주세요.</footer>
 
 <script>
@@ -420,33 +423,18 @@ function bind(){
   $('list').addEventListener('change',e=>{const id=e.target.dataset.id,fl=e.target.dataset.f;if(id&&fl){const x=S.events.find(v=>v.id===id);if(x){x[fl]=e.target.value;all()}}});
   $('q').addEventListener('input',renderList);
   $('hideOff').addEventListener('click',e=>{hideOff=!hideOff;e.target.setAttribute('aria-pressed',hideOff);e.target.textContent=hideOff?'휴업일 보이기':'휴업일 숨기기';renderList()});
-  $('file').addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>doImport(String(r.result).replace(/^\uFEFF/,''));r.readAsText(fl,'utf-8');e.target.value=''});
-  $('imp').addEventListener('click',()=>doImport($('io').value));
-  $('save').addEventListener('click',()=>saveFile(`${S.year||''}학년도 학사일정 작업.json`,JSON.stringify(S,null,1),'ioMsg'));
-  $('copyIo').addEventListener('click',()=>copy(JSON.stringify(S),'ioMsg'));
   $('copyT').addEventListener('click',copyTables);
+  $('file').addEventListener('change',e=>{const fl=e.target.files[0];if(fl)readXlsx(fl);e.target.value=''});
+  const dz=$('drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',e=>{const fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl)readXlsx(fl)});
   $('xlsx').addEventListener('click',makeXlsx);
   $('hwpx').addEventListener('click',makeHwpx);
   let armed=0;$('reset').addEventListener('click',e=>{if(!armed){armed=1;e.target.textContent='한 번 더 누르면 되돌려요';setTimeout(()=>{armed=0;e.target.textContent='예시 자료로 되돌리기'},4000);return}
     armed=0;e.target.textContent='예시 자료로 되돌리기';S=defaults();norm();syncInputs();all();$('ioMsg').textContent='예시 자료로 되돌렸어요.'});
 }
 
-function importData(d){
-  if(d&&Array.isArray(d.Events)){
-    let conv=0;
-    const ev=d.Events.map(e=>{let k=String(e.Kind||'일반 행사');const t=String(e.Title||'');if(k==='전일제 행사'&&t.includes('시험')&&!t.includes('수학능력')){k='시험일';conv++}
-      return{id:nid(),start:String(e.Start||''),end:String(e.End||''),title:t,grade:GR[e.Grade]!=null?String(e.Grade):'전 학년',kind:k,wkd:false}});
-    const terms=Array.isArray(d.Terms)?d.Terms.slice(0,4).map((t,i)=>({term:Number(t.Term)||(i<2?1:2),start:String(t.Start||''),end:String(t.End||'')})):S.terms;
-    S={...S,year:d.Year||S.year,terms,events:ev};
-    if(Array.isArray(d.Periods)&&Array.isArray(d.Periods[0]))S.periods=[...d.Periods[0].slice(0,5).map(Number),0];
-    return `학사일정 도우미 파일을 불러왔어요. 행사 ${ev.length}개${conv?`, 그중 시험 일정 ${conv}개는 ‘시험일’로 바꿨어요`:''}.`;
-  }
-  if(d&&Array.isArray(d.events)){S=d;return `저장해 둔 파일을 불러왔어요. 행사 ${S.events.length}개.`}
-  throw 0;
-}
-function doImport(text){try{const msg=importData(JSON.parse(text));norm();syncInputs();all();$('ioMsg').textContent=msg}catch(e){$('ioMsg').textContent='파일 형식을 확인해 주세요. 이 페이지에서 저장한 파일이나 학사일정 도우미의 작업 json 파일만 불러올 수 있어요.'}}
-
-function copy(text,msg){const ok=()=>{$(msg).textContent='복사했어요.'};const fb=()=>{$('io').value=text;$('io').closest('details').open=true;$('io').select();$(msg).textContent='자동 복사가 막혀 있어요. 아래 ‘붙여 넣어 불러오기’ 칸에서 직접 복사해 주세요.'};try{navigator.clipboard.writeText(text).then(ok,fb)}catch(e){fb()}}
+function copy(text,msg){const ok=()=>{$(msg).textContent='복사했어요.'};const fb=()=>{$('io').hidden=false;$('io').value=text;$('io').select();$(msg).textContent='자동 복사가 막혀 있어요. 아래 칸에서 직접 복사해 주세요.'};try{navigator.clipboard.writeText(text).then(ok,fb)}catch(e){fb()}}
 async function saveFile(name,data,msg){
   if(window.__fileHook){window.__fileHook(name,data);return}
   try{const dl=window.claude?.use?await window.claude.use('downloads'):null;
@@ -464,6 +452,45 @@ function copyTables(){const R=window._R,h=['수업일수','행사일수','실제
     for(const[n,k]of[['교과수업일수','c'],['교과실제수업일수','a'],['행사일수','e']])L.push([n,...DN.flatMap((_,w)=>[0,1,2].map(g=>f(R.day[ti][w][g][k])))].join('\t'))}
   copy(L.join('\n'),'xMsg')}
 
+
+/* ---------- 엑셀 올리기: '설정'·'일정 목록' 시트 읽기 ---------- */
+const TN=['1학기 기본','1학기 추가','2학기 기본','2학기 추가'];
+function settingRows(){const r=[['학교명',S.school||''],['학년도',S.year||'']];
+  S.terms.forEach((t,i)=>{r.push([TN[i]+' 시작',t.start||''],[TN[i]+' 끝',t.end||''])});
+  r.push(['시험일 실제 수업',String(S.exam)],['반일 행사 실제 수업',String(S.half)],['법정 수업일수 기준',String(S.legal)],['빨간색 기준(미만)',String(S.min17)]);
+  DN.forEach((d,i)=>r.push([d+'요일 교시 수',String(S.periods[i])]));DN.forEach((d,i)=>r.push([d+'요일 창체 교시',String(S.cc[i]??'')]));
+  r.push(['1학기 기타',S.notes[0]||''],['2학기 기타',S.notes[1]||'']);return r}
+function cellText(v){if(v==null)return'';if(v instanceof Date)return v.getUTCFullYear()+'-'+String(v.getUTCMonth()+1).padStart(2,'0')+'-'+String(v.getUTCDate()).padStart(2,'0');
+  if(typeof v==='object'){if(v.richText)return v.richText.map(x=>x.text).join('');if(v.text!=null)return String(v.text);if(v.result!=null)return cellText(v.result)}return String(v).trim()}
+function ymd(t){const m=String(t).trim().match(/^(\d{4})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''}
+async function readXlsx(file){
+  const msg=$('ioMsg');if(!/\.xlsx$/i.test(file.name)){msg.textContent='엑셀 파일(.xlsx)만 올릴 수 있어요.';return}
+  msg.textContent='파일을 읽는 중이에요…';
+  let X;try{X=await loadExcelJS()}catch(e){msg.textContent='엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+  try{const wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+    const ls=wb.getWorksheet('일정 목록');if(!ls){msg.textContent='‘일정 목록’ 시트가 없어요. 이 페이지에서 만든 엑셀 파일을 올려 주세요.';return}
+    const head={};ls.getRow(1).eachCell((c,n)=>head[cellText(c.value)]=n);
+    if(!head['시작일']||!head['행사명']){msg.textContent='‘일정 목록’ 시트의 첫 줄(시작일·행사명 등)을 확인해 주세요.';return}
+    const g=(row,k)=>head[k]?cellText(row.getCell(head[k]).value):'';
+    const ev=[];let skip=0;
+    ls.eachRow((row,n)=>{if(n===1)return;const a=ymd(g(row,'시작일')),t=g(row,'행사명');if(!a||!t){if(g(row,'시작일')||t)skip++;return}
+      const b=ymd(g(row,'종료일')),gr=g(row,'대상 학년'),k=g(row,'종류');
+      const e={id:nid(),start:a,end:b&&b!==a?b:'',title:t,grade:GR[gr]!=null?gr:'전 학년',kind:KC[k]?k:'일반 행사',wkd:g(row,'주말 포함')==='예',hide:g(row,'표 표시')==='안 함'};
+      if(e.kind==='창체 변경'){const c=g(row,'창체 교시');e.cc=c==='없음'?'0':(c.replace(/교시/g,'')||'0')}
+      ev.push(e)});
+    const N=structuredClone(S);N.events=ev;
+    const st=wb.getWorksheet('설정');
+    if(st){const m={};st.eachRow(r=>{m[cellText(r.getCell(1).value)]=cellText(r.getCell(2).value)});const has=k=>k in m;
+      if(has('학교명'))N.school=m['학교명'];if(has('학년도')&&+m['학년도'])N.year=+m['학년도'];
+      TN.forEach((t,i)=>{if(has(t+' 시작'))N.terms[i].start=ymd(m[t+' 시작']);if(has(t+' 끝'))N.terms[i].end=ymd(m[t+' 끝'])});
+      for(const[k,f]of[['시험일 실제 수업','exam'],['반일 행사 실제 수업','half']])if(['0','0.5','1'].includes(m[k]))N[f]=m[k];
+      if(has('법정 수업일수 기준'))N.legal=+m['법정 수업일수 기준']||0;if(has('빨간색 기준(미만)'))N.min17=+m['빨간색 기준(미만)']||0;
+      DN.forEach((d,i)=>{if(has(d+'요일 교시 수'))N.periods[i]=+m[d+'요일 교시 수']||0;if(has(d+'요일 창체 교시'))N.cc[i]=m[d+'요일 창체 교시']});
+      if(has('1학기 기타'))N.notes[0]=m['1학기 기타'];if(has('2학기 기타'))N.notes[1]=m['2학기 기타']}
+    S=N;norm();syncInputs();all();
+    msg.textContent=`‘${file.name}’을 불러왔어요. 일정 ${ev.length}개${st?', 설정 포함':' (설정 시트가 없어 설정은 그대로 뒀어요)'}${skip?` · 날짜나 행사명이 비어 건너뛴 줄 ${skip}개`:''}.`;
+  }catch(e){console.error(e);msg.textContent='파일을 읽지 못했어요. 엑셀 파일이 손상되지 않았는지 확인해 주세요.'}
+}
 /* ---------- 엑셀: 학교 학사일정표 양식 (29열) ---------- */
 function loadExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=()=>ok(window.ExcelJS);s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
 function dayLabel(R,k){const its=(R.map[k]||[]).filter(e=>!e.hide);const by=new Map();for(const e of its){const m=GR[e.grade]??7;const t=e.kind==='창체 변경'&&!/교시/.test(e.title)?`${e.title}(${ccLabel(e.cc)})`:e.title;by.set(t,(by.get(t)||0)|m)}
@@ -537,6 +564,9 @@ async function makeXlsx(){
   r++;sm.getCell(r,1).value=`계산 기준: 시험일 실제 수업 ${S.exam}일, 반일 행사 실제 수업 ${S.half}일, 교시 ${DN.map((d,i)=>d+S.periods[i]).join(' ')}, 창체 ${ccText()}`;sm.getCell(r,1).font={...FONT};r+=2;
   for(let ti=0;ti<2;ti++){sm.getCell(r,1).value=`${ti+1}학기 요일별 실제 수업일수 (${S.min17}회 미만 빨간색)`;sm.getCell(r,1).font={name:'맑은 고딕',size:10,bold:true};r++;
     head(['학년',...DN]);for(let g=0;g<3;g++){[(g+1)+'학년',...DN.map((_,w)=>+f(R.day[ti][w][g].a))].forEach((v,i)=>{const c=C(sm,r,i+1,v);if(i>=1&&i<6&&+S.min17&&v<+S.min17)c.font={...FONT,bold:true,color:{argb:'FFD1242F'}}});r++}r++}
+  // 설정 (다시 올릴 때 읽는 시트)
+  const st=wb.addWorksheet('설정');st.columns=[{width:22},{width:40}];
+  settingRows().forEach(([k,v],i)=>{C(st,i+1,1,k,{fill:HEAD});C(st,i+1,2,v,{h:'left'})});
   // 일정 목록
   const ls=wb.addWorksheet('일정 목록');ls.columns=[{width:12},{width:12},{width:26},{width:10},{width:12},{width:10},{width:10},{width:12}];
   ['시작일','종료일','행사명','대상 학년','종류','주말 포함','표 표시','창체 교시'].forEach((v,i)=>C(ls,1,i+1,v,{fill:HEAD}));
