@@ -14,7 +14,7 @@ html=f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전쟁의 달인 (1차 테스트판)</title>
-<meta name="claude:search" content="전쟁의 달인 1차 테스트판. 조조전 방식의 턴제 격자 전술 역사 전투 게임. 지역과 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치른다. 동아시아의 한국 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
+<meta name="claude:search" content="전쟁의 달인 1차 테스트판. 지역과 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치른다. 동아시아의 한국 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
 <style>
 {css}</style>
 </head>
