@@ -297,11 +297,12 @@ $('resug').addEventListener('click',()=>{if(!S)return;S.set.defW=+$('defW').valu
 const isMus=n=>/음악/.test(n),isArt=n=>/미술/.test(n),isMi=n=>isMus(n)||isArt(n);
 function ensureBands(){if(!S.bands)S.bands=[];if(!S.cfg)S.cfg={mix:2,lo:29,hi:32,mixLo:29,tol:4};if(S.cfg.tot==null)S.cfg.tot=Math.max(1,...Object.values(S.groups).map(g=>+g.per||1));if(!S.assign)S.assign=null;if(S.axis===undefined)S.axis=null}
 const axisOK=()=>!!(S.axis&&S.axis.groups.length&&S.axis.types.length&&S.axis.types.every(t=>t.subs.length));
-const axisSet=()=>{const a=S.axis,st=new Set();if(a)S.subs.forEach((x,i)=>{if(a.groups.includes(x.g))st.add(i)});return st};
+const axG=()=>S.axis?S.axis.groups.filter(gk=>S.axis.types.some(t=>t.subs.some(i=>S.subs[i].g===gk))):[]; // 유형에 쓰인 과목이 하나도 없는 묶음은 기준에서 제외
+const axisSet=()=>{const g=axG(),st=new Set();S.subs.forEach((x,i)=>{if(g.includes(x.g))st.add(i)});return st};
 function typeOf(st){ // 기준 묶음별로 속한 유형 번호 → 모두 같으면 순수(t=유형 번호), 아니면 'S'
   if(!axisOK())return {t:'-',key:'',v:[]};
   const tmap=new Map();S.axis.types.forEach((ty,k)=>ty.subs.forEach(i=>tmap.set(i,k)));
-  const v=S.axis.groups.map(gk=>{const p=st.picks.find(i=>S.subs[i].g===gk&&tmap.has(i));return p==null?-1:tmap.get(p)});
+  const v=axG().map(gk=>{const p=st.picks.find(i=>S.subs[i].g===gk&&tmap.has(i));return p==null?-1:tmap.get(p)});
   return {t:v.every(x=>x>=0&&x===v[0])?v[0]:'S',key:v.join(''),v};}
 function subOpts(sel){const ax=axisSet();return S.subs.map((s,i)=>[i,s]).filter(([i,s])=>!ax.has(i)).map(([i,s])=>`<option value="${i}"${i===sel?' selected':''}>${esc(S.groups[s.g].sem)} ${esc(s.name)}</option>`).join('')}
 function renderAxis(){
@@ -314,7 +315,7 @@ function renderAxis(){
       S.subs.map((x,i)=>[i,x]).filter(([i,x])=>ax.groups.includes(x.g)).map(([i,x])=>`<label class="chk"><input type="checkbox" data-ax="ts" data-k="${k}" value="${i}"${ty.subs.includes(i)?' checked':''}>${esc(S.groups[x.g].sem)} ${esc(x.name)}</label>`).join('')+'</div></div>'});
     h+=`<div class="tools"><button type="button" data-ax="ta">유형 추가</button></div>`}
   $('axisBox').innerHTML=h;
-  $('axisNote').innerHTML=axisOK()?'':`<div class="note">${ax.groups.length?'유형마다 속하는 과목을 하나 이상 체크하면 다음 단계가 열립니다.':'기준으로 쓸 묶음을 하나 이상 고르면 유형을 만들 수 있습니다. (예: 학기마다 하나씩 고르는 음악·미술 묶음)'}</div>`}
+  if(!axisOK())$('axisNote').innerHTML=`<div class="note">${ax.groups.length?'유형마다 속하는 과목을 하나 이상 체크하면 다음 단계가 열립니다.':'기준으로 쓸 묶음을 하나 이상 고르면 유형을 만들 수 있습니다. (예: 학기마다 하나씩 고르는 음악·미술 묶음)'}</div>`}
 function axisChanged(){ // 기준이 바뀌면 이미 만든 반 구성은 다시 확인
   const n=S.axis?S.axis.types.length:0,ax=axisSet();
   S.bands=S.bands.filter(b=>b.type<n&&!ax.has(b.subj));S.assign=null;$('recOut').innerHTML='';$('bandOut').innerHTML='';renderAxis();renderBandTbl()}
@@ -331,6 +332,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!S||!t.dataset||(t.dat
 function renderBandTbl(res){
   ensureBands();$('bandArea').hidden=!axisOK();if(!axisOK())return;const tb=document.querySelector('#bandTbl tbody'),tp=S.studs.map(typeOf),TY=S.axis.types;
   const cnt=TY.map(()=>0);let nS=0;tp.forEach(x=>{if(x.t==='S')nS++;else if(cnt[x.t]!=null)cnt[x.t]++});
+  $('axisNote').innerHTML=nS>tp.length/2?`<div class="note"><strong>엇갈려 신청한 학생이 ${nS}명으로 절반 이상입니다.</strong> 기준 묶음에서 유형에 넣지 않은 과목(예: 선택과목 묶음 전체)이 섞여 있으면 학생이 모두 혼합반으로 분류됩니다. 유형에는 기준으로 삼을 과목만 체크하세요.</div>`:'';
   $('tfigs').innerHTML=[...TY.map((t,k)=>[`순수 ${t.name}`,cnt[k]]),['엇갈려 신청',nS],['순수반 수',S.bands.length]].map(([k,v])=>`<div class="fig"><b>${v}</b><span>${esc(k)}</span></div>`).join('');
   tb.innerHTML=S.bands.map((b,r)=>{
     const el=S.studs.filter((st,j)=>tp[j].t===b.type&&b.subj>=0&&st.picks.includes(b.subj)).length;
@@ -415,7 +417,7 @@ function solveBands(seed,tp){
   if(seed)for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
   const cap=cfg.mix>0?Math.max(0,N-cfg.mix*cfg.mixLo):N;
   const los=S.bands.map(b=>b.lo||cfg.lo),his=S.bands.map(b=>b.hi||cfg.hi),asg=flowAssign(el,nb,los,his,ord,cap);
-  const male=S.studs.map(st=>/남/.test(st.sex)?1:0),TY=S.axis.types.length,GN=S.axis.groups.length;
+  const male=S.studs.map(st=>/남/.test(st.sex)?1:0),TY=S.axis.types.length,GN=axG().length;
   const sizes=new Array(nb).fill(0),mal=new Array(nb).fill(0),pc=Array.from({length:GN},()=>new Array(TY).fill(0)),pt=new Array(GN).fill(0);let pN=0,pMale=0;
   const put=(i,b,sg)=>{if(b>=0){sizes[b]+=sg;mal[b]+=sg*male[i]}else{pN+=sg;pMale+=sg*male[i];tp[i].v.forEach((x,k)=>{if(x>=0){pc[k][x]+=sg;pt[k]+=sg}})}};
   asg.forEach((b,i)=>put(i,b,1));
@@ -452,7 +454,7 @@ function showBands(tp){
   const n=counts();let h='';
   const semSet=[...new Set(Object.values(S.groups).map(g=>g.sem))].sort();
   const mixLines=mixed.map((l,m)=>{const mm=l.filter(j=>male(S.studs[j])).length,
-    sm=S.axis.groups.map((gk,gi)=>{const c=S.axis.types.map(()=>0);l.forEach(j=>{const x=tp[j].v[gi];if(x>=0)c[x]++});return `${gk} ${S.axis.types.map((t,k)=>t.name+' '+c[k]).join('·')}`});
+    sm=axG().map((gk,gi)=>{const c=S.axis.types.map(()=>0);l.forEach(j=>{const x=tp[j].v[gi];if(x>=0)c[x]++});return `${gk} ${S.axis.types.map((t,k)=>t.name+' '+c[k]).join('·')}`});
     return `<tr><td class="l">혼합반 ${String.fromCharCode(65+m)}</td><td>${l.length}</td><td>${mm}</td><td>${l.length-mm}</td><td class="l">${sm.join(' / ')}</td><td class="l ${l.length>=cfg.mixLo?'ok':'bad'}">${l.length>=cfg.mixLo?'최소 인원 충족':`최소 ${cfg.mixLo}명 미달`}</td></tr>`}).join('');
   const assigned=bands.reduce((a,b)=>a+b.n,0),poolN=S.studs.length-assigned;
   h+=`<div class="card"><h3>배정 결과</h3><p>순수반 ${assigned}명, 혼합반 ${poolN}명 (엇갈려 신청 ${tp.filter(x=>x.t==='S').length}명 포함)</p>`;
