@@ -298,22 +298,26 @@
       + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
     m.hidden = false;
     const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
-    const cx = (u.x + 0.5) * cw;
-    const left = Math.max(4, Math.min(bw - mw - 4, cx - mw / 2));
-    const hit = top => {
-      const r1 = { l: left, r: left + mw, t: top, b: top + mh };
-      let n = 0;
-      for (const t of S.targets) {
-        const a = { l: t.x * cw, r: (t.x + 1) * cw, t: t.y * ch, b: (t.y + 1) * ch };
-        if (r1.l < a.r && r1.r > a.l && r1.t < a.b && r1.b > a.t) n++;
+    const cx = (u.x + 0.5) * cw, cy = (u.y + 0.5) * ch;
+    const tgSet = new Set(S.targets.map(t => t.x + ',' + t.y));
+    const cellsHit = (l, t) => {
+      let tg = 0, other = 0;
+      const x0 = Math.floor((l + 2) / cw), x1 = Math.floor((l + mw - 2) / cw), y0 = Math.floor((t + 2) / ch), y1 = Math.floor((t + mh - 2) / ch);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        if (tgSet.has(x + ',' + y)) tg++;
+        else if (unitAt(x, y)) other++;
       }
-      return n;
+      return { tg, other };
     };
-    const below = (u.y + 1) * ch + 3, above = u.y * ch - mh - 3;
-    const cand = [];
-    if (below + mh <= bh) cand.push(below);
-    if (above >= 0) cand.push(above);
-    let top = cand.length ? cand.reduce((a, b) => hit(b) < hit(a) ? b : a) : Math.max(0, Math.min(bh - mh, below));
+    let best = null;
+    const maxL = Math.max(4, bw - mw - 4), maxT = Math.max(0, bh - mh);
+    for (let t = 0; t <= maxT + 0.5; t += ch / 2) for (let l = 4; l <= maxL + 0.5; l += cw / 2) {
+      const h = cellsHit(l, t);
+      const dist = Math.hypot(l + mw / 2 - cx, t + mh / 2 - cy) / cw;
+      const sc = h.tg * 1000 + h.other * 30 + dist + (t > cy ? 2 : 0);
+      if (!best || sc < best.sc) best = { sc, l, t };
+    }
+    const left = best.l, top = best.t;
     m.style.left = left + 'px'; m.style.top = top + 'px';
   }
   function fillRules() {
