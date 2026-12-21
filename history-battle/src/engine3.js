@@ -257,8 +257,8 @@
   }
   function render() {
     let h = '';
-    cellsEl.style.gridTemplateColumns = `repeat(${W},1fr)`;
-    cellsEl.style.gridTemplateRows = `repeat(${H_},1fr)`;
+    cellsEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`;
+    cellsEl.style.gridTemplateRows = `repeat(${H_},minmax(0,1fr))`;
     $('board').style.aspectRatio = `${W} / ${H_}`;
     const inSpell = S.mode === 'spell' && S.spell;
     const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';

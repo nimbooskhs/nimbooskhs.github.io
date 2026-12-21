@@ -66,14 +66,14 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .log{list-style:none;margin:0;padding:2px 4px;font-size:14px;line-height:1.6;color:var(--dim);max-height:190px;overflow:auto}
 .log li:first-child{color:var(--text)}
 
-.c{position:relative;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05)}
+.c{position:relative;min-width:0;min-height:0;overflow:visible;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05)}
 .c.tW{cursor:default}
 .c.mv::after,.c.tg::after,.c.hl::after{content:"";position:absolute;inset:0;pointer-events:none}
 .c.mv::after{background:rgba(74,130,212,.34);outline:2px solid rgba(130,176,240,.85);outline-offset:-2px}
 .c.tg::after{background:rgba(217,80,63,.4);outline:2px solid rgba(255,130,110,.95);outline-offset:-2px}
 .c.hl::after{background:rgba(111,208,140,.32);outline:2px solid rgba(140,230,170,.95);outline-offset:-2px}
 
-.tok{position:relative;z-index:2;width:98%;aspect-ratio:1}
+.tok{position:relative;z-index:2;width:98%;max-width:100%;max-height:100%;aspect-ratio:1}
 .spr{position:absolute;left:0;top:0;width:100%;height:94%;object-fit:contain;object-position:center bottom;pointer-events:none}
 .tok::before{content:"";position:absolute;left:12%;right:12%;bottom:9%;height:15%;border-radius:50%;border:1.5px solid transparent}
 .tok.p::before{background:rgba(74,130,212,.5);border-color:#a9c8f5}
@@ -184,10 +184,10 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .dbox .ft button{background:none;border:1px solid #4a4f5e;color:var(--text);border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer}
 .fic{color:#c9b8ff}
 
-.hero{position:relative;min-height:calc(100vh - 60px);isolation:isolate}
-.hero[hidden]{display:none}
+.scr{position:relative;min-height:calc(100vh - 60px);isolation:isolate}
+.scr[hidden]{display:none}
 .bgart{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
-body:has(.hero:not([hidden])){background:#0b0d14}
+body:has(.scr:not([hidden])){background:#0b0d14}
 .heroin{max-width:860px;margin:0 auto;padding:5vh 4px 30px;text-align:center}
 .heroin.mid{padding-top:14px;text-align:left}
 .seal{display:inline-grid;place-items:center;width:58px;height:58px;background:#9b1c24;color:#f6e3b4;font-family:var(--serif);font-weight:900;font-size:34px;border-radius:6px;transform:rotate(-6deg);box-shadow:0 0 0 2px #d8b25a inset,0 6px 18px #0008;margin-bottom:8px}
@@ -220,7 +220,7 @@ h1.gt{font-size:clamp(44px,11vw,84px);line-height:1.08;margin:6px 0 4px;letter-s
 </style>
 </head>
 <body>
-<section class="view hero" id="vTitle">
+<section class="view scr" id="vTitle">
   <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d14"/><stop offset=".55" stop-color="#2a1d22"/><stop offset="1" stop-color="#6a3b2a"/></linearGradient>
@@ -254,7 +254,7 @@ h1.gt{font-size:clamp(44px,11vw,84px);line-height:1.08;margin:6px 0 4px;letter-s
   </div>
 </section>
 
-<section class="view hero" id="vMenu" hidden>
+<section class="view scr" id="vMenu" hidden>
   <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="700" fill="url(#sky)"/><path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z" fill="#0c0a0e"/></svg>
   <div class="heroin mid">
     <div class="nav"><button type="button" class="ghost" id="mBack">← 뒤로</button><span class="crumb" id="mCrumb"></span></div>
@@ -1713,8 +1713,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function render() {
     let h = '';
-    cellsEl.style.gridTemplateColumns = `repeat(${W},1fr)`;
-    cellsEl.style.gridTemplateRows = `repeat(${H_},1fr)`;
+    cellsEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`;
+    cellsEl.style.gridTemplateRows = `repeat(${H_},minmax(0,1fr))`;
     $('board').style.aspectRatio = `${W} / ${H_}`;
     const inSpell = S.mode === 'spell' && S.spell;
     const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';
