@@ -30,7 +30,7 @@
   }
   function targetsFrom(u, x, y) {
     const c = CLS[u.cls];
-    return S.units.filter(e => alive(e) && e.team !== u.team && (() => {
+    return S.units.filter(e => alive(e) && !e.hid && e.team !== u.team && (() => {
       const d = manh(x, y, e.x, e.y);
       return d >= c.min && d <= c.max;
     })());
@@ -71,23 +71,28 @@
   }
   function strike(a, d, counter) {
     const lbl = counter ? '반격' : '공격';
-    if (rnd() * 100 < d.dodge) {
+    const sur = !counter && !!a.surp;
+    if (!sur && rnd() * 100 < d.dodge) {
       pop(d.x, d.y, '회피', 'miss');
       addLog(`${a.name}의 ${lbl}. ${d.name}에게는 빗나갔다`);
       return;
     }
     const m = mult(a, d);
     let dm = damage(a, d), crit = false, blk = false;
+    if (sur) dm = Math.round(dm * 1.5);
     if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
-    pop(d.x, d.y, (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit ? 'crit' : counter ? 'cnt' : 'dmg');
-    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
+    pop(d.x, d.y, (sur ? '기습 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
+    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     afterDamage(d);
   }
   function combat(a, d) {
+    const sur = !!a.surp;
     strike(a, d, false);
+    a.surp = false; a.hid = false;
     if (!alive(d) || !alive(a)) return;
+    if (sur) { addLog(`${d.name}은(는) 불의의 기습에 반격하지 못했다`); return; }
     const dist = manh(a.x, a.y, d.x, d.y), c = CLS[d.cls];
     if (dist >= c.min && dist <= c.max) strike(d, a, true);
   }
@@ -98,7 +103,7 @@
   function spellTargets(u, sp) {
     if (sp.kind === 'heal')
       return S.units.filter(t => alive(t) && t.team === u.team && t.hp < t.maxHp && inRange(u, t, HEAL_RANGE));
-    return S.units.filter(t => alive(t) && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
+    return S.units.filter(t => alive(t) && !t.hid && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
   }
   const spellBonus = (sp, t) => (sp.id === 'fire' && (MAP[t.y][t.x] === 'F' || MAP[t.y][t.x] === 'B')) ? 1.3 : 1;
   function cast(u, sp, t) {
@@ -117,8 +122,33 @@
       afterDamage(t);
       if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
     }
-    u.done = true;
+    u.done = true; u.hid = false; u.surp = false;
     endUnit();
+  }
+
+  /* ---------- 회복 지점과 복병 ---------- */
+  function healAt(team) {
+    for (const u of S.units) {
+      if (u.team !== team || !alive(u)) continue;
+      const t = T(u.x, u.y);
+      if (!t.heal) continue;
+      const dh = Math.min(u.maxHp - u.hp, Math.max(1, Math.round(u.maxHp * t.heal)));
+      const dm = u.mpMax ? Math.min(u.mpMax - u.mp, Math.max(1, Math.round(u.mpMax * t.heal))) : 0;
+      if (dh <= 0 && dm <= 0) continue;
+      u.hp += dh; u.mp += dm;
+      if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
+      addLog(`${u.name}이(가) ${t.n}에서 병력 ${dh}${dm ? '·기력 ' + dm : ''} 회복`);
+    }
+  }
+  function revealCheck() {
+    for (const h of S.units) {
+      if (!alive(h) || !h.hid || !(h.ar > 0)) continue;
+      const seen = S.units.some(p => alive(p) && p.team !== h.team && !p.hid && manh(p.x, p.y, h.x, h.y) <= h.ar);
+      if (!seen) continue;
+      h.hid = false;
+      pop(h.x, h.y, '복병!', 'crit');
+      addLog(`${BATTLE.side[h.team]}군의 복병 ${h.name}이(가) 모습을 드러냈다!`);
+    }
   }
 
   /* ---------- 승패와 증원 ---------- */
@@ -129,6 +159,8 @@
     const pl = S.units.find(u => u.team === 'p' && u.leader);
     if (pl && pl.hp <= 0) { finish(false, `${pl.name}이(가) 쓰러졌습니다.`); return true; }
     if (!S.units.some(u => u.team === 'p' && alive(u)) && !pendingOf('p')) { finish(false, `${BATTLE.side.p}군이 전멸했습니다.`); return true; }
+    const dl = S.units.find(u => u.team === 'e' && alive(u) && u.dest && u.destLose && u.x === u.dest.x && u.y === u.dest.y);
+    if (dl) { finish(false, `${dl.name}이(가) 목적지에 도착했습니다.`); return true; }
     const m = BATTLE.mode;
     if (m === 'leader') {
       const bosses = S.units.filter(u => u.team === 'e' && u.leader);

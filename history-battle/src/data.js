@@ -67,7 +67,7 @@ const BATTLES = {};
 BATTLES.gog_salsu = {
   id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
   map: [
-    "..F....F....",
+    "V.F....F..R.",
     ".F......M...",
     "....F.......",
     "..........F.",
@@ -76,17 +76,19 @@ BATTLES.gog_salsu = {
     "WWwWWWWWwWWW",
     "WWwWWWWWwWWW",
     "WWwWWWWWwWWW",
-    "............",
-    "..F....F....",
-    "............"
+    "..F.....F...",
+    "..F..F.F....",
+    "......V....."
   ],
   mode: 'rout', limit: 9, maxEscape: 5, exitY: 11,
-  goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 5부대 이하일 때)',
+  goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 5부대 이하일 때). 두 곳의 여울을 막고, 남쪽 기슭 숲의 복병을 쓰자',
   goalLose: '수군 6부대가 남쪽 끝으로 달아나거나, 을지문덕이 쓰러지거나, 9턴이 지나면 패배',
   units: [
     hr('p','ejm',5,1,{ leader:true }),
     P('gog','cav',3,2), P('gog','cav',8,2), P('gog','cav',6,2), P('gog','inf',4,2), P('gog','inf',7,1), P('gog','inf',2,1),
     P('gog','arc',9,1), P('gog','arc',5,2), P('gog','sag',6,1),
+    // 살수 남쪽 기슭 숲에 숨은 고구려 복병 (강을 반쯤 건넌 수군의 앞길을 끊는다)
+    P('gog','cav',2,10,'e',{ amb:true }), P('gog','inf',5,10,'n',{ amb:true }), P('gog','arc',8,9,'n',{ amb:true }), P('gog','cav',7,10,'n',{ amb:true }),
     hr('e','ujm',6,4,{ leader:true, flee:true }), hr('e','ums',5,4,{ flee:true }),
     E('sui','inf',4,3,'w',{ flee:true }), E('sui','inf',7,3,'w',{ flee:true }), E('sui','inf',3,4,'w',{ flee:true }), E('sui','inf',8,4,'w',{ flee:true }),
     E('sui','arc',5,3,'w',{ flee:true }), E('sui','arc',6,3,'w',{ flee:true }), E('sui','arc',2,5,'w',{ flee:true }), E('sui','arc',9,5,'w',{ flee:true }),
@@ -106,19 +108,21 @@ BATTLES.gog_ansi = {
     "..XXXGGXXX..",
     "..XKKKKKKX..",
     "..X......X..",
-    "..X..F...X..",
-    "..X......X..",
+    "..X..C...X..",
+    "..XV....VX..",
     "..XXXXXXXX..",
     "............"
   ],
   mode: 'survive', maxTurn: 12,
-  goalWin: '12턴 동안 안시성을 지켜내기',
+  goalWin: '12턴 동안 안시성을 지켜내기. 성채·마을에서는 병력과 기력이 회복되고, 성 밖 숲의 복병이 토산 공사대를 칠 수 있다',
   goalLose: '안시성주가 쓰러지거나, 고구려군이 전멸하면 패배',
   units: [
     hr('p','asj',6,8,{ leader:true }),
     P('gog','arc',3,6), P('gog','arc',4,6), P('gog','arc',7,6), P('gog','arc',8,6),
     P('gog','inf',5,6,'e'), hr('p','gys',5,7), hr('p','ghj',6,7), P('gog','inf',4,7), P('gog','inf',7,7),
     P('gog','cav',5,9), P('gog','cav',7,9), P('gog','sag',5,8),
+    // 성 밖 숲에 숨은 고구려 유격대
+    P('gog','cav',10,3,'e',{ amb:true }), P('gog','arc',1,2,'n',{ amb:true }),
     hr('e','tt',5,1,{ ...HOLD(0, 1) }), hr('e','jsm',6,0),
     E('tang','inf',3,2), E('tang','inf',7,2), E('tang','inf',8,2), E('tang','inf',4,2),
     E('tang','arc',5,2), E('tang','arc',6,2), E('tang','arc',9,3),
@@ -140,7 +144,7 @@ BATTLES.gog_pyeongyang = {
     "..XKKKKKKX..",
     "..X......X..",
     "..X..MM..X..",
-    "..X......X..",
+    "..XV....VX..",
     "..XXXXXXXX..",
     "............",
     ".F........F.",
@@ -152,6 +156,8 @@ BATTLES.gog_pyeongyang = {
   goalLose: '연남건이 쓰러지거나, 고구려군이 전멸하면 패배',
   units: [
     hr('p','nk',6,6,{ leader:true }), hr('p','ns',5,5), hr('p','ssn',6,7),
+    // 성 밖 숲의 고구려 유격대
+    P('gog','cav',1,1,'e',{ amb:true }), P('gog','arc',10,10,'n',{ amb:true }),
     P('gog','inf',3,5), P('gog','inf',8,5), P('gog','inf',5,4,'e'),
     P('gog','arc',3,4), P('gog','arc',4,4), P('gog','arc',7,4), P('gog','arc',8,4),
     P('gog','cav',4,6), P('gog','cav',7,6),
@@ -170,21 +176,22 @@ BATTLES.bae_pyeongyang = {
   map: [
     "..XXXXXXXX..",
     "..XKKKKKKX..",
-    "..X......X..",
+    "..X...C..X..",
     "..XXXGGXXX..",
     "............",
     ".F....M..F..",
     "............",
     "WWwWWWWwWWwW",
     "WWwWWWWwWWwW",
-    "............",
-    "..F.....F...",
+    "......R.....",
+    "..F.....F.V.",
     "............"
   ],
   mode: 'leader', limit: 14,
   goalWin: '고구려의 고국원왕을 쓰러뜨리기',
   goalLose: '근초고왕이 쓰러지거나, 백제군이 전멸하거나, 14턴이 지나면 패배',
   units: [
+    P('bae','inf',1,5,'e',{ amb:true }), P('bae','arc',9,5,'n',{ amb:true }),
     hr('p','gch',6,10,{ leader:true }), hr('p','gg',4,10), hr('p','sg',5,11), hr('p','mgh',7,11),
     P('bae','inf',3,10), P('bae','inf',5,9), P('bae','inf',8,10),
     P('bae','arc',4,11), P('bae','arc',8,11), P('bae','arc',6,11),
@@ -200,7 +207,7 @@ BATTLES.bae_pyeongyang = {
 const HWS_MAP = [
   "F.M..MM..M.F",
   ".FM..MM..MF.",
-  "..F..FF..F..",
+  "..R..FC..R..",
   "D...D...D..D",
   "............",
   "WWwWWwWWWwWW",
@@ -208,13 +215,15 @@ const HWS_MAP = [
   ".F....D.....",
   "............",
   "..F.....F...",
-  "............",
+  ".V........V.",
   "............"
 ];
 const HWS_BAE = (team, hold) => [
   hr(team,'gb',6,1,{ leader:true, ...(hold ? HOLD(0,5) : {}) }),
   hr(team,'cs',2,1,hold ? HOLD(0,5) : {}), hr(team,'sy',9,1,hold ? HOLD(0,5) : {}),
-  ...[['inf',5,2],['inf',6,2],['inf',9,2],['arc',5,1],['arc',2,0],['inf',3,1],['arc',10,2],...(hold ? [['inf',4,2],['arc',8,1]] : [])].map(([c, x, y]) => tr(team,'bae',c,x,y,'e',{ name:'결사대 ' + CN[c], ...(hold ? HOLD(0,5) : {}) }))
+  ...[['inf',5,2],['inf',6,2],['inf',9,2],['arc',5,1],['arc',2,0],['inf',3,1],['arc',10,2],...(hold ? [['inf',4,2],['arc',8,1]] : [])].map(([c, x, y]) => tr(team,'bae',c,x,y,'e',{ name:'결사대 ' + CN[c], ...(hold ? HOLD(0,5) : {}) })),
+  // 강가 숲에 숨긴 결사대 복병
+  tr(team,'bae','inf',3,6,'e',{ name:'결사대 매복', amb:true }), tr(team,'bae','arc',7,6,'e',{ name:'결사대 매복', amb:true })
 ];
 
 /* ---------- 백제 2: 황산벌 (660, 백제판) ---------- */
@@ -237,14 +246,14 @@ BATTLES.bae_hws = {
 const SEA = [
   "..FwBBBBBBBB",
   "..DwBBBBwBBB",
-  "...wBBBBBBBB",
+  "V..wBBBBBBBB",
   "..FwBBBBBBBB",
   "...wBBwBBBBB",
-  "..DwBBBBBBBB",
+  ".CDwBBBBBBBB",
   "...wBBBBBBwB",
   "..FwBBBBBBBB",
   "...wBBBBBBBB",
-  "..DwBBwBBBBB",
+  "V..wBBwBBBBB",
   "...wBBBBBBBB",
   "..FwBBBBBBBB"
 ];
@@ -256,7 +265,7 @@ BATTLES.bae_baekgang = {
   units: [
     hr('p','by',2,5,{ leader:true }), hr('p','abe',5,3), hr('p','ech',5,8), hr('p','jss',1,4),
     P('wa','nav',5,1), P('wa','nav',5,5), P('wa','nav',5,10), P('wa','nav',4,3), P('bur','nav',3,8),
-    P('bur','inf',1,3), P('bur','inf',1,8), P('bur','arc',2,4), P('bur','arc',2,7),
+    P('bur','inf',1,3), P('bur','inf',1,8), P('bur','arc',2,4), P('bur','arc',2,7,'n',{ amb:true }),
     hr('e','lig',10,5,{ leader:true, ...HOLD(4, 4) }), hr('e','sis',9,5,HOLD(4, 4)), hr('e','lwn',10,9,HOLD(4, 4)),
     E('tang','nav',9,2,'e',HOLD(4,4)), E('tang','nav',9,4,'e',HOLD(4,4)), E('tang','nav',9,6,'e',HOLD(4,4)), E('tang','nav',9,8,'e',HOLD(4,4)), E('tang','nav',10,3,'e',HOLD(4,4)), E('tang','nav',10,7,'e',HOLD(4,4)), E('tang','nav',8,3,'e',HOLD(4,4)), E('tang','nav',8,7,'e',HOLD(4,4)), E('tang','nav',10,11,'e',HOLD(4,4)),
     E('tang','arc',10,1,'n',HOLD(4,4)), E('tang','arc',10,10,'n',HOLD(4,4))
@@ -267,27 +276,37 @@ BATTLES.bae_baekgang = {
 BATTLES.sil_gwansan = {
   id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
   map: [
-    "MM..F.....MM",
-    "M..FF....FFM",
-    "...F....F...",
-    "F....DD....F",
-    "..F.......F.",
-    "............",
-    ".F..F..F..F.",
-    "............",
-    "..F...F...F.",
-    ".F........F.",
-    "............",
+    "MMMF....FMMM",
+    "MF...C....FM",
+    "M..V.......M",
+    "MMXXKGGKXXMM",
+    "F..........F",
+    "..F......R..",
+    ".V........F.",
+    "...F...F....",
+    "MMMM..MMMMMM",
+    "F..........F",
+    "..F......F..",
     "............"
   ],
   mode: 'leader', limit: 12,
-  goalWin: '백제의 성왕을 쓰러뜨리기',
-  goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
+  goalWin: '구천 길로 오는 백제의 성왕을 쓰러뜨리기',
+  goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 성왕이 태자의 진영(요새)에 닿거나, 12턴이 지나면 패배',
   units: [
-    hr('p','dodo',8,2), hr('p','wd',3,2), hr('p','tj',5,1), P('sil','inf',2,3), P('sil','inf',9,3), P('sil','arc',4,3), P('sil','cav',6,3),
-    hr('p','kmr',5,11,{ leader:true, ...RES(4, 0, '신주 군주 김무력이 구원군을 이끌고 도착했다!') }), P('sil','inf',4,11,'n',RES(4,0)), P('sil','inf',6,11,'n',RES(4,0)), P('sil','cav',5,10,'n',RES(4,0)),
-    hr('e','sw',6,7,{ leader:true }), E('bae','inf',5,7), E('bae','inf',7,7), E('bae','arc',6,8), E('bae','cav',6,6),
-    E('bae','inf',2,9), E('bae','inf',1,8), E('bae','cav',10,8), E('bae','inf',3,8), E('bae','arc',2,7), E('bae','inf',9,9), E('bae','arc',8,8), E('bae','cav',9,7), E('bae','inf',4,9), E('bae','arc',7,9)
+    // 1단계: 산성 방어 (우덕·탐지가 관산성 문을 지킨다)
+    hr('p','wd',5,3), P('sil','inf',6,3), hr('p','tj',7,3), P('sil','arc',4,3), P('sil','inf',5,2), P('sil','inf',6,2), P('sil','cav',8,1),
+    // 2단계: 신주 군주 김무력의 구원군 (4턴)
+    hr('p','kmr',9,1,{ leader:true, ...RES(4, 0, '신주 군주 김무력이 구원군을 이끌고 성의 뒤편에 도착했다!') }), P('sil','inf',9,2,'n',RES(4,0)), P('sil','inf',8,2,'n',RES(4,0)), P('sil','cav',9,0,'n',RES(4,0)),
+    // 3단계: 삼년산군의 복병 (5턴, 구천 길목의 산등성이와 숲에 숨는다)
+    hr('p','dodo',3,8,{ amb:true, ...RES(5, 0, '삼년산군의 고간 도도가 구천 길목의 산등성이에 매복했다!') }), P('sil','inf',6,8,'n',{ amb:true, ...RES(5,0) }), P('sil','arc',7,7,'n',{ amb:true, ...RES(5,0) }), P('sil','cav',2,7,'n',{ amb:true, ...RES(5,0) }),
+    // 백제·가야·왜 연합군 (태자 여창이 지휘하는 본대)
+    E('bae','inf',3,5), E('bae','inf',4,5,'e'), E('bae','inf',8,5), E('wa','inf',9,5,'e'),
+    E('bae','arc',4,6), E('bae','arc',6,6), E('wa','arc',8,6),
+    E('bae','cav',2,6),
+    // 성왕의 소수 호위 (6턴, 남서쪽에서 들어와 요새의 태자 진영으로 향한다)
+    hr('e','sw',1,10,{ leader:true, dest:{x:9,y:5}, destLose:true, ...RES(6, 0, '백제 성왕이 호위 50여 기만 거느리고 구천 길로 들어섰다!') }),
+    E('bae','cav',0,10,'n',{ dest:{x:9,y:5}, ...RES(6,0) }), E('bae','cav',1,11,'n',{ dest:{x:9,y:5}, ...RES(6,0) }),
+    E('bae','inf',0,11,'n',{ dest:{x:9,y:5}, ...RES(6,0) }), E('bae','inf',2,11,'n',{ dest:{x:9,y:5}, ...RES(6,0) })
   ]
 };
 
@@ -308,12 +327,12 @@ BATTLES.sil_hws = {
 const GIBOL = [
   "..BBBBBBBBBB",
   ".DBBBBBwBBBB",
-  ".DBBBBBBBBBB",
+  "FDBBBBBBBBBB",
   "..BBwBBBBBBB",
   ".DBBBBBBBBwB",
   ".DBBBBBBBBBB",
   "..BBBwBBBBBB",
-  ".DBBBBBBBBBB",
+  "FDBBBBBBBBBB",
   ".DBBBBBBwBBB",
   "..BBBBBBBBBB",
   ".DBBBBBBBBBB",
@@ -326,7 +345,7 @@ BATTLES.sil_gibolpo = {
   goalLose: '시득이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
   units: [
     hr('p','sd',2,5,{ leader:true }), P('sil','nav',3,3,'e'), P('sil','nav',4,5,'e'), P('sil','nav',3,7), P('sil','nav',3,9), P('sil','nav',2,3), P('sil','nav',2,8),
-    P('sil','arc',0,3), P('sil','arc',0,8), P('sil','inf',1,5), P('sil','inf',0,6),
+    P('sil','arc',0,2,'n',{ amb:true }), P('sil','arc',0,7,'n',{ amb:true }), P('sil','inf',1,5), P('sil','inf',0,6),
     hr('e','sir',10,6,{ leader:true }), E('tang','nav',9,2), E('tang','nav',9,4,'e'), E('tang','nav',9,8), E('tang','nav',10,3), E('tang','nav',10,9),
     E('tang','arc',10,5), E('tang','arc',10,7),
     E('tang','nav',11,4,'n',RES(5,1,'당의 증원 함대가 동쪽에서 나타났다!')), E('tang','nav',11,8,'n',RES(5,1))

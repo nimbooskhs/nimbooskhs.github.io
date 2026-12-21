@@ -12,8 +12,9 @@
   }
   function deselect() { clearSel(); render(); }
   function moveSel(x, y) {
-    S.orig = { x: S.sel.x, y: S.sel.y };
+    S.orig = { x: S.sel.x, y: S.sel.y, hid: S.sel.hid, surp: S.sel.surp };
     S.sel.x = x; S.sel.y = y;
+    if (S.sel.hid && !HIDE_T.includes(MAP[y][x])) { S.sel.hid = false; addLog(`${S.sel.name}이(가) 숲·산을 벗어나 모습이 드러났다`); }
     S.mode = 'acting';
     S.moveTiles = new Map();
     S.targets = targetsFrom(S.sel, x, y);
@@ -29,7 +30,7 @@
       render(); return;
     }
     if (S.mode === 'acting') {
-      if (S.orig) { S.sel.x = S.orig.x; S.sel.y = S.orig.y; }
+      if (S.orig) { S.sel.x = S.orig.x; S.sel.y = S.orig.y; S.sel.hid = S.orig.hid; S.sel.surp = S.orig.surp; }
       select(S.sel);
     } else if (S.mode === 'selected') deselect();
   }
@@ -59,20 +60,25 @@
     a.done = true;
     endUnit();
   }
+  function canStrike(u) {
+    for (const k of reach(u).keys()) { const [x, y] = k.split(',').map(Number); if (targetsFrom(u, x, y).length) return true; }
+    return false;
+  }
   function endUnit() {
     clearSel();
+    revealCheck();
     render();
     if (checkEnd()) return;
     const go = () => {
       const ps = S.units.filter(u => u.team === 'p' && alive(u));
-      if (ps.every(u => u.done)) setTimeout(endPlayerTurn, FAST() ? 0 : 450);
+      if (ps.every(u => u.done || (u.hid && !canStrike(u)))) setTimeout(endPlayerTurn, FAST() ? 0 : 450);
     };
     if (S.pend.length && !FAST()) { S.busy = true; runPend().then(() => { S.busy = false; render(); go(); }); }
     else { S.pend.length = 0; go(); }
   }
   function onCell(x, y) {
     if (S.busy || S.over || S.phase !== 'player') return;
-    const u = unitAt(x, y);
+    const u0 = unitAt(x, y), u = u0 && u0.hid && u0.team === 'e' ? null : u0;
     if (S.mode === 'idle') {
       if (u && u.team === 'p' && !u.done) { select(u); return; }
       S.inspect = u || null; render(); return;
@@ -133,7 +139,7 @@
     if (tg.length) { tg.sort((a, b) => damage(e, b) - damage(e, a)); combat(e, tg[0]); }
   }
   function aiAct(e) {
-    const players = S.units.filter(u => u.team === 'p' && alive(u));
+    const players = S.units.filter(u => u.team === 'p' && alive(u) && !u.hid);
     if (!players.length) return;
     if (e.flee) { fleeAct(e); return; }
     const woke = e.aggro && players.some(p => manh(p.x, p.y, e.x, e.y) <= e.aggro);
@@ -161,7 +167,7 @@
       return;
     }
     if (holding) return;
-    const dmap = distMapTo(players, e.cls);
+    const dmap = distMapTo(e.dest ? [e.dest] : players, e.cls);
     let pick = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -175,12 +181,16 @@
     if (S.over || S.phase !== 'player' || S.busy) return;
     clearSel();
     S.phase = 'enemy'; S.busy = true; S.inspect = null;
+    revealCheck();
+    healAt('e');
     render();
     for (const e of S.units.filter(u => u.team === 'e' && alive(u))) {
+      if (e.hid) continue;
       await sleep(380);
       if (S.over) return;
       if (!alive(e)) continue;
       aiAct(e);
+      revealCheck();
       render();
       if (checkEnd()) return;
       if (S.pend.length) { await runPend(); render(); if (S.over) return; }
@@ -196,6 +206,7 @@
     queueTurn(S.turn);
     S.units.forEach(u => { u.done = false; });
     S.phase = 'player'; S.mode = 'idle';
+    healAt('p');
     addLog(`제 ${S.turn} 턴`);
     render();
     if (S.pend.length) { await runPend(); render(); }
@@ -217,8 +228,8 @@
   const spr = u => `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
-    const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -227,10 +238,10 @@
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
     const portrait = H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
-    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}</small></div></div>
+    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
-<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
+<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hid ? '<p class="note">복병: 숲·산에 숨어 적에게 보이지 않습니다. 첫 공격은 기습(피해 1.5배, 반격 없음)입니다.</p>' : u.surp ? '<p class="note">기습 준비: 첫 공격은 피해 1.5배, 반격 없음.</p>' : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
     if (S.over) return '전투가 끝났습니다.';
@@ -263,7 +274,7 @@
     const inSpell = S.mode === 'spell' && S.spell;
     const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';
     for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
-      const ch = MAP[y][x], u = unitAt(x, y);
+      const ch = MAP[y][x], u0 = unitAt(x, y), u = u0 && u0.hid && u0.team === 'e' ? null : u0;
       const cls = ['c', 't' + (ch === '.' ? 'P' : ch)];
       if (S.moveTiles.has(key(x, y))) cls.push('mv');
       if (u && !inSpell && S.targets.includes(u)) cls.push('tg');
@@ -298,6 +309,7 @@
       + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
     m.hidden = false;
     const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
+    if (!(bw > 0 && bh > 0 && mw > 0)) { m.style.left = '4px'; m.style.top = '0px'; return; }
     const cx = (u.x + 0.5) * cw, cy = (u.y + 0.5) * ch;
     const tgSet = new Set(S.targets.map(t => t.x + ',' + t.y));
     const cellsHit = (l, t) => {
@@ -484,7 +496,7 @@
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
-    loadBattle, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
+    loadBattle, spawnReserves, healAt, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
     get SAVE() { return SAVE; }, showNation, showBrief, startBattle, showTitle
   };
   fillRules();

@@ -19,8 +19,12 @@ const TERR = {
   'B': { n:'대하',   def:0, cost:{ inf:2, arc:2, cav:2, sag:2, nav:1 } },
   'X': { n:'성벽',   def:0, cost:{ inf:NO, arc:NO, cav:NO, sag:NO, nav:NO } },
   'G': { n:'성문',   def:1, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
-  'K': { n:'성루',   def:3, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
+  'K': { n:'성루',   def:3, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } },
+  'V': { n:'마을',   def:0, heal:.10, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'R': { n:'요새',   def:2, heal:.15, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'C': { n:'성채',   def:3, heal:.20, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
 };
+const HIDE_T = ['F', 'M'];
 const KIND = {
   last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
   divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
@@ -34,7 +38,7 @@ const SPELLS = [
   { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
   { id:'water', n:'수계',   mp:8, kind:'atk',  terr:['w','B'],     pw:.34, where:'여울·대하(배)의 적',         fx:'' },
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
-  { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G'], pw:.22, where:'성루·성문 밖 어디든',     fx:'' },
+  { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
   { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' }
 ];
 const SPELL_RANGE = [1, 3], HEAL_RANGE = [0, 2];
@@ -71,6 +75,7 @@ function derive(src) {
   u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : 0; u.mp = u.mpMax;
   u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
   u.done = false; u.hurt = false; u.fell = false;
+  u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;
 }
 function buildUnits(b) { return b.units.map(u => ({ ...u })); }

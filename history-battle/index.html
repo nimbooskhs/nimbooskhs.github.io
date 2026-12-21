@@ -282,6 +282,11 @@ html{-webkit-text-size-adjust:100%}
   #info .lb{display:inline}
   #info .lb::before{content:" · "}
 }
+
+/* 복병 표시 */
+.tok.hid{opacity:.62}
+.tok.hid .spr{filter:saturate(.55) drop-shadow(0 0 3px #9fe0b0)}
+.hidtag{position:absolute;top:-2%;right:-4%;font-style:normal;font-size:max(9px,2.3cqw);line-height:1;padding:1px 3px;border-radius:4px;background:#1c3a2a;color:#9fe0b0;border:1px solid #4f8f6a;z-index:3}
 .goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
 </style>
 </head>
@@ -382,6 +387,8 @@ html{-webkit-text-size-adjust:100%}
       <p>강한 쪽은 피해가 30% 늘고, 약한 쪽은 25% 줄어듭니다. 책사와 전함은 상성이 없습니다. 배 위(대하)에서는 모든 부대의 상성이 사라집니다.</p>
       <p>공격할 때마다 확률로 치명타(1.5배), 상대의 회피(피해 0), 막기(피해 절반)가 나옵니다. 책략은 회피와 막기를 무시합니다.</p>
       <p>대하(큰 강·바다)에 들어간 보병·궁병·기병·책사는 자동으로 배를 탑니다. 배에서는 지형 방어가 없고 이동이 느립니다. 육지에 오르면 원래대로 돌아옵니다. 전함은 대하와 여울에서만 움직입니다.</p>
+      <p>마을·요새·성채에 서 있으면 턴이 시작될 때 병력과 기력이 각각 10%·15%·20%씩 회복됩니다(적군도 같습니다). 요새는 방어 +2, 성채는 방어 +3입니다.</p>
+      <p>복병은 숲·산에 숨어 적에게 보이지 않습니다. 숨은 채 첫 공격을 하면 기습이 되어 피해 1.5배, 회피·반격이 없습니다. 숲·산을 벗어나면 모습이 드러납니다.</p>
       <details><summary>병종별 지형 이동 비용</summary><div id="costTable"></div></details>
       <details><summary>책략 종류</summary><div id="spellTable"></div></details>
     </div>
@@ -494,7 +501,7 @@ const BATTLES = {};
 BATTLES.gog_salsu = {
   id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
   map: [
-    "..F....F....",
+    "V.F....F..R.",
     ".F......M...",
     "....F.......",
     "..........F.",
@@ -503,17 +510,19 @@ BATTLES.gog_salsu = {
     "WWwWWWWWwWWW",
     "WWwWWWWWwWWW",
     "WWwWWWWWwWWW",
-    "............",
-    "..F....F....",
-    "............"
+    "..F.....F...",
+    "..F..F.F....",
+    "......V....."
   ],
   mode: 'rout', limit: 9, maxEscape: 5, exitY: 11,
-  goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 5부대 이하일 때)',
+  goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 5부대 이하일 때). 두 곳의 여울을 막고, 남쪽 기슭 숲의 복병을 쓰자',
   goalLose: '수군 6부대가 남쪽 끝으로 달아나거나, 을지문덕이 쓰러지거나, 9턴이 지나면 패배',
   units: [
     hr('p','ejm',5,1,{ leader:true }),
     P('gog','cav',3,2), P('gog','cav',8,2), P('gog','cav',6,2), P('gog','inf',4,2), P('gog','inf',7,1), P('gog','inf',2,1),
     P('gog','arc',9,1), P('gog','arc',5,2), P('gog','sag',6,1),
+    // 살수 남쪽 기슭 숲에 숨은 고구려 복병 (강을 반쯤 건넌 수군의 앞길을 끊는다)
+    P('gog','cav',2,10,'e',{ amb:true }), P('gog','inf',5,10,'n',{ amb:true }), P('gog','arc',8,9,'n',{ amb:true }), P('gog','cav',7,10,'n',{ amb:true }),
     hr('e','ujm',6,4,{ leader:true, flee:true }), hr('e','ums',5,4,{ flee:true }),
     E('sui','inf',4,3,'w',{ flee:true }), E('sui','inf',7,3,'w',{ flee:true }), E('sui','inf',3,4,'w',{ flee:true }), E('sui','inf',8,4,'w',{ flee:true }),
     E('sui','arc',5,3,'w',{ flee:true }), E('sui','arc',6,3,'w',{ flee:true }), E('sui','arc',2,5,'w',{ flee:true }), E('sui','arc',9,5,'w',{ flee:true }),
@@ -533,19 +542,21 @@ BATTLES.gog_ansi = {
     "..XXXGGXXX..",
     "..XKKKKKKX..",
     "..X......X..",
-    "..X..F...X..",
-    "..X......X..",
+    "..X..C...X..",
+    "..XV....VX..",
     "..XXXXXXXX..",
     "............"
   ],
   mode: 'survive', maxTurn: 12,
-  goalWin: '12턴 동안 안시성을 지켜내기',
+  goalWin: '12턴 동안 안시성을 지켜내기. 성채·마을에서는 병력과 기력이 회복되고, 성 밖 숲의 복병이 토산 공사대를 칠 수 있다',
   goalLose: '안시성주가 쓰러지거나, 고구려군이 전멸하면 패배',
   units: [
     hr('p','asj',6,8,{ leader:true }),
     P('gog','arc',3,6), P('gog','arc',4,6), P('gog','arc',7,6), P('gog','arc',8,6),
     P('gog','inf',5,6,'e'), hr('p','gys',5,7), hr('p','ghj',6,7), P('gog','inf',4,7), P('gog','inf',7,7),
     P('gog','cav',5,9), P('gog','cav',7,9), P('gog','sag',5,8),
+    // 성 밖 숲에 숨은 고구려 유격대
+    P('gog','cav',10,3,'e',{ amb:true }), P('gog','arc',1,2,'n',{ amb:true }),
     hr('e','tt',5,1,{ ...HOLD(0, 1) }), hr('e','jsm',6,0),
     E('tang','inf',3,2), E('tang','inf',7,2), E('tang','inf',8,2), E('tang','inf',4,2),
     E('tang','arc',5,2), E('tang','arc',6,2), E('tang','arc',9,3),
@@ -567,7 +578,7 @@ BATTLES.gog_pyeongyang = {
     "..XKKKKKKX..",
     "..X......X..",
     "..X..MM..X..",
-    "..X......X..",
+    "..XV....VX..",
     "..XXXXXXXX..",
     "............",
     ".F........F.",
@@ -579,6 +590,8 @@ BATTLES.gog_pyeongyang = {
   goalLose: '연남건이 쓰러지거나, 고구려군이 전멸하면 패배',
   units: [
     hr('p','nk',6,6,{ leader:true }), hr('p','ns',5,5), hr('p','ssn',6,7),
+    // 성 밖 숲의 고구려 유격대
+    P('gog','cav',1,1,'e',{ amb:true }), P('gog','arc',10,10,'n',{ amb:true }),
     P('gog','inf',3,5), P('gog','inf',8,5), P('gog','inf',5,4,'e'),
     P('gog','arc',3,4), P('gog','arc',4,4), P('gog','arc',7,4), P('gog','arc',8,4),
     P('gog','cav',4,6), P('gog','cav',7,6),
@@ -597,21 +610,22 @@ BATTLES.bae_pyeongyang = {
   map: [
     "..XXXXXXXX..",
     "..XKKKKKKX..",
-    "..X......X..",
+    "..X...C..X..",
     "..XXXGGXXX..",
     "............",
     ".F....M..F..",
     "............",
     "WWwWWWWwWWwW",
     "WWwWWWWwWWwW",
-    "............",
-    "..F.....F...",
+    "......R.....",
+    "..F.....F.V.",
     "............"
   ],
   mode: 'leader', limit: 14,
   goalWin: '고구려의 고국원왕을 쓰러뜨리기',
   goalLose: '근초고왕이 쓰러지거나, 백제군이 전멸하거나, 14턴이 지나면 패배',
   units: [
+    P('bae','inf',1,5,'e',{ amb:true }), P('bae','arc',9,5,'n',{ amb:true }),
     hr('p','gch',6,10,{ leader:true }), hr('p','gg',4,10), hr('p','sg',5,11), hr('p','mgh',7,11),
     P('bae','inf',3,10), P('bae','inf',5,9), P('bae','inf',8,10),
     P('bae','arc',4,11), P('bae','arc',8,11), P('bae','arc',6,11),
@@ -627,7 +641,7 @@ BATTLES.bae_pyeongyang = {
 const HWS_MAP = [
   "F.M..MM..M.F",
   ".FM..MM..MF.",
-  "..F..FF..F..",
+  "..R..FC..R..",
   "D...D...D..D",
   "............",
   "WWwWWwWWWwWW",
@@ -635,13 +649,15 @@ const HWS_MAP = [
   ".F....D.....",
   "............",
   "..F.....F...",
-  "............",
+  ".V........V.",
   "............"
 ];
 const HWS_BAE = (team, hold) => [
   hr(team,'gb',6,1,{ leader:true, ...(hold ? HOLD(0,5) : {}) }),
   hr(team,'cs',2,1,hold ? HOLD(0,5) : {}), hr(team,'sy',9,1,hold ? HOLD(0,5) : {}),
-  ...[['inf',5,2],['inf',6,2],['inf',9,2],['arc',5,1],['arc',2,0],['inf',3,1],['arc',10,2],...(hold ? [['inf',4,2],['arc',8,1]] : [])].map(([c, x, y]) => tr(team,'bae',c,x,y,'e',{ name:'결사대 ' + CN[c], ...(hold ? HOLD(0,5) : {}) }))
+  ...[['inf',5,2],['inf',6,2],['inf',9,2],['arc',5,1],['arc',2,0],['inf',3,1],['arc',10,2],...(hold ? [['inf',4,2],['arc',8,1]] : [])].map(([c, x, y]) => tr(team,'bae',c,x,y,'e',{ name:'결사대 ' + CN[c], ...(hold ? HOLD(0,5) : {}) })),
+  // 강가 숲에 숨긴 결사대 복병
+  tr(team,'bae','inf',3,6,'e',{ name:'결사대 매복', amb:true }), tr(team,'bae','arc',7,6,'e',{ name:'결사대 매복', amb:true })
 ];
 
 /* ---------- 백제 2: 황산벌 (660, 백제판) ---------- */
@@ -664,14 +680,14 @@ BATTLES.bae_hws = {
 const SEA = [
   "..FwBBBBBBBB",
   "..DwBBBBwBBB",
-  "...wBBBBBBBB",
+  "V..wBBBBBBBB",
   "..FwBBBBBBBB",
   "...wBBwBBBBB",
-  "..DwBBBBBBBB",
+  ".CDwBBBBBBBB",
   "...wBBBBBBwB",
   "..FwBBBBBBBB",
   "...wBBBBBBBB",
-  "..DwBBwBBBBB",
+  "V..wBBwBBBBB",
   "...wBBBBBBBB",
   "..FwBBBBBBBB"
 ];
@@ -683,7 +699,7 @@ BATTLES.bae_baekgang = {
   units: [
     hr('p','by',2,5,{ leader:true }), hr('p','abe',5,3), hr('p','ech',5,8), hr('p','jss',1,4),
     P('wa','nav',5,1), P('wa','nav',5,5), P('wa','nav',5,10), P('wa','nav',4,3), P('bur','nav',3,8),
-    P('bur','inf',1,3), P('bur','inf',1,8), P('bur','arc',2,4), P('bur','arc',2,7),
+    P('bur','inf',1,3), P('bur','inf',1,8), P('bur','arc',2,4), P('bur','arc',2,7,'n',{ amb:true }),
     hr('e','lig',10,5,{ leader:true, ...HOLD(4, 4) }), hr('e','sis',9,5,HOLD(4, 4)), hr('e','lwn',10,9,HOLD(4, 4)),
     E('tang','nav',9,2,'e',HOLD(4,4)), E('tang','nav',9,4,'e',HOLD(4,4)), E('tang','nav',9,6,'e',HOLD(4,4)), E('tang','nav',9,8,'e',HOLD(4,4)), E('tang','nav',10,3,'e',HOLD(4,4)), E('tang','nav',10,7,'e',HOLD(4,4)), E('tang','nav',8,3,'e',HOLD(4,4)), E('tang','nav',8,7,'e',HOLD(4,4)), E('tang','nav',10,11,'e',HOLD(4,4)),
     E('tang','arc',10,1,'n',HOLD(4,4)), E('tang','arc',10,10,'n',HOLD(4,4))
@@ -694,27 +710,37 @@ BATTLES.bae_baekgang = {
 BATTLES.sil_gwansan = {
   id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
   map: [
-    "MM..F.....MM",
-    "M..FF....FFM",
-    "...F....F...",
-    "F....DD....F",
-    "..F.......F.",
-    "............",
-    ".F..F..F..F.",
-    "............",
-    "..F...F...F.",
-    ".F........F.",
-    "............",
+    "MMMF....FMMM",
+    "MF...C....FM",
+    "M..V.......M",
+    "MMXXKGGKXXMM",
+    "F..........F",
+    "..F......R..",
+    ".V........F.",
+    "...F...F....",
+    "MMMM..MMMMMM",
+    "F..........F",
+    "..F......F..",
     "............"
   ],
   mode: 'leader', limit: 12,
-  goalWin: '백제의 성왕을 쓰러뜨리기',
-  goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
+  goalWin: '구천 길로 오는 백제의 성왕을 쓰러뜨리기',
+  goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 성왕이 태자의 진영(요새)에 닿거나, 12턴이 지나면 패배',
   units: [
-    hr('p','dodo',8,2), hr('p','wd',3,2), hr('p','tj',5,1), P('sil','inf',2,3), P('sil','inf',9,3), P('sil','arc',4,3), P('sil','cav',6,3),
-    hr('p','kmr',5,11,{ leader:true, ...RES(4, 0, '신주 군주 김무력이 구원군을 이끌고 도착했다!') }), P('sil','inf',4,11,'n',RES(4,0)), P('sil','inf',6,11,'n',RES(4,0)), P('sil','cav',5,10,'n',RES(4,0)),
-    hr('e','sw',6,7,{ leader:true }), E('bae','inf',5,7), E('bae','inf',7,7), E('bae','arc',6,8), E('bae','cav',6,6),
-    E('bae','inf',2,9), E('bae','inf',1,8), E('bae','cav',10,8), E('bae','inf',3,8), E('bae','arc',2,7), E('bae','inf',9,9), E('bae','arc',8,8), E('bae','cav',9,7), E('bae','inf',4,9), E('bae','arc',7,9)
+    // 1단계: 산성 방어 (우덕·탐지가 관산성 문을 지킨다)
+    hr('p','wd',5,3), P('sil','inf',6,3), hr('p','tj',7,3), P('sil','arc',4,3), P('sil','inf',5,2), P('sil','inf',6,2), P('sil','cav',8,1),
+    // 2단계: 신주 군주 김무력의 구원군 (4턴)
+    hr('p','kmr',9,1,{ leader:true, ...RES(4, 0, '신주 군주 김무력이 구원군을 이끌고 성의 뒤편에 도착했다!') }), P('sil','inf',9,2,'n',RES(4,0)), P('sil','inf',8,2,'n',RES(4,0)), P('sil','cav',9,0,'n',RES(4,0)),
+    // 3단계: 삼년산군의 복병 (5턴, 구천 길목의 산등성이와 숲에 숨는다)
+    hr('p','dodo',3,8,{ amb:true, ...RES(5, 0, '삼년산군의 고간 도도가 구천 길목의 산등성이에 매복했다!') }), P('sil','inf',6,8,'n',{ amb:true, ...RES(5,0) }), P('sil','arc',7,7,'n',{ amb:true, ...RES(5,0) }), P('sil','cav',2,7,'n',{ amb:true, ...RES(5,0) }),
+    // 백제·가야·왜 연합군 (태자 여창이 지휘하는 본대)
+    E('bae','inf',3,5), E('bae','inf',4,5,'e'), E('bae','inf',8,5), E('wa','inf',9,5,'e'),
+    E('bae','arc',4,6), E('bae','arc',6,6), E('wa','arc',8,6),
+    E('bae','cav',2,6),
+    // 성왕의 소수 호위 (6턴, 남서쪽에서 들어와 요새의 태자 진영으로 향한다)
+    hr('e','sw',1,10,{ leader:true, dest:{x:9,y:5}, destLose:true, ...RES(6, 0, '백제 성왕이 호위 50여 기만 거느리고 구천 길로 들어섰다!') }),
+    E('bae','cav',0,10,'n',{ dest:{x:9,y:5}, ...RES(6,0) }), E('bae','cav',1,11,'n',{ dest:{x:9,y:5}, ...RES(6,0) }),
+    E('bae','inf',0,11,'n',{ dest:{x:9,y:5}, ...RES(6,0) }), E('bae','inf',2,11,'n',{ dest:{x:9,y:5}, ...RES(6,0) })
   ]
 };
 
@@ -735,12 +761,12 @@ BATTLES.sil_hws = {
 const GIBOL = [
   "..BBBBBBBBBB",
   ".DBBBBBwBBBB",
-  ".DBBBBBBBBBB",
+  "FDBBBBBBBBBB",
   "..BBwBBBBBBB",
   ".DBBBBBBBBwB",
   ".DBBBBBBBBBB",
   "..BBBwBBBBBB",
-  ".DBBBBBBBBBB",
+  "FDBBBBBBBBBB",
   ".DBBBBBBwBBB",
   "..BBBBBBBBBB",
   ".DBBBBBBBBBB",
@@ -753,7 +779,7 @@ BATTLES.sil_gibolpo = {
   goalLose: '시득이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
   units: [
     hr('p','sd',2,5,{ leader:true }), P('sil','nav',3,3,'e'), P('sil','nav',4,5,'e'), P('sil','nav',3,7), P('sil','nav',3,9), P('sil','nav',2,3), P('sil','nav',2,8),
-    P('sil','arc',0,3), P('sil','arc',0,8), P('sil','inf',1,5), P('sil','inf',0,6),
+    P('sil','arc',0,2,'n',{ amb:true }), P('sil','arc',0,7,'n',{ amb:true }), P('sil','inf',1,5), P('sil','inf',0,6),
     hr('e','sir',10,6,{ leader:true }), E('tang','nav',9,2), E('tang','nav',9,4,'e'), E('tang','nav',9,8), E('tang','nav',10,3), E('tang','nav',10,9),
     E('tang','arc',10,5), E('tang','arc',10,7),
     E('tang','nav',11,4,'n',RES(5,1,'당의 증원 함대가 동쪽에서 나타났다!')), E('tang','nav',11,8,'n',RES(5,1))
@@ -822,16 +848,17 @@ const STORY = {};
 STORY.gog_salsu = {
   summary: '수 양제의 별동대 30만 5천이 평양 앞에서 지치고 굶주렸다. 살수에서 이들을 막아라.',
   intro: '수의 별동대는 요동성을 건너뛰어 평양 가까이까지 진격했지만 식량이 바닥났습니다. 을지문덕은 거짓 항복으로 수군의 사정을 살핀 뒤 일부러 싸움에서 지는 척하며 이들을 평양까지 끌어들였고, 지쳐 돌아서는 수군을 뒤쫓았습니다.',
-  history: '삼국사기는 이 전투에서 살아 돌아간 수군이 2천7백 명에 불과했다고 전합니다. 이 맵의 지형은 개략적으로 구성한 것입니다.',
+  history: '삼국사기는 이 전투에서 살아 돌아간 수군이 2천7백 명에 불과했다고 전합니다. 적이 강을 반쯤 건넜을 때 치는 전술(반제이격)을 복병으로 옮겼고, 맵 지형은 개략적으로 구성한 것입니다.',
   log: '수군이 살수를 건너 달아난다. 남쪽 끝에 닿기 전에 쓰러뜨려라.',
   pre: [
     D('ejm', '적은 굶주리고 지쳤다. 평양 앞까지 끌려온 것도 모르고 이제 돌아가기에 바쁘다.'),
     D('ejm', '살수를 건너기 전에 따라붙어라. 강 한가운데에서 허리를 끊는다.'),
+    D('ejm', '강은 건널 수 있는 여울이 두 곳뿐이다. 남쪽 기슭의 숲에는 복병을 깔아 두었다. 적이 반쯤 건넜을 때 쳐라.'),
     D('ujm', '고구려 놈들이 쫓아온다! 서둘러 살수를 건너라. 강만 건너면 우리 땅이 가깝다.'),
     N('수군은 사기를 잃고 도망친다. 남쪽 끝에 닿는 부대는 놓친 것으로 친다.')
   ],
   events: [
-    { turn: 3, lines: [D('ejm', '강을 건너는 적이 반쯤 흩어졌다. 모든 군사는 멈추지 말고 몰아쳐라!')] },
+    { turn: 3, lines: [D('ejm', '복병을 움직여라! 강을 건너는 적이 반쯤 흩어졌다. 모든 군사는 멈추지 말고 몰아쳐라!')] },
     { dead: 'ujm', lines: [D('ums', '우중문 장군마저…! 대오를 지켜라… 아니, 달아나라!')] }
   ],
   win: [
@@ -852,6 +879,7 @@ STORY.gog_ansi = {
   history: '삼국사기에는 안시성주의 이름이 없습니다. 조선시대 문헌에서 \'양만춘\'이라 부르는 것은 야사입니다. 당군은 60여 일의 공성 끝에 겨울이 오기 전 철군했습니다. 이 판의 능력치와 일부 대사는 사료와 야사를 합쳐 구성한 것입니다.',
   log: '안시성 앞에 당군이 도착했다. 성문을 지키며 버텨라.',
   pre: [
+    N('성 안의 성채와 마을에서는 지친 병사가 쉬며 힘을 되찾는다. 성 밖 숲에는 유격대가 숨어 있다.'),
     D('gys', '안시성주, 우리가 주필산에서 졌소. 구원군은 이제 오지 못하오.'),
     D('asj', '그렇다면 이 성이 마지막 방패요. 성문을 닫고 성루마다 궁수를 세워라.'),
     D('tt', '작은 성 하나가 이렇게 오래 버틸 줄이야. 토산을 쌓아라, 성벽보다 높이.'),
@@ -880,6 +908,7 @@ STORY.gog_pyeongyang = {
   history: '실제로는 평양성이 이때 함락되어 고구려가 멸망했습니다. 이 판의 승리 조건은 게임을 위한 설정입니다.',
   log: '평양성을 당과 신라가 에워쌌다. 남문을 노리는 배신을 조심하라.',
   pre: [
+    N('성 안 마을에서 병사들이 숨을 돌릴 수 있다. 성 밖 숲의 유격대가 포위군의 허를 노린다.'),
     D('nk', '성 밖에 당군이 가득하다. 그러나 평양성은 이 땅의 마지막 성이다. 한 걸음도 물러서지 마라.'),
     D('ssn', '…이 싸움은 이길 수 없습니다. 백성이 굶고 있습니다.'),
     D('ljs', '평양성을 에워싼 지 한 달이 지났다. 신라군과 함께 사방에서 조여라.')
@@ -905,6 +934,7 @@ STORY.bae_pyeongyang = {
   history: '삼국사기 기록으로는 같은 해 겨울 근초고왕이 평양성을 공격하여 고국원왕이 전사했고, 백제는 도읍을 한산으로 옮겼습니다. 이 맵의 지형과 병력은 개략적으로 구성한 것입니다.',
   log: '패하를 건너 평양성이 눈앞에 보인다.',
   pre: [
+    N('강 건너 숲에 복병을 숨겼다. 남쪽 요새와 마을에서는 지친 군사가 힘을 회복한다.'),
     D('gch', '고구려의 임금이 성 위에서 직접 싸운다고 한다. 이번 싸움으로 북쪽의 위협을 끝내자.'),
     D('gg', '아바마마, 선봉은 제가 서겠습니다. 패하의 승리를 이어 평양성을 칩니다.'),
     D('sg', '고구려의 사정은 제가 압니다. 성문 앞 군사를 먼저 유인해 내는 것이 좋겠습니다.'),
@@ -930,6 +960,7 @@ STORY.bae_hws = {
   history: '실제로는 백제군이 네 번을 막아냈지만, 화랑 반굴과 관창의 죽음으로 신라군의 사기가 오르자 무너졌고 계백도 전사했습니다. 이 판의 승리는 게임을 위한 설정입니다.',
   log: '결사대 몇 부대로 신라의 대군을 막아야 한다.',
   pre: [
+    N('계백은 험한 곳에 진영 셋을 세웠다. 요새와 성채에서는 병사가 힘을 되찾고, 강가 숲에는 결사대가 숨어 있다.'),
     D('gb', '한 나라의 군사로 당과 신라의 대군을 막아야 한다. 오늘의 싸움은 이길 수는 없어도 쉽게 지지는 않을 것이다.'),
     D('cs', '장군, 군사의 수가 너무 차이 납니다. 그래도 이 험한 땅이라면 버텨 볼 수 있습니다.'),
     D('sy', '궁수들은 고지에서 쏩니다. 적이 가까이 올 때까지 기다립니다.'),
@@ -958,6 +989,7 @@ STORY.bae_baekgang = {
   history: '실제로는 왜 수군이 대열 없이 달려들었다가 당의 진형에 막혀 크게 패했고 부여풍은 고구려로 달아났습니다. 이 판의 승리는 게임을 위한 설정입니다. 복신과 도침은 이미 숨졌고 흑치상지는 당에 항복한 뒤였으므로 등장하지 않습니다.',
   log: '백강 하구에서 당의 수군과 마주쳤다. 배는 대하(바다) 칸에서만 움직입니다.',
   pre: [
+    N('강변 숲에는 부흥군 궁병이 숨어 있다. 뭍의 성채와 마을에서는 병력을 추스를 수 있다.'),
     D('by', '당의 함대가 눈앞에 있소. 왜의 장군들이여, 우리와 함께 백제를 되찾읍시다.'),
     D('abe', '우리의 배는 많다. 정면으로 부딪쳐 적의 대열을 부수겠다.'),
     D('lig', '적이 몰려온다. 진형을 지키며 기다려라. 서두르는 쪽이 먼저 무너질 것이다.'),
@@ -979,23 +1011,25 @@ STORY.bae_baekgang = {
 
 /* ---------- 신라 1: 관산성 ---------- */
 STORY.sil_gwansan = {
-  summary: '백제 성왕이 관산성으로 오고 있다. 소수의 호위만 거느린 성왕을 쓰러뜨려라.',
-  intro: '554년 백제 성왕은 태자 창(위덕왕)을 격려하려고 소수의 호위만 거느리고 관산성으로 향했습니다. 신라의 삼년산군 고간 도도가 이 길목에 매복했고, 신주의 군주 김무력이 구원군을 이끌고 달려왔습니다.',
-  history: '삼국사기와 일본서기에 성왕이 매복에 걸려 전사했다는 기록이 있습니다. 이 맵의 지형과 병력은 개략적으로 구성한 것입니다.',
-  log: '성왕의 호위대가 숲길로 들어온다. 매복과 구원군으로 포위하라.',
+  summary: '관산성을 지켜 구원군을 기다리고, 구천 길로 들어서는 백제 성왕을 매복으로 쓰러뜨려라.',
+  intro: '554년 7월, 백제 성왕은 가야·왜의 원군과 함께 태자 여창을 앞세워 관산성을 쳤습니다. 처음에는 백제가 우세했습니다. 신라는 신주 군주 김무력의 구원군을 기다리며 산성을 지켰고, 성왕이 싸움터의 태자를 위로하려고 소수의 호위만 데리고 구천 길을 지나자 삼년산군의 고간 도도가 복병으로 덮쳤습니다.',
+  history: '삼국사기는 백제 성왕이 신라의 복병에게 죽었다고 적었고, 좌평 4명과 군사 2만 9천 6백이 전사해 한 필의 말도 돌아가지 못했다고 합니다. 관산성은 옥천 분지로 드는 길목의 산성이고, 구천의 정확한 위치는 알려져 있지 않습니다. 이 판의 맵은 그 느낌을 살려 짠 것입니다. 마을·요새·성채는 회복 지점입니다.',
+  log: '관산성의 문을 닫고 구원군을 기다린다. 숲과 산에 복병을 숨길 수 있다.',
   pre: [
-    D('dodo', '백제 왕이 소수의 호위만 데리고 이 길을 지나간다. 숲속에 숨어 때를 기다려라.'),
-    D('wd', '관산성은 아직 버티고 있소. 백제군의 본대가 성을 압박하는 동안, 왕의 뒤를 끊는다.'),
-    D('sw', '태자와 군사들이 성을 치고 있다. 짐이 직접 가서 격려하겠다.'),
+    D('wd', '백제·가야·왜의 연합군이 몰려온다. 처음 싸움에서 우리가 밀렸지만, 이 산성만은 지켜야 한다.'),
+    D('tj', '성문이 좁다. 문과 성루를 지키면 수가 많아도 한꺼번에 들어오지 못한다.'),
+    D('sw', '태자의 군사가 관산성을 치고 있다. 짐이 직접 가서 격려하겠다.'),
     N('신주의 군주 김무력이 구원군을 이끌고 곧 도착한다.')
   ],
   events: [
-    { spawn: 4, lines: [D('kmr', '신주의 군사가 도착했다! 백제의 왕을 놓치지 마라.')] },
+    { spawn: 4, lines: [D('kmr', '신주의 군사가 도착했다! 이제 성안에서 버틸 때가 아니다. 반격한다.')] },
+    { spawn: 5, lines: [D('dodo', '삼년산군의 도도다. 백제 왕이 소수의 호위만 데리고 이 길을 지나간다고 한다. 숲과 산에 숨어 기다려라.')] },
+    { spawn: 6, lines: [D('sw', '태자가 군사를 이끌고 싸우고 있다. 호위는 이 정도면 충분하다. 서둘러 가자.'), N('성왕의 행렬이 구천 길로 들어섰다. 아군 복병은 숲과 산에 숨어 있다가 공격하면 기습이 된다. 좁은 길을 막으면 왕이 요새에 닿지 못한다.')] },
     { dead: 'sw', lines: [N('성왕이 쓰러졌다.'), D('dodo', '백제의 왕을 쓰러뜨렸다!')] }
   ],
   win: [
-    N('성왕이 쓰러지자 백제군은 흔들리고 물러났다. 신라는 한강 유역을 지켜냈다.'),
-    D('kmr', '이제 신라는 한강을 되찾지 못할 나라가 아니다.')
+    N('성왕이 복병에게 쓰러지자 백제·가야·왜 연합군은 무너졌다. 120여 년 이어진 나제 동맹은 끝났다.'),
+    D('kmr', '신라는 한강 유역을 지켜냈다. 이제 백제와는 돌이킬 수 없는 사이가 되었다.')
   ],
   lose: [
     N('성왕을 놓치고 신라군은 백제군에게 밀렸다. 한강 유역이 위태로워졌다.')
@@ -1010,6 +1044,7 @@ STORY.sil_hws = {
   history: '신라군은 네 번 패하며 사기가 떨어졌고, 화랑 반굴과 관창이 홀로 돌진해 쓰러지자 군의 사기가 크게 올랐습니다. 이 판은 그 느낌을 살리려고 두 군의 부대 수를 비슷하게 맞췄습니다.',
   log: '계백의 결사대가 세 군데 험한 곳에 진을 치고 기다린다.',
   pre: [
+    N('백제군은 험한 곳에 진영 셋을 세우고 강가 숲에 결사대를 숨겼다. 요새와 성채의 적은 힘을 되찾는다.'),
     D('ys', '백제군의 수는 적지만 모두가 죽음을 각오한 결사대다. 가벼이 보지 마라.'),
     D('hs', '형님, 우리 군은 이미 몇 번 막혔습니다. 사기가 떨어지고 있습니다.'),
     D('gb', '이 땅에서는 한 걸음도 물러서지 않는다. 사비성으로 가려면 우리를 넘어서라.'),
@@ -1037,6 +1072,7 @@ STORY.sil_gibolpo = {
   history: '사료에는 사찬 시득의 성이 기록되어 있지 않아 이 게임에서는 \'시득\'이라고만 표기합니다. 실제 기벌포 전투의 세부는 기록이 짧아 이 판의 지형과 병력은 개략적으로 구성한 것입니다.',
   log: '기벌포 앞바다. 배는 대하(바다) 칸에서만 움직입니다.',
   pre: [
+    N('해안 숲에는 신라 궁병이 숨어 있다. 바다 위에서 당의 증원을 막아라.'),
     D('sd', '당의 수군이 들어온다. 처음에는 밀렸지만, 지더라도 포기하지 않고 다시 싸우겠다.'),
     D('sir', '신라는 작은 나라다. 이 함대면 하루면 해안을 모두 불태울 수 있다.'),
     N('배 위에서는 모든 병종의 상성이 사라진다. 화계는 배 위의 적에게 더 크게 피해를 준다.')
@@ -1076,8 +1112,12 @@ const TERR = {
   'B': { n:'대하',   def:0, cost:{ inf:2, arc:2, cav:2, sag:2, nav:1 } },
   'X': { n:'성벽',   def:0, cost:{ inf:NO, arc:NO, cav:NO, sag:NO, nav:NO } },
   'G': { n:'성문',   def:1, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
-  'K': { n:'성루',   def:3, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
+  'K': { n:'성루',   def:3, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } },
+  'V': { n:'마을',   def:0, heal:.10, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'R': { n:'요새',   def:2, heal:.15, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
+  'C': { n:'성채',   def:3, heal:.20, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
 };
+const HIDE_T = ['F', 'M'];
 const KIND = {
   last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
   divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
@@ -1091,7 +1131,7 @@ const SPELLS = [
   { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
   { id:'water', n:'수계',   mp:8, kind:'atk',  terr:['w','B'],     pw:.34, where:'여울·대하(배)의 적',         fx:'' },
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
-  { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G'], pw:.22, where:'성루·성문 밖 어디든',     fx:'' },
+  { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
   { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' }
 ];
 const SPELL_RANGE = [1, 3], HEAL_RANGE = [0, 2];
@@ -1128,6 +1168,7 @@ function derive(src) {
   u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : 0; u.mp = u.mpMax;
   u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
   u.done = false; u.hurt = false; u.fell = false;
+  u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;
 }
 function buildUnits(b) { return b.units.map(u => ({ ...u })); }
@@ -1268,6 +1309,34 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       }
     }
 
+    // 마을·요새·성채: 병력과 기력을 회복하는 지점
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      const ch = MAP[y][x];
+      if (!'VRC'.includes(ch)) continue;
+      const X0 = x * C, Y0 = y * C;
+      o += `<ellipse cx="${X0 + 50}" cy="${Y0 + 68}" rx="46" ry="24" fill="#3e3a2b" opacity=".75"/>`;
+      if (ch === 'V') {
+        for (const [cx, cy, sc] of [[28, 46, 1], [64, 40, .92], [46, 70, 1.08]]) {
+          o += `<g transform="translate(${X0 + cx} ${Y0 + cy}) scale(${sc})"><rect x="-13" y="-4" width="26" height="19" fill="#b39a6e"/><polygon points="-18,-3 0,-20 18,-3" fill="#7a4a2c"/><polygon points="-18,-3 0,-20 0,-3" fill="#8e5a36"/><rect x="-4" y="5" width="8" height="10" fill="#4a3220"/></g>`;
+        }
+        o += `<path d="M${X0 + 10} ${Y0 + 88}q20 -8 40 -2t40 -2" stroke="#6a5a3a" stroke-width="3" fill="none" opacity=".7"/>`;
+      } else if (ch === 'R') {
+        o += `<rect x="${X0 + 16}" y="${Y0 + 36}" width="68" height="46" fill="#5b4a30" opacity=".7"/>`;
+        for (let i = 0; i < 8; i++) {
+          const px = X0 + 16 + i * 9.5;
+          o += `<polygon points="${f(px)},${Y0 + 52} ${f(px + 4.5)},${Y0 + 40} ${f(px + 9)},${Y0 + 52}" fill="#9a7746"/><rect x="${f(px)}" y="${Y0 + 52}" width="9" height="32" fill="#7d5d34"/><path d="M${f(px + 4.5)} ${Y0 + 52}v32" stroke="#4a3620" stroke-width="1.4"/>`;
+        }
+        o += `<rect x="${X0 + 14}" y="${Y0 + 58}" width="72" height="5" fill="#4a3620"/>`;
+        o += `<path d="M${X0 + 50} ${Y0 + 56}V${Y0 + 10}" stroke="#3a2a18" stroke-width="3"/><polygon points="${X0 + 51},${Y0 + 12} ${X0 + 78},${Y0 + 20} ${X0 + 51},${Y0 + 30}" fill="#b6423a"/>`;
+      } else {
+        o += `<rect x="${X0 + 10}" y="${Y0 + 34}" width="80" height="54" fill="#85816f" stroke="#4d4a3e" stroke-width="3"/>`;
+        o += `<path d="M${X0 + 10} ${Y0 + 56}h80M${X0 + 10} ${Y0 + 72}h80M${X0 + 36} ${Y0 + 34}v22M${X0 + 62} ${Y0 + 56}v16M${X0 + 28} ${Y0 + 72}v16" stroke="#5f5b4e" stroke-width="2"/>`;
+        for (const cx of [10, 78]) o += `<rect x="${X0 + cx}" y="${Y0 + 22}" width="12" height="30" fill="#6e6a59" stroke="#4d4a3e" stroke-width="2"/><rect x="${X0 + cx - 1}" y="${Y0 + 18}" width="14" height="6" fill="#a29c88"/>`;
+        o += `<rect x="${X0 + 34}" y="${Y0 + 12}" width="32" height="38" fill="#97937f" stroke="#4d4a3e" stroke-width="2"/><polygon points="${X0 + 30},${Y0 + 14} ${X0 + 50},${Y0 - 2} ${X0 + 70},${Y0 + 14}" fill="#3f5f8a"/><rect x="${X0 + 44}" y="${Y0 + 34}" width="12" height="16" fill="#3d2a18"/><path d="M${X0 + 50} ${Y0 - 2}v-10" stroke="#3a2a18" stroke-width="2.4"/><polygon points="${X0 + 51},${Y0 - 12} ${X0 + 66},${Y0 - 8} ${X0 + 51},${Y0 - 3}" fill="#c9a24a"/>`;
+      }
+      o += `<g stroke="#8fe0a8" stroke-width="3.4" stroke-linecap="round" opacity=".95"><circle cx="${X0 + 86}" cy="${Y0 + 14}" r="9" fill="#173323" stroke="#8fe0a8" stroke-width="2"/><path d="M${X0 + 81} ${Y0 + 14}h10M${X0 + 86} ${Y0 + 9}v10"/></g>`;
+    }
+
     const el = $('terrain');
     el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
     el.innerHTML = o;
@@ -1306,7 +1375,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function targetsFrom(u, x, y) {
     const c = CLS[u.cls];
-    return S.units.filter(e => alive(e) && e.team !== u.team && (() => {
+    return S.units.filter(e => alive(e) && !e.hid && e.team !== u.team && (() => {
       const d = manh(x, y, e.x, e.y);
       return d >= c.min && d <= c.max;
     })());
@@ -1347,23 +1416,28 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function strike(a, d, counter) {
     const lbl = counter ? '반격' : '공격';
-    if (rnd() * 100 < d.dodge) {
+    const sur = !counter && !!a.surp;
+    if (!sur && rnd() * 100 < d.dodge) {
       pop(d.x, d.y, '회피', 'miss');
       addLog(`${a.name}의 ${lbl}. ${d.name}에게는 빗나갔다`);
       return;
     }
     const m = mult(a, d);
     let dm = damage(a, d), crit = false, blk = false;
+    if (sur) dm = Math.round(dm * 1.5);
     if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
-    pop(d.x, d.y, (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit ? 'crit' : counter ? 'cnt' : 'dmg');
-    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
+    pop(d.x, d.y, (sur ? '기습 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
+    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     afterDamage(d);
   }
   function combat(a, d) {
+    const sur = !!a.surp;
     strike(a, d, false);
+    a.surp = false; a.hid = false;
     if (!alive(d) || !alive(a)) return;
+    if (sur) { addLog(`${d.name}은(는) 불의의 기습에 반격하지 못했다`); return; }
     const dist = manh(a.x, a.y, d.x, d.y), c = CLS[d.cls];
     if (dist >= c.min && dist <= c.max) strike(d, a, true);
   }
@@ -1374,7 +1448,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   function spellTargets(u, sp) {
     if (sp.kind === 'heal')
       return S.units.filter(t => alive(t) && t.team === u.team && t.hp < t.maxHp && inRange(u, t, HEAL_RANGE));
-    return S.units.filter(t => alive(t) && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
+    return S.units.filter(t => alive(t) && !t.hid && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
   }
   const spellBonus = (sp, t) => (sp.id === 'fire' && (MAP[t.y][t.x] === 'F' || MAP[t.y][t.x] === 'B')) ? 1.3 : 1;
   function cast(u, sp, t) {
@@ -1393,8 +1467,33 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       afterDamage(t);
       if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
     }
-    u.done = true;
+    u.done = true; u.hid = false; u.surp = false;
     endUnit();
+  }
+
+  /* ---------- 회복 지점과 복병 ---------- */
+  function healAt(team) {
+    for (const u of S.units) {
+      if (u.team !== team || !alive(u)) continue;
+      const t = T(u.x, u.y);
+      if (!t.heal) continue;
+      const dh = Math.min(u.maxHp - u.hp, Math.max(1, Math.round(u.maxHp * t.heal)));
+      const dm = u.mpMax ? Math.min(u.mpMax - u.mp, Math.max(1, Math.round(u.mpMax * t.heal))) : 0;
+      if (dh <= 0 && dm <= 0) continue;
+      u.hp += dh; u.mp += dm;
+      if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
+      addLog(`${u.name}이(가) ${t.n}에서 병력 ${dh}${dm ? '·기력 ' + dm : ''} 회복`);
+    }
+  }
+  function revealCheck() {
+    for (const h of S.units) {
+      if (!alive(h) || !h.hid || !(h.ar > 0)) continue;
+      const seen = S.units.some(p => alive(p) && p.team !== h.team && !p.hid && manh(p.x, p.y, h.x, h.y) <= h.ar);
+      if (!seen) continue;
+      h.hid = false;
+      pop(h.x, h.y, '복병!', 'crit');
+      addLog(`${BATTLE.side[h.team]}군의 복병 ${h.name}이(가) 모습을 드러냈다!`);
+    }
   }
 
   /* ---------- 승패와 증원 ---------- */
@@ -1405,6 +1504,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const pl = S.units.find(u => u.team === 'p' && u.leader);
     if (pl && pl.hp <= 0) { finish(false, `${pl.name}이(가) 쓰러졌습니다.`); return true; }
     if (!S.units.some(u => u.team === 'p' && alive(u)) && !pendingOf('p')) { finish(false, `${BATTLE.side.p}군이 전멸했습니다.`); return true; }
+    const dl = S.units.find(u => u.team === 'e' && alive(u) && u.dest && u.destLose && u.x === u.dest.x && u.y === u.dest.y);
+    if (dl) { finish(false, `${dl.name}이(가) 목적지에 도착했습니다.`); return true; }
     const m = BATTLE.mode;
     if (m === 'leader') {
       const bosses = S.units.filter(u => u.team === 'e' && u.leader);
@@ -1538,8 +1639,9 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function deselect() { clearSel(); render(); }
   function moveSel(x, y) {
-    S.orig = { x: S.sel.x, y: S.sel.y };
+    S.orig = { x: S.sel.x, y: S.sel.y, hid: S.sel.hid, surp: S.sel.surp };
     S.sel.x = x; S.sel.y = y;
+    if (S.sel.hid && !HIDE_T.includes(MAP[y][x])) { S.sel.hid = false; addLog(`${S.sel.name}이(가) 숲·산을 벗어나 모습이 드러났다`); }
     S.mode = 'acting';
     S.moveTiles = new Map();
     S.targets = targetsFrom(S.sel, x, y);
@@ -1555,7 +1657,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       render(); return;
     }
     if (S.mode === 'acting') {
-      if (S.orig) { S.sel.x = S.orig.x; S.sel.y = S.orig.y; }
+      if (S.orig) { S.sel.x = S.orig.x; S.sel.y = S.orig.y; S.sel.hid = S.orig.hid; S.sel.surp = S.orig.surp; }
       select(S.sel);
     } else if (S.mode === 'selected') deselect();
   }
@@ -1585,20 +1687,25 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     a.done = true;
     endUnit();
   }
+  function canStrike(u) {
+    for (const k of reach(u).keys()) { const [x, y] = k.split(',').map(Number); if (targetsFrom(u, x, y).length) return true; }
+    return false;
+  }
   function endUnit() {
     clearSel();
+    revealCheck();
     render();
     if (checkEnd()) return;
     const go = () => {
       const ps = S.units.filter(u => u.team === 'p' && alive(u));
-      if (ps.every(u => u.done)) setTimeout(endPlayerTurn, FAST() ? 0 : 450);
+      if (ps.every(u => u.done || (u.hid && !canStrike(u)))) setTimeout(endPlayerTurn, FAST() ? 0 : 450);
     };
     if (S.pend.length && !FAST()) { S.busy = true; runPend().then(() => { S.busy = false; render(); go(); }); }
     else { S.pend.length = 0; go(); }
   }
   function onCell(x, y) {
     if (S.busy || S.over || S.phase !== 'player') return;
-    const u = unitAt(x, y);
+    const u0 = unitAt(x, y), u = u0 && u0.hid && u0.team === 'e' ? null : u0;
     if (S.mode === 'idle') {
       if (u && u.team === 'p' && !u.done) { select(u); return; }
       S.inspect = u || null; render(); return;
@@ -1659,7 +1766,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     if (tg.length) { tg.sort((a, b) => damage(e, b) - damage(e, a)); combat(e, tg[0]); }
   }
   function aiAct(e) {
-    const players = S.units.filter(u => u.team === 'p' && alive(u));
+    const players = S.units.filter(u => u.team === 'p' && alive(u) && !u.hid);
     if (!players.length) return;
     if (e.flee) { fleeAct(e); return; }
     const woke = e.aggro && players.some(p => manh(p.x, p.y, e.x, e.y) <= e.aggro);
@@ -1687,7 +1794,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       return;
     }
     if (holding) return;
-    const dmap = distMapTo(players, e.cls);
+    const dmap = distMapTo(e.dest ? [e.dest] : players, e.cls);
     let pick = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -1701,12 +1808,16 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     if (S.over || S.phase !== 'player' || S.busy) return;
     clearSel();
     S.phase = 'enemy'; S.busy = true; S.inspect = null;
+    revealCheck();
+    healAt('e');
     render();
     for (const e of S.units.filter(u => u.team === 'e' && alive(u))) {
+      if (e.hid) continue;
       await sleep(380);
       if (S.over) return;
       if (!alive(e)) continue;
       aiAct(e);
+      revealCheck();
       render();
       if (checkEnd()) return;
       if (S.pend.length) { await runPend(); render(); if (S.over) return; }
@@ -1722,6 +1833,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     queueTurn(S.turn);
     S.units.forEach(u => { u.done = false; });
     S.phase = 'player'; S.mode = 'idle';
+    healAt('p');
     addLog(`제 ${S.turn} 턴`);
     render();
     if (S.pend.length) { await runPend(); render(); }
@@ -1743,8 +1855,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   const spr = u => `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
-    const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -1753,10 +1865,10 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
     const portrait = H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
-    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}</small></div></div>
+    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
-<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
+<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hid ? '<p class="note">복병: 숲·산에 숨어 적에게 보이지 않습니다. 첫 공격은 기습(피해 1.5배, 반격 없음)입니다.</p>' : u.surp ? '<p class="note">기습 준비: 첫 공격은 피해 1.5배, 반격 없음.</p>' : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
     if (S.over) return '전투가 끝났습니다.';
@@ -1789,7 +1901,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const inSpell = S.mode === 'spell' && S.spell;
     const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';
     for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
-      const ch = MAP[y][x], u = unitAt(x, y);
+      const ch = MAP[y][x], u0 = unitAt(x, y), u = u0 && u0.hid && u0.team === 'e' ? null : u0;
       const cls = ['c', 't' + (ch === '.' ? 'P' : ch)];
       if (S.moveTiles.has(key(x, y))) cls.push('mv');
       if (u && !inSpell && S.targets.includes(u)) cls.push('tg');
@@ -1824,6 +1936,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
     m.hidden = false;
     const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
+    if (!(bw > 0 && bh > 0 && mw > 0)) { m.style.left = '4px'; m.style.top = '0px'; return; }
     const cx = (u.x + 0.5) * cw, cy = (u.y + 0.5) * ch;
     const tgSet = new Set(S.targets.map(t => t.x + ',' + t.y));
     const cellsHit = (l, t) => {
@@ -2010,7 +2123,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
-    loadBattle, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
+    loadBattle, spawnReserves, healAt, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
     get SAVE() { return SAVE; }, showNation, showBrief, startBattle, showTitle
   };
   fillRules();

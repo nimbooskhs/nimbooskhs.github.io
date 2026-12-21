@@ -134,6 +134,34 @@
       }
     }
 
+    // 마을·요새·성채: 병력과 기력을 회복하는 지점
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
+      const ch = MAP[y][x];
+      if (!'VRC'.includes(ch)) continue;
+      const X0 = x * C, Y0 = y * C;
+      o += `<ellipse cx="${X0 + 50}" cy="${Y0 + 68}" rx="46" ry="24" fill="#3e3a2b" opacity=".75"/>`;
+      if (ch === 'V') {
+        for (const [cx, cy, sc] of [[28, 46, 1], [64, 40, .92], [46, 70, 1.08]]) {
+          o += `<g transform="translate(${X0 + cx} ${Y0 + cy}) scale(${sc})"><rect x="-13" y="-4" width="26" height="19" fill="#b39a6e"/><polygon points="-18,-3 0,-20 18,-3" fill="#7a4a2c"/><polygon points="-18,-3 0,-20 0,-3" fill="#8e5a36"/><rect x="-4" y="5" width="8" height="10" fill="#4a3220"/></g>`;
+        }
+        o += `<path d="M${X0 + 10} ${Y0 + 88}q20 -8 40 -2t40 -2" stroke="#6a5a3a" stroke-width="3" fill="none" opacity=".7"/>`;
+      } else if (ch === 'R') {
+        o += `<rect x="${X0 + 16}" y="${Y0 + 36}" width="68" height="46" fill="#5b4a30" opacity=".7"/>`;
+        for (let i = 0; i < 8; i++) {
+          const px = X0 + 16 + i * 9.5;
+          o += `<polygon points="${f(px)},${Y0 + 52} ${f(px + 4.5)},${Y0 + 40} ${f(px + 9)},${Y0 + 52}" fill="#9a7746"/><rect x="${f(px)}" y="${Y0 + 52}" width="9" height="32" fill="#7d5d34"/><path d="M${f(px + 4.5)} ${Y0 + 52}v32" stroke="#4a3620" stroke-width="1.4"/>`;
+        }
+        o += `<rect x="${X0 + 14}" y="${Y0 + 58}" width="72" height="5" fill="#4a3620"/>`;
+        o += `<path d="M${X0 + 50} ${Y0 + 56}V${Y0 + 10}" stroke="#3a2a18" stroke-width="3"/><polygon points="${X0 + 51},${Y0 + 12} ${X0 + 78},${Y0 + 20} ${X0 + 51},${Y0 + 30}" fill="#b6423a"/>`;
+      } else {
+        o += `<rect x="${X0 + 10}" y="${Y0 + 34}" width="80" height="54" fill="#85816f" stroke="#4d4a3e" stroke-width="3"/>`;
+        o += `<path d="M${X0 + 10} ${Y0 + 56}h80M${X0 + 10} ${Y0 + 72}h80M${X0 + 36} ${Y0 + 34}v22M${X0 + 62} ${Y0 + 56}v16M${X0 + 28} ${Y0 + 72}v16" stroke="#5f5b4e" stroke-width="2"/>`;
+        for (const cx of [10, 78]) o += `<rect x="${X0 + cx}" y="${Y0 + 22}" width="12" height="30" fill="#6e6a59" stroke="#4d4a3e" stroke-width="2"/><rect x="${X0 + cx - 1}" y="${Y0 + 18}" width="14" height="6" fill="#a29c88"/>`;
+        o += `<rect x="${X0 + 34}" y="${Y0 + 12}" width="32" height="38" fill="#97937f" stroke="#4d4a3e" stroke-width="2"/><polygon points="${X0 + 30},${Y0 + 14} ${X0 + 50},${Y0 - 2} ${X0 + 70},${Y0 + 14}" fill="#3f5f8a"/><rect x="${X0 + 44}" y="${Y0 + 34}" width="12" height="16" fill="#3d2a18"/><path d="M${X0 + 50} ${Y0 - 2}v-10" stroke="#3a2a18" stroke-width="2.4"/><polygon points="${X0 + 51},${Y0 - 12} ${X0 + 66},${Y0 - 8} ${X0 + 51},${Y0 - 3}" fill="#c9a24a"/>`;
+      }
+      o += `<g stroke="#8fe0a8" stroke-width="3.4" stroke-linecap="round" opacity=".95"><circle cx="${X0 + 86}" cy="${Y0 + 14}" r="9" fill="#173323" stroke="#8fe0a8" stroke-width="2"/><path d="M${X0 + 81} ${Y0 + 14}h10M${X0 + 86} ${Y0 + 9}v10"/></g>`;
+    }
+
     const el = $('terrain');
     el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
     el.innerHTML = o;
