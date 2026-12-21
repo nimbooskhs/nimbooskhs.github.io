@@ -1,10 +1,31 @@
-<section class="view" id="vTitle">
-  <div class="title">
-    <h1>역사 전투</h1>
-    <p class="tag">조조전 방식의 턴제 격자 전술 · 한국사 편 (1차 시험판)</p>
-    <p class="muted" style="margin-bottom:12px">나라를 고르고, 그 나라의 역사 속 세 전투를 차례로 치릅니다.</p>
-    <div class="ngrid" id="nGrid"></div>
-    <div class="soon"><span>중국사 (준비 중)</span><span>세계사 (준비 중)</span><span>신장수 만들기 (한국사 + 중국사 클리어 후)</span></div>
+<section class="view hero" id="vTitle">
+  <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d14"/><stop offset=".55" stop-color="#2a1d22"/><stop offset="1" stop-color="#6a3b2a"/></linearGradient>
+      <radialGradient id="sun"><stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset=".6" stop-color="#e58a4a" stop-opacity=".5"/><stop offset="1" stop-color="#e58a4a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a2c"/><stop offset="1" stop-color="#1b1418"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a20"/><stop offset="1" stop-color="#120e14"/></linearGradient>
+    </defs>
+    <rect width="1200" height="700" fill="url(#sky)"/>
+    <circle cx="880" cy="330" r="190" fill="url(#sun)"/>
+    <circle cx="880" cy="330" r="62" fill="#f6c77a" opacity=".92"/>
+    <path d="M0 470 L90 400 L170 450 L290 340 L390 440 L470 390 L600 470 L720 380 L820 450 L950 360 L1060 440 L1140 400 L1200 440 V700 H0Z" fill="url(#m1)" opacity=".85"/>
+    <g class="mist"><ellipse cx="300" cy="470" rx="420" ry="26" fill="#d9b88f" opacity=".12"/><ellipse cx="900" cy="500" rx="480" ry="30" fill="#d9b88f" opacity=".1"/></g>
+    <path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/>
+    <g fill="#0c0a0e"><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z"/></g>
+    <g stroke="#0c0a0e" stroke-width="5" stroke-linecap="round" fill="none"><path d="M110 700 V470"/><path d="M1090 700 V440"/></g>
+    <g fill="#8c1f26"><path d="M110 478 h74 l-14 17 14 17 h-74z"/><path d="M1090 448 h-74 l14 17 -14 17 h74z"/></g>
+    <g fill="#e6c26a" opacity=".85"><circle cx="110" cy="468" r="5"/><circle cx="1090" cy="438" r="5"/></g>
+  </svg>
+  <div class="heroin">
+    <div class="seal" aria-hidden="true">戰</div>
+    <h1 class="gt">전쟁의 달인</h1>
+    <p class="ver">1차 테스트판</p>
+    <p class="tag">조조전 방식의 턴제 격자 전술</p>
+    <p class="lead">지역, 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치릅니다.</p>
+    <h2 class="sec">지역 선택</h2>
+    <div class="mgrid" id="rGrid"></div>
+    <p class="note2">신장수 만들기는 한국·중국 전투를 모두 클리어하면 열립니다 (준비 중)</p>
     <div class="fine">
       <label><input type="checkbox" id="openAll"> 모든 전투 열어 두기 (시험용)</label>
       <button type="button" class="ghost" id="resetSave">기록 지우기</button>
@@ -12,8 +33,18 @@
   </div>
 </section>
 
+<section class="view hero" id="vMenu" hidden>
+  <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="700" fill="url(#sky)"/><path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z" fill="#0c0a0e"/></svg>
+  <div class="heroin mid">
+    <div class="nav"><button type="button" class="ghost" id="mBack">← 뒤로</button><span class="crumb" id="mCrumb"></span></div>
+    <h2 class="mt" id="mTitle"></h2>
+    <p class="lead" id="mSub"></p>
+    <div class="mgrid" id="mGrid"></div>
+  </div>
+</section>
+
 <section class="view" id="vNation" hidden>
-  <div class="nav"><button type="button" class="ghost" id="nBack">← 나라 선택</button><span class="muted" id="nProg"></span></div>
+  <div class="nav"><button type="button" class="ghost" id="nBack">← 한국 나라 선택</button><span class="muted" id="nProg"></span></div>
   <div class="nwrap">
     <h2 id="nName"></h2>
     <p class="bg" id="nBg"></p>

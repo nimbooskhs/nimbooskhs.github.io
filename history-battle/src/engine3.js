@@ -340,15 +340,39 @@
   const isOpen = (nat, i) => SAVE.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
 
   /* ---------- 화면 ---------- */
-  const VIEWS = ['vTitle', 'vNation', 'vBattle'];
+  const VIEWS = ['vTitle', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
+  const REGIONS = [
+    { id: 'ea', glyph: '東', name: '동아시아', desc: '한국 · 중국 · 일본', ready: true, color: '#d8b25a', children: [
+      { id: 'kr', glyph: '韓', name: '한국', desc: '고구려 · 백제 · 신라', ready: true, color: '#d8b25a' },
+      { id: 'cn', glyph: '中', name: '중국', desc: '', ready: false },
+      { id: 'jp', glyph: '日', name: '일본', desc: '', ready: false }
+    ] },
+    { id: 'as', glyph: '亞', name: '아시아', desc: '추후 세분화', ready: false },
+    { id: 'eu', glyph: '歐', name: '유럽', desc: '추후 세분화', ready: false }
+  ];
+  const cardsHtml = items => items.map((it, i) => `<button type="button" class="mcard ${it.ready ? '' : 'off'}" data-i="${i}" ${it.ready ? '' : 'disabled'} style="--c:${it.color || '#8a8f9c'}"><span class="gl">${it.glyph}</span><span><b>${it.name}</b>${it.desc ? `<small>${it.desc}</small>` : ''}${it.pr ? `<em class="pr">${it.pr}</em>` : ''}</span>${it.ready ? (it.badge ? `<span class="rdy">${it.badge}</span>` : '') : '<span class="soonb">준비 중</span>'}</button>`).join('');
+  let menuItems = [], menuPick = null, menuBack = null;
+  function showMenu(o) {
+    view('vMenu');
+    $('mTitle').textContent = o.title; $('mSub').textContent = o.sub || ''; $('mCrumb').textContent = o.crumb || '';
+    menuItems = o.items; menuPick = o.pick; menuBack = o.back;
+    $('mGrid').innerHTML = cardsHtml(o.items);
+  }
   function showTitle() {
     view('vTitle');
-    $('nGrid').innerHTML = NATIONS.map(n => {
-      const done = n.battles.filter(b => SAVE.cleared[b]).length;
-      return `<button type="button" class="ncard" data-n="${n.id}" style="--c:${n.color}"><b>${n.name}</b><small>${NATION_STORY[n.id].tag}</small><div class="pr">클리어 ${done} / ${n.battles.length}</div></button>`;
-    }).join('');
+    $('rGrid').innerHTML = cardsHtml(REGIONS.map(r => ({ ...r, badge: r.ready ? '플레이 가능' : '' })));
     $('openAll').checked = !!SAVE.openAll;
+  }
+  function showRegion(r) {
+    showMenu({ title: r.name, sub: '나라를 골라 주세요. 지금은 한국만 일부 플레이할 수 있습니다.', crumb: '전쟁의 달인 › ' + r.name, items: r.children.map(c => ({ ...c, badge: c.ready ? '플레이 가능' : '' })),
+      pick: c => { if (c.id === 'kr') showKorea(); }, back: showTitle });
+  }
+  function showKorea() {
+    const gl = { gog: '麗', bae: '濟', sil: '羅' };
+    showMenu({ title: '한국', sub: '어느 나라의 역사 속 전투를 치를까요? 나라마다 세 전투가 시대 순서대로 이어집니다.', crumb: '전쟁의 달인 › 동아시아 › 한국',
+      items: NATIONS.map(n => ({ glyph: gl[n.id], name: n.name, desc: NATION_STORY[n.id].tag, ready: true, color: n.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` })),
+      pick: (_, i) => showNation(NATIONS[i].id, true), back: () => showRegion(REGIONS[0]) });
   }
   let curNation = null;
   async function showNation(id, withIntro) {
@@ -401,9 +425,11 @@
   bSpell.addEventListener('click', openSpell);
   bUndo.addEventListener('click', cancel);
   bEnd.addEventListener('click', endPlayerTurn);
-  $('nGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (b) showNation(b.dataset.n, true); });
+  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready) showRegion(r); });
+  $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
+  $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
-  $('nBack').addEventListener('click', showTitle);
+  $('nBack').addEventListener('click', showKorea);
   $('brGo').addEventListener('click', () => startBattle($('brGo').dataset.id));
   $('brBack').addEventListener('click', () => { $('brief').hidden = true; });
   const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; showNation(curNation ? curNation.id : 'gog', false); };
