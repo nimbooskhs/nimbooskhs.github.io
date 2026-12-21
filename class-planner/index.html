@@ -70,12 +70,30 @@ summary{cursor:pointer;min-height:32px}
 <body>
 <div class="hero"><div class="wrap">
   <h1>이동수업 편성 도우미</h1>
-  <p>수강신청 엑셀을 올려 과목별 신청 인원과 학급 수를 집계하고, 음악·미술과 고정과목 기준으로 이동반을 나눠 봅니다. 1~2단계.</p>
+  <p>수강신청 엑셀로 과목별 학급 수를 정하고, 이동반(고정과목)을 나누고, 학생별 타임과 분반까지 계산해 시간표와 명단을 만듭니다.</p>
   <span class="badge">테스트 중인 페이지</span>
 </div></div>
 
 <main class="wrap">
-<div class="privacy"><strong>학생 정보는 이 컴퓨터를 떠나지 않습니다.</strong> 올린 파일은 지금 열려 있는 브라우저 안에서만 처리되고 서버나 GitHub로 전송·저장되지 않습니다. <strong>이름 열은 읽지 않고 버립니다.</strong> 학번과 성별, 과목 선택만 사용합니다. 저장한 작업 파일에는 학번이 들어 있으니 내 컴퓨터에서만 보관하세요.</div>
+<div class="privacy"><strong>학생 정보는 이 컴퓨터를 떠나지 않습니다.</strong> 올린 파일은 지금 열려 있는 브라우저 안에서만 처리되고 서버나 GitHub로 전송·저장되지 않습니다.
+  <ul class="steps" style="margin:8px 0 0">
+    <li>수강신청 파일에서는 <strong>이름 열을 읽지 않고 버립니다.</strong> 학번·성별·과목 선택만 씁니다.</li>
+    <li>10번에 올리는 결과 엑셀에는 이름이 들어 있을 수 있습니다. 이 파일도 화면 안에서만 읽습니다.</li>
+    <li>화면이 인터넷에서 내려받는 것은 엑셀 도구와 계산 도구(프로그램)뿐입니다. 학생 정보는 보내지 않습니다.</li>
+    <li>내려받은 저장 파일(.json)과 엑셀에는 학번(이름)이 들어 있으니 내 컴퓨터에서만 보관하세요. 공용 컴퓨터에서는 사용 후 파일을 지우세요.</li>
+    <li>학교의 개인정보 지침이 학번 파일의 사용도 제한할 수 있으니, 처음 쓰기 전에 확인하세요.</li>
+  </ul></div>
+
+<details class="card" style="margin-top:14px"><summary><strong>사용 순서 (처음 쓰는 분)</strong></summary>
+  <ol class="steps" style="margin-top:8px">
+    <li><strong>1~2. 수강신청 파일 올리기:</strong> 양식을 받아 채우거나 쓰던 수강신청 엑셀을 올립니다. (학번·성별 열, 과목별 1 표시, 위 줄에 「1학기 [택4]」 같은 묶음 이름)</li>
+    <li><strong>3~5. 학급 수 정하기:</strong> 과목별 학급 수와 희망 인원을 입력하고, 묶음마다 필요한 학급 수와 일치하는지, 정원 초과 과목이 없는지 봅니다.</li>
+    <li><strong>6. 이동반 구성:</strong> 이동반을 나누는 기준(예: 음악·미술)을 직접 정하거나 「기준 없이 시작」을 고르고, 고정과목 후보와 추천 조합을 본 뒤 자동 배정합니다.</li>
+    <li><strong>7. 같은 반 금지 학생(선택):</strong> 같은 반이 되면 안 되는 학생 쌍을 넣으면 이동반을 최소한으로 바꿔 분리합니다.</li>
+    <li><strong>8. 타임 배정 계산:</strong> 학생마다 과목이 모두 다른 타임에 들어가도록 계산합니다. 첫 실행은 조금 더 걸립니다.</li>
+    <li><strong>9~10. 저장과 출력:</strong> 작업을 저장해 두고, 결과 점검과 분반별 명단, 반별 개별 시간표, 이동수업 타임테이블 엑셀을 받습니다.</li>
+  </ol>
+  <p class="small">학교마다 타임 수, 묶음 구성, 학급당 인원이 달라도 표에서 직접 바꿀 수 있습니다. 결과는 참고용이니 실제 편성 전에 꼭 검토하세요.</p></details>
 
 <section id="s1">
   <h2>1. 업로드 양식 받기</h2>
@@ -124,7 +142,7 @@ summary{cursor:pointer;min-height:32px}
 <section id="s5b" hidden>
   <h2>6. 이동반 구성 (고정과목)</h2>
   <p class="small">먼저 이동반을 나누는 기준을 직접 정합니다. 기준으로 쓸 묶음을 고르고, 유형(예: 음악·미술 등)별로 속하는 과목을 체크하세요. 기준을 정하면 고정과목 후보와 추천 조합을 먼저 계산해 볼 수 있습니다.</p>
-  <div class="card"><div class="step">① 기준 정하기</div><div id="axisBox"></div><div id="axisNote"></div><div class="tools"><button type="button" id="noAxis">기준 없이 시작 (전체를 한 유형으로)</button><button type="button" id="preset">예시 불러오기 (우리 학교 2027 3학년안: 음악·미술 기준 + 고정과목)</button></div></div>
+  <div class="card"><div class="step">① 기준 정하기</div><div id="axisBox"></div><div id="axisNote"></div><div class="tools"><button type="button" id="noAxis">기준 없이 시작 (전체를 한 유형으로)</button><button type="button" id="preset">예시 불러오기 (개발한 학교의 2027 3학년안, 음악·미술 기준)</button></div></div>
   <div id="bandArea" hidden>
   <div class="figs" id="tfigs"></div>
   <div class="set">
