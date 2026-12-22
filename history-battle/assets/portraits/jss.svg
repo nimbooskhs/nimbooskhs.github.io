@@ -11,4 +11,4 @@
 <circle cx="52" cy="62" r="5.2" fill="#f4efe2"/><circle cx="76" cy="62" r="5.2" fill="#f4efe2"/><circle cx="52" cy="62.5" r="2.6" fill="#16120f"/><circle cx="76" cy="62.5" r="2.6" fill="#16120f"/>
 <ellipse cx="64" cy="72" rx="6" ry="3.8" fill="#c4936a"/>
 <path d="M46 79Q64 72 82 79Q72 85 64 81Q56 85 46 79Z" fill="#16120f"/>
-</svg>
+<path d="M108 48Q82 88 108 128" stroke="#6a4a2c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M108 50V126" stroke="#f1eee4" stroke-width="1.4"/><ellipse cx="22" cy="110" rx="17" ry="10" fill="#7a2a3a" stroke="#e9e2c8" stroke-width="2.4"/><ellipse cx="106" cy="110" rx="17" ry="10" fill="#7a2a3a" stroke="#e9e2c8" stroke-width="2.4"/><path d="M12 108Q22 102 32 108M96 108Q106 102 116 108" stroke="#e9e2c8" stroke-width="1.6" fill="none"/></svg>

@@ -9,6 +9,14 @@ const CLS = {
   gm:  { n:'호국무사', min:1, max:2, mov:4, defB:0, spells:['heal','fire'], mpK:.3 }
 };
 const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
+// 특수병종: 기본 병종(상성·지형·그림)은 그대로 두고 사거리·이동·방어 같은 수치만 바꾼다
+const SPEC = {
+  gs: { n:'궁신',     base:'arc', min:2, max:3, atkB:2, critB:12, note:'사거리 2~3칸, 공격 +2, 치명타 +12%.' },
+  mj: { n:'맹장',     base:'inf', defB:3, atkB:1,               note:'보병보다 단단하고(방어 +2) 공격 +1.' },
+  pg: { n:'질풍기병', base:'cav', mov:6,                        note:'이동 6칸의 빠른 기병.' },
+  cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' }
+};
+const clsOf = u => (u.sp && SPEC[u.sp]) ? { ...CLS[u.cls], ...SPEC[u.sp] } : CLS[u.cls];
 const NO = 99;
 const TERR = {
   '.': { n:'평지',   def:0, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
@@ -76,14 +84,14 @@ function effSt(u) {
   return u.st.map(v => clampSt(v + d));
 }
 function calcStats(u) {
-  const [tong, mu, ji, min, haeng] = effSt(u), c = CLS[u.cls];
+  const [tong, mu, ji, min, haeng] = effSt(u), c = clsOf(u);
   u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5));
-  u.atk = Math.round(mu * 0.18);
+  u.atk = Math.round(mu * 0.18) + (c.atkB || 0);
   u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
   u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
   u.int = ji;
   u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : (c.mpK ? Math.round(ji * c.mpK) : 0);
-  u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
+  u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0) + (c.critB || 0)); u.dodge = pct(min); u.block = pct(tong);
 }
 function derive(src) {
   const u = { ...src };

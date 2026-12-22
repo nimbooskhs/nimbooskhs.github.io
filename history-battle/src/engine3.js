@@ -145,7 +145,7 @@
     const woke = e.aggro && players.some(p => manh(p.x, p.y, e.x, e.y) <= e.aggro);
     const holding = e.hold && !e.hurt && S.turn < e.holdUntil && !woke;
     const rm = holding ? new Map([[key(e.x, e.y), 0]]) : reach(e);
-    const ec = CLS[e.cls];
+    const ec = clsOf(e);
     let best = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -155,7 +155,7 @@
         const dm = damage(e, p, p.x, p.y, x, y);
         const kill = dm >= p.hp;
         let counter = 0;
-        const pc = CLS[p.cls];
+        const pc = clsOf(p);
         if (!kill && d >= pc.min && d <= pc.max) counter = damage(p, e, x, y);
         const score = dm + (kill ? 25 : 0) + (p.leader ? 6 : 0) - counter * 0.6 + T(x, y).def * 0.8;
         if (!best || score > best.score) best = { x, y, p, score };
@@ -234,7 +234,7 @@
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
-    const c = CLS[u.cls], t = T(u.x, u.y), r = u.hp / u.maxHp;
+    const c = clsOf(u), t = T(u.x, u.y), r = u.hp / u.maxHp;
     const kind = u.kind ? KIND[u.kind] : null;
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
@@ -242,7 +242,7 @@
     return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${u.lv ? 'Lv ' + u.lv + (u.xp !== undefined && u.team === 'p' ? ' (' + u.xp + '/' + XP_PER_LV + ')' : '') + ' · ' : ''}${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${effSt(u)[0]}</dd></div><div><dt>무력</dt><dd>${effSt(u)[1]}</dd></div><div><dt>지력</dt><dd>${effSt(u)[2]}</dd></div><div><dt>민첩</dt><dd>${effSt(u)[3]}</dd></div><div><dt>행운</dt><dd>${effSt(u)[4]}</dd></div></dl>
-<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hid ? '<p class="note">복병: 숲·산에 숨어 적에게 보이지 않습니다. 첫 공격은 기습(피해 1.5배, 반격 없음)입니다.</p>' : u.surp ? '<p class="note">기습 준비: 첫 공격은 피해 1.5배, 반격 없음.</p>' : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
+<p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${u.sp && SPEC[u.sp] ? `<p class="note">${SPEC[u.sp].n}: ${SPEC[u.sp].note}</p>` : ''}${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hid ? '<p class="note">복병: 숲·산에 숨어 적에게 보이지 않습니다. 첫 공격은 기습(피해 1.5배, 반격 없음)입니다.</p>' : u.surp ? '<p class="note">기습 준비: 첫 공격은 피해 1.5배, 반격 없음.</p>' : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
     if (S.over) return '전투가 끝났습니다.';
@@ -677,7 +677,7 @@
     h += `<p class="sub">병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax}</p>`;
     h += '<h3>동료 위인</h3>';
     const ids = Object.keys(g.party);
-    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="assets/portraits/${id}.svg" alt=""><span><b>${H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${CLS[H[id].cls].n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
+    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="assets/portraits/${id}.svg" alt=""><span><b>${H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${clsOf(H[id]).n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
     $('campBody').innerHTML = h; $('camp').hidden = false;
   }
   $('hCamp').addEventListener('click', showCamp);

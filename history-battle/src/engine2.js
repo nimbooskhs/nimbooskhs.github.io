@@ -38,7 +38,7 @@
     return best;
   }
   function targetsFrom(u, x, y) {
-    const c = CLS[u.cls];
+    const c = clsOf(u);
     return S.units.filter(e => alive(e) && !e.hid && e.team !== u.team && (() => {
       const d = manh(x, y, e.x, e.y);
       return d >= c.min && d <= c.max;
@@ -103,7 +103,7 @@
     a.surp = false; a.hid = false;
     if (!alive(d) || !alive(a)) return;
     if (sur) { addLog(`${d.name}은(는) 불의의 기습에 반격하지 못했다`); return; }
-    const dist = manh(a.x, a.y, d.x, d.y), c = CLS[d.cls];
+    const dist = manh(a.x, a.y, d.x, d.y), c = clsOf(d);
     if (dist >= c.min && dist <= c.max) strike(d, a, true);
   }
 

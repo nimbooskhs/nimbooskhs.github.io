@@ -1,5 +1,5 @@
 /* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
-const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군', mal:'말갈', bir:'비류국', hae:'행인국', buk:'북옥저' };
+const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군', mal:'말갈', bir:'비류국', hae:'행인국', buk:'북옥저', pae:'패려', hy:'후연', dbu:'동부여' };
 const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함', gm:'호국무사' };
 // 5능력치 [통솔, 무력, 지력, 민첩, 행운]. n 보통, e 정예, w 지친 병사
 const Q = {
@@ -14,7 +14,7 @@ const H = {
   pi:  { name:'김품일', ch:'품', fac:'sil', cls:'inf', st:[74,72,62,55,50] },
   bg:  { name:'김반굴', ch:'굴', fac:'sil', cls:'cav', st:[55,70,40,70,40], hwarang:true },
   gc:  { name:'김관창', ch:'창', fac:'sil', cls:'cav', st:[45,68,35,78,60], hwarang:true },
-  kmr: { name:'김무력', ch:'무', fac:'sil', cls:'cav', st:[88,86,62,65,75], kind:'cmd' },
+  kmr: { name:'김무력', ch:'무', fac:'sil', cls:'cav', sp:'cg', st:[88,86,62,65,75], kind:'cmd' },
   dodo:{ name:'도도',   ch:'도', fac:'sil', cls:'inf', st:[50,72,35,70,55] },
   wd:  { name:'우덕',   ch:'덕', fac:'sil', cls:'inf', st:[66,62,60,50,40] },
   tj:  { name:'탐지',   ch:'탐', fac:'sil', cls:'arc', st:[65,60,58,50,40] },
@@ -24,13 +24,13 @@ const H = {
   cs:  { name:'충상',   ch:'충', fac:'bae', cls:'inf', st:[68,64,72,50,40] },
   sy:  { name:'상영',   ch:'상', fac:'bae', cls:'arc', st:[72,72,50,58,40] },
   sw:  { name:'성왕',   ch:'성', fac:'bae', cls:'cav', st:[78,70,72,60,20], kind:'guard' },
-  gch: { name:'근초고왕', ch:'초', fac:'bae', cls:'cav', st:[92,80,85,70,90], kind:'cmd' },
+  gch: { name:'근초고왕', ch:'초', fac:'bae', cls:'cav', sp:'cg', st:[92,80,85,70,90], kind:'cmd' },
   gg:  { name:'근구수', ch:'구', fac:'bae', cls:'cav', st:[82,84,70,78,75] },
   sg:  { name:'사기',   ch:'기', fac:'bae', cls:'sag', st:[55,60,80,75,50] },
   mgh: { name:'막고해', ch:'해', fac:'bae', cls:'sag', st:[60,50,88,50,50] },
   ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
   ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
-  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', st:[95,82,88,76,85], kind:'wall' },
+  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', sp:'gs', st:[95,82,88,76,85], kind:'wall' },
   gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
   ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
   nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', st:[76,76,62,60,20], kind:'guard' },
@@ -50,17 +50,28 @@ const H = {
   abe: { name:'아베노히라부', ch:'아', fac:'wa', cls:'nav', st:[70,68,50,60,35] },
   ech: { name:'에치노타쿠쓰', ch:'에', fac:'wa', cls:'nav', st:[64,70,40,60,25] },
   // ---- 고구려 건국기 (추모성왕 편) ----
-  jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'arc', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
-  oi:  { name:'오이',   ch:'오', fac:'gog', cls:'inf', st:[74,78,48,60,50] },
-  mr:  { name:'마리',   ch:'마', fac:'gog', cls:'inf', st:[70,76,45,58,45] },
+  jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'arc', sp:'gs', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
+  oi:  { name:'오이',   ch:'오', fac:'gog', cls:'inf', sp:'mj', st:[74,78,48,60,50] },
+  mr:  { name:'마리',   ch:'마', fac:'gog', cls:'inf', sp:'mj', st:[70,76,45,58,45] },
   hb:  { name:'협보',   ch:'협', fac:'gog', cls:'sag', st:[60,45,76,50,45] },
   sso: { name:'소서노', ch:'소', fac:'gog', cls:'sag', st:[66,40,82,60,70], sprite:'sso' },
-  bbn: { name:'부분노', ch:'분', fac:'gog', cls:'cav', st:[66,82,60,78,55], sprite:'bbn' },
-  bwy: { name:'부위염', ch:'위', fac:'gog', cls:'inf', st:[70,74,50,60,50] },
+  bbn: { name:'부분노', ch:'분', fac:'gog', cls:'cav', sp:'pg', st:[66,82,60,78,55], sprite:'bbn' },
+  bwy: { name:'부위염', ch:'위', fac:'gog', cls:'inf', sp:'mj', st:[70,74,50,60,50] },
   syg: { name:'송양',   ch:'양', fac:'bir', cls:'arc', st:[82,70,55,58,40], sprite:'syg' },
   mjk: { name:'말갈 추장', ch:'추', fac:'mal', cls:'inf', st:[90,90,35,55,35], sprite:'mjk' },
   hij: { name:'행인국왕', ch:'행', fac:'hae', cls:'inf', st:[80,68,45,50,35] },
-  bok: { name:'북옥저 족장', ch:'옥', fac:'buk', cls:'inf', st:[88,74,40,55,35] }
+  bok: { name:'북옥저 족장', ch:'옥', fac:'buk', cls:'inf', st:[88,74,40,55,35] },
+  // ---- 광개토태왕 편 ----
+  gwt: { name:'광개토태왕', ch:'담', fac:'gog', cls:'cav', sp:'cg', st:[96,94,84,82,92], kind:'cmd', sprite:'gwt' },
+  mdr: { name:'모두루', ch:'모', fac:'gog', cls:'inf', sp:'mj', st:[78,80,55,60,50] },
+  gmu: { name:'고무(가상)', ch:'무', fac:'gog', cls:'cav', sp:'pg', st:[70,84,48,82,55] },
+  asn: { name:'아신왕', ch:'신', fac:'bae', cls:'arc', st:[72,70,58,58,25] },
+  gms: { name:'관미성 수장(가상)', ch:'관', fac:'bae', cls:'inf', st:[86,72,52,50,35] },
+  pjk: { name:'패려 족장(가상)', ch:'패', fac:'pae', cls:'cav', st:[86,86,40,72,35] },
+  wjg: { name:'왜 장군(가상)', ch:'왜', fac:'wa', cls:'inf', st:[84,80,45,55,35] },
+  nmw: { name:'신라 구원군장(가상)', ch:'신', fac:'sil', cls:'inf', st:[70,68,56,52,45] },
+  myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', st:[84,80,60,72,35] },
+  dbw: { name:'동부여왕(가상)', ch:'부', fac:'dbu', cls:'inf', st:[86,76,55,50,35] }
 };
 const PORT_IDS = Object.keys(H);
 
@@ -491,15 +502,15 @@ BATTLES.jm_haeng = {
   ],
   mode: 'leader', limit: 12,
   goalWin: '산속 성채의 행인국왕을 쓰러뜨리기. 산길 숲에는 적의 복병이 숨어 있다',
-  goalLose: '오이가 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
+  goalLose: '추모성왕이 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
   units: [
-    hr('p','oi',6,8,{ leader:true }), hr('p','bbn',5,9), hr('p','mr',7,9),
+    hr('p','jm',5,7,{ leader:true }), hr('p','oi',6,8), hr('p','bbn',5,9), hr('p','mr',7,9),
     P('gog','inf',4,8), P('gog','inf',5,8), P('gog','inf',7,8), P('gog','inf',8,8,'e'),
     P('gog','arc',4,9), P('gog','arc',8,9), P('gog','arc',6,9), P('gog','cav',3,9), P('gog','cav',9,9), P('gog','sag',6,7),
     hr('e','hij',5,1,{ leader:true, ...HOLD(2) }),
     E('hae','inf',4,2,'n',HOLD(3)), E('hae','inf',7,2,'n',HOLD(3)), E('hae','inf',3,3,'n',HOLD(3)), E('hae','inf',9,3,'n',HOLD(3)),
     E('hae','arc',5,2,'n',HOLD(3)), E('hae','arc',6,1,'n',HOLD(3)), E('hae','arc',2,2,'n',HOLD(3)), E('hae','arc',8,1,'n',HOLD(3)),
-    E('hae','inf',6,4,'e',HOLD(3)),
+    E('hae','inf',6,4,'e',HOLD(3)), E('hae','inf',4,4,'e',HOLD(3)), E('hae','inf',8,4,'e',HOLD(3)),
     E('hae','inf',2,4,'n',{ amb:true }), E('hae','arc',9,4,'n',{ amb:true }), E('hae','inf',6,6,'n',{ amb:true })
   ]
 };
@@ -534,8 +545,236 @@ BATTLES.jm_okjeo = {
   ]
 };
 
+
+/* =====================  고구려 전성기: 광개토태왕 편 (392~410)  ===================== */
+const GW = (dx = 0, yb = 10) => [
+  hr('p','gwt',8+dx,yb,{ leader:true }), hr('p','mdr',6+dx,yb), hr('p','gmu',10+dx,yb),
+  P('gog','inf',4+dx,yb,'e'), P('gog','inf',12+dx,yb,'e'), P('gog','inf',7+dx,yb+1,'e'),
+  P('gog','arc',3+dx,yb+1,'n'), P('gog','arc',5+dx,yb+1,'e'), P('gog','arc',9+dx,yb+1,'e'), P('gog','arc',11+dx,yb+1,'n'),
+  P('gog','cav',2+dx,yb+1,'e'), P('gog','cav',13+dx,yb+1,'e')
+];
+
+/* ---------- 광개토태왕 1: 관미성 공략 (392) ---------- */
+BATTLES.gwt_gwanmi = {
+  id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
+  map: [
+    "BBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBB",
+    "BBBBBXXXXXXBBBBB",
+    "BBBBBXKKKKXBBBBB",
+    "MM...XC..VXB..MM",
+    "M...FX....XB...M",
+    "....FXXGGXXB.F..",
+    "..F..F......B.F.",
+    "................",
+    ".V....F...F.....",
+    "..F...........F.",
+    "................"
+  ],
+  mode: 'leader', limit: 16,
+  goalWin: '관미성의 수장을 쓰러뜨리기. 사방이 바다와 절벽인 성이라 성문 쪽으로만 길이 있다. 성루의 궁병을 먼저 흔들자',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 16턴이 지나면 패배',
+  units: [
+    ...GW(),
+    hr('e','gms',8,4,{ leader:true, ...HOLD(2) }),
+    E('bae','arc',6,3,'e',HOLD(0)), E('bae','arc',7,3,'e',HOLD(0)), E('bae','arc',8,3,'n',HOLD(0)), E('bae','arc',9,3,'e',HOLD(0)),
+    E('bae','inf',6,5,'n',HOLD(2)), E('bae','inf',7,5,'e',HOLD(2)), E('bae','inf',8,5,'e',HOLD(2)), E('bae','inf',9,5,'n',HOLD(2)),
+    E('bae','inf',7,6,'e',HOLD(3)), E('bae','inf',8,6,'e',HOLD(3)),
+    E('bae','arc',4,5,'n',HOLD(4)), E('bae','arc',12,6,'n',HOLD(4)), E('bae','inf',3,6,'n',HOLD(4)),
+    E('bae','cav',13,5,'n',RES(6,2,'백제의 구원군이 동쪽 해안길로 달려왔다!')), E('bae','cav',14,5,'n',RES(6,2)), E('bae','inf',13,6,'e',RES(6,2))
+  ]
+};
+
+/* ---------- 광개토태왕 2: 패려 정벌, 염수 (395) ---------- */
+BATTLES.gwt_paeryeo = {
+  id: 'gwt_paeryeo', nation: 'gog', title: '패려 정벌 (염수)', year: '395년', side: { p: '고구려', e: '패려' }, time: 'day', lvRange: [10, 16],
+  map: [
+    "D..F..........F.",
+    "...D....F.D.D...",
+    "....WWWW........",
+    "..F.WWWW...F...D",
+    "....WwwW........",
+    "D.......F.......",
+    "......F......F..",
+    ".D..............",
+    "..F.......F.....",
+    "................",
+    ".F...D......F...",
+    "................"
+  ],
+  mode: 'leader', limit: 14,
+  goalWin: '패려 족장을 쓰러뜨리기. 초원의 기병이 일제히 달려드니 소금호수(염수)를 끼고 대열을 지키자',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 14턴이 지나면 패배',
+  units: [
+    ...GW(),
+    hr('e','pjk',8,1,{ leader:true, ...HOLD(4) }),
+    E('pae','cav',2,1,'n',HOLD(9)), E('pae','cav',5,1,'e',HOLD(9)), E('pae','cav',10,1,'e',HOLD(9)), E('pae','cav',13,1,'n',HOLD(9)),
+    E('pae','cav',4,5,'n',HOLD(9)), E('pae','cav',11,5,'e',HOLD(9)), E('pae','cav',13,4,'n',HOLD(9)),
+    E('pae','inf',6,1,'n',HOLD(5)), E('pae','inf',9,0,'n',HOLD(5)), E('pae','inf',12,0,'n',HOLD(5)),
+    E('pae','arc',7,5,'n',HOLD(5)), E('pae','arc',9,2,'n',HOLD(5)), E('pae','arc',3,4,'n',HOLD(5)), E('pae','arc',12,3,'n',HOLD(5)),
+    E('pae','cav',1,0,'n',RES(5,2,'패려의 다른 부락에서 기병이 합류했다!')), E('pae','cav',14,0,'n',RES(5,2)), E('pae','inf',8,0,'n',RES(5,2))
+  ]
+};
+
+/* ---------- 광개토태왕 3: 아리수 도하와 백제 정벌 (396) ---------- */
+BATTLES.gwt_arisu = {
+  id: 'gwt_arisu', nation: 'gog', title: '아리수 도하', year: '396년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [12, 18],
+  map: [
+    "M..F....R....F.M",
+    "M.....V.....V...",
+    "...F.....M....F.",
+    "................",
+    "WWWwwWWWWWWwwWWW",
+    "WWWwwWWWWWWwwWWW",
+    "WWWwwWWWWWWwwWWW",
+    "................",
+    ".F....F.....F...",
+    "........F.......",
+    "..F.........F...",
+    "................"
+  ],
+  mode: 'leader', limit: 18,
+  goalWin: '북쪽 위례성의 아신왕을 쓰러뜨리기. 아리수의 여울은 두 곳뿐이다. 건너는 동안 강 북쪽의 활이 쏟아진다',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 18턴이 지나면 패배',
+  units: [
+    ...GW(),
+    hr('e','asn',8,0,{ leader:true, ...HOLD(3) }),
+    E('bae','arc',3,3,'e',HOLD(0)), E('bae','arc',10,3,'e',HOLD(0)),
+    E('bae','inf',5,3,'n',HOLD(0)), E('bae','inf',9,3,'e',HOLD(0)), E('bae','inf',12,3,'n',HOLD(0)),
+    E('bae','inf',7,1,'e',HOLD(3)), E('bae','inf',9,1,'e',HOLD(3)), E('bae','cav',6,2,'n',HOLD(5)), E('bae','cav',12,2,'n',HOLD(5)),
+    E('bae','arc',4,3,'n',HOLD(0)), E('bae','arc',11,3,'n',HOLD(0)),
+    E('bae','cav',5,0,'e',RES(6,2,'백제의 정예 기병이 위례성에서 나왔다!')), E('bae','cav',11,0,'e',RES(6,2))
+  ]
+};
+
+/* ---------- 광개토태왕 4: 신라 구원, 종발성 (400) ---------- */
+BATTLES.gwt_jongbal = {
+  id: 'gwt_jongbal', nation: 'gog', title: '신라 구원 (종발성)', year: '400년', side: { p: '고구려·신라', e: '왜' }, time: 'day', lvRange: [14, 20],
+  map: [
+    "MM...F......F.MM",
+    "M...XXXXXXXX...M",
+    "....XKKKKKKX....",
+    "..F.XV....CX..F.",
+    "....XXXXGGXX....",
+    "..F.............",
+    "......F....F....",
+    "..............F.",
+    "...F............",
+    ".V.....F..V.....",
+    "......F.........",
+    "................"
+  ],
+  mode: 'leader', limit: 14,
+  goalWin: '임나가라 종발성의 왜 장군을 쓰러뜨리기. 신라의 구원군과 함께 성문을 열고 성을 되찾자',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려·신라군이 전멸하거나, 14턴이 지나면 패배',
+  units: [
+    ...GW(),
+    hr('p','nmw',2,9), P('sil','inf',1,10,'n'), P('sil','inf',3,10,'n'), P('sil','arc',2,10,'n'), P('sil','arc',3,9,'n'),
+    hr('e','wjg',8,3,{ leader:true, ...HOLD(2) }),
+    E('wa','arc',5,2,'e',HOLD(0)), E('wa','arc',7,2,'n',HOLD(0)), E('wa','arc',9,2,'e',HOLD(0)), E('wa','arc',10,2,'n',HOLD(0)),
+    E('wa','inf',6,3,'e',HOLD(2)), E('wa','inf',7,3,'n',HOLD(2)), E('wa','inf',9,3,'e',HOLD(2)), E('wa','inf',10,3,'n',HOLD(2)),
+    E('wa','inf',8,4,'e',HOLD(3)), E('wa','inf',9,4,'e',HOLD(3)),
+    E('wa','inf',5,5,'n',HOLD(4)), E('wa','inf',12,5,'n',HOLD(4)), E('wa','arc',6,6,'n',HOLD(4)), E('wa','arc',11,6,'n',HOLD(4)),
+    E('wa','inf',13,6,'n',RES(5,2,'왜군의 후속 부대가 성 동쪽으로 합류했다!')), E('wa','arc',14,6,'n',RES(5,2)), E('wa','inf',14,5,'e',RES(5,2))
+  ]
+};
+
+/* ---------- 광개토태왕 5: 후연 숙군성 (402) ---------- */
+BATTLES.gwt_sukgun = {
+  id: 'gwt_sukgun', nation: 'gog', title: '후연 숙군성', year: '402년', side: { p: '고구려', e: '후연' }, time: 'day', lvRange: [16, 22],
+  map: [
+    "MM..F......F..MM",
+    "M..F..........FM",
+    "....XXXXXXXX....",
+    "....XKKKKKKX....",
+    "..F.XC....VX.F..",
+    "....XXXGGXXX....",
+    "..........F.....",
+    "WWWwwWWWWWWwwWWW",
+    "WWWwwWWWWWWwwWWW",
+    "......F....F....",
+    "..F...........F.",
+    "................"
+  ],
+  mode: 'leader', limit: 18,
+  goalWin: '숙군성의 후연 평주자사 모용귀를 쓰러뜨리기. 강 건너 성 밖에는 선비 기병이 포진해 있다',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 18턴이 지나면 패배',
+  units: [
+    ...GW(),
+    hr('e','myg',8,4,{ leader:true, ...HOLD(2) }),
+    E('hy','arc',5,3,'e',HOLD(0)), E('hy','arc',7,3,'n',HOLD(0)), E('hy','arc',8,3,'e',HOLD(0)), E('hy','arc',10,3,'n',HOLD(0)),
+    E('hy','inf',6,4,'e',HOLD(2)), E('hy','inf',9,4,'e',HOLD(2)), E('hy','inf',7,5,'n',HOLD(3)), E('hy','inf',8,5,'n',HOLD(3)),
+    E('hy','cav',5,6,'n',HOLD(8)), E('hy','cav',9,6,'e',HOLD(8)), E('hy','cav',12,6,'n',HOLD(8)),
+    E('hy','arc',4,6,'n',HOLD(5)), E('hy','arc',11,6,'n',HOLD(5)),
+    E('hy','cav',2,1,'e',RES(6,2,'후연의 선비 기병이 북쪽에서 지원을 왔다!')), E('hy','cav',13,1,'e',RES(6,2))
+  ]
+};
+
+/* ---------- 광개토태왕 6: 대방계, 왜군 격퇴 (404) ---------- */
+BATTLES.gwt_daebang = {
+  id: 'gwt_daebang', nation: 'gog', title: '대방계 왜군 격퇴', year: '404년', side: { p: '고구려', e: '왜·백제' }, time: 'day', lvRange: [18, 24],
+  map: [
+    "..F.........BBBB",
+    "M...F......BBBBB",
+    "....F.....BBBBBB",
+    ".F.......BBBBBBB",
+    "........BBBBBBBB",
+    "....F...BBBBBBBB",
+    ".......BBBBBBBBB",
+    "..F.....BBBBBBBB",
+    "......F.....BBBB",
+    ".V..........BBBB",
+    "..F.........BBBB",
+    "............BBBB"
+  ],
+  mode: 'leader', limit: 14,
+  goalWin: '상륙한 왜 장군을 쓰러뜨리기. 바다에는 왜의 배가 떠 있어 해안의 아군을 노린다',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 14턴이 지나면 패배',
+  units: [
+    ...GW(-2),
+    hr('e','wjg',4,2,{ leader:true, ...HOLD(3) }),
+    E('wa','nav',10,2,'e',HOLD(0)), E('wa','nav',10,4,'n',HOLD(0)), E('wa','nav',9,6,'e',HOLD(0)), E('wa','nav',12,8,'n',HOLD(0)),
+    E('wa','inf',5,3,'e',HOLD(3)), E('wa','inf',6,3,'n',HOLD(3)), E('wa','inf',5,5,'e',HOLD(3)), E('wa','inf',7,5,'n',HOLD(3)), E('wa','inf',4,4,'n',HOLD(3)),
+    E('wa','arc',7,4,'e',HOLD(3)), E('wa','arc',6,5,'n',HOLD(3)), E('wa','arc',4,3,'n',HOLD(4)), E('wa','arc',3,5,'n',HOLD(4)),
+    E('bae','inf',2,6,'n',HOLD(5)), E('bae','cav',2,4,'n',HOLD(6)), E('bae','arc',1,5,'n',HOLD(5)),
+    E('wa','nav',11,3,'e',RES(5,2,'왜의 후속 배가 해안에 닿았다!')), E('wa','inf',8,3,'n',RES(5,2)), E('wa','inf',7,3,'n',RES(5,2))
+  ]
+};
+
+/* ---------- 광개토태왕 7: 동부여 정벌 (410) ---------- */
+BATTLES.gwt_dongbuyeo = {
+  id: 'gwt_dongbuyeo', nation: 'gog', title: '동부여 정벌', year: '410년', side: { p: '고구려', e: '동부여' }, time: 'day', lvRange: [20, 26],
+  join: ['gwt'],
+  map: [
+    "MMM..MM....MM..M",
+    "MR...F....F...RM",
+    "M...XXXXXXXX...M",
+    "....XKKKKKKX....",
+    "..F.XC....VX.F..",
+    "....XXXGGXXX....",
+    ".F........F.....",
+    "......MM........",
+    "..F.....F.....F.",
+    ".V.....V.......V",
+    "................",
+    "................"
+  ],
+  mode: 'leader', limit: 16,
+  goalWin: '동부여왕을 쓰러뜨리기. 성 양쪽의 요새에도 병력이 있다. 요새는 병력을 회복시키니 먼저 정리하자',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 16턴이 지나면 패배',
+  units: [
+    ...GW(),
+    hr('e','dbw',7,4,{ leader:true, ...HOLD(2) }),
+    E('dbu','arc',5,3,'e',HOLD(0)), E('dbu','arc',7,3,'n',HOLD(0)), E('dbu','arc',8,3,'e',HOLD(0)), E('dbu','arc',10,3,'n',HOLD(0)),
+    E('dbu','inf',6,4,'e',HOLD(2)), E('dbu','inf',8,4,'e',HOLD(2)), E('dbu','inf',9,4,'n',HOLD(2)), E('dbu','inf',7,5,'e',HOLD(3)), E('dbu','inf',8,5,'e',HOLD(3)),
+    E('dbu','inf',1,1,'e',HOLD(4)), E('dbu','arc',2,2,'n',HOLD(4)), E('dbu','inf',14,1,'e',HOLD(4)), E('dbu','arc',13,2,'n',HOLD(4)),
+    E('dbu','cav',3,6,'n',HOLD(7)), E('dbu','cav',12,6,'n',HOLD(7)), E('dbu','inf',5,6,'n',HOLD(5)), E('dbu','inf',11,6,'n',HOLD(5)),
+    E('dbu','cav',2,0,'e',RES(6,2,'동부여의 구원병이 북쪽 산길에서 내려왔다!')), E('dbu','cav',13,0,'e',RES(6,2)), E('dbu','inf',8,2,'n',RES(6,2)), E('dbu','arc',7,2,'n',RES(6,2))
+  ]
+};
+
 const NATIONS = [
-  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
+  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_dongbuyeo', 'gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
   { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
 ];
