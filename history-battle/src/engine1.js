@@ -5,7 +5,8 @@ const CLS = {
   arc: { n:'궁병', min:2, max:2, mov:4, defB:0 },
   cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
   sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
-  nav: { n:'전함', min:1, max:2, mov:5, defB:1 }
+  nav: { n:'전함', min:1, max:2, mov:5, defB:1 },
+  gm:  { n:'호국무사', min:1, max:2, mov:4, defB:0, spells:['heal','fire'], mpK:.3 }
 };
 const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
 const NO = 99;
@@ -24,7 +25,12 @@ const TERR = {
   'R': { n:'요새',   def:2, heal:.15, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
   'C': { n:'성채',   def:3, heal:.20, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
 };
+for (const k of Object.keys(TERR)) TERR[k].cost.gm = TERR[k].cost.inf;
 const HIDE_T = ['F', 'M'];
+const GROW = 0.35, LV_MAX = 99, XP_PER_LV = 100;
+const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));
+const canCast = u => u.cls === 'sag' || !!(CLS[u.cls] && CLS[u.cls].spells);
+const spellsOf = u => u.cls === 'sag' ? SPELLS : SPELLS.filter(s => (CLS[u.cls].spells || []).includes(s.id));
 const KIND = {
   last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
   divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
@@ -64,16 +70,25 @@ const pct = v => Math.min(25, Math.round(v * 0.25));
 const onBoat = (u, x = u.x, y = u.y) => u.cls !== 'nav' && MAP[y][x] === 'B';
 const SAVE_KEY = 'krhist.v1';
 
-function derive(src) {
-  const u = { ...src };
-  const [tong, mu, ji, min, haeng] = u.st, c = CLS[u.cls];
-  u.maxHp = Math.round(tong * 0.5); u.hp = u.maxHp;
+// 레벨에 따른 실제 능력치: st는 기준 레벨(lv0)일 때의 값이고, 레벨이 오를수록 GROW씩 자란다.
+function effSt(u) {
+  const lv = u.lv || u.lv0 || 1, d = (lv - (u.lv0 || 1)) * GROW;
+  return u.st.map(v => clampSt(v + d));
+}
+function calcStats(u) {
+  const [tong, mu, ji, min, haeng] = effSt(u), c = CLS[u.cls];
+  u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5));
   u.atk = Math.round(mu * 0.18);
   u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
   u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
   u.int = ji;
-  u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : 0; u.mp = u.mpMax;
+  u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : (c.mpK ? Math.round(ji * c.mpK) : 0);
   u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
+}
+function derive(src) {
+  const u = { ...src };
+  calcStats(u);
+  u.hp = u.maxHp; u.mp = u.mpMax;
   u.done = false; u.hurt = false; u.fell = false;
   u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;

@@ -1,6 +1,6 @@
 /* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
-const FAC = { sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군' };
-const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함' };
+const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군' };
+const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함', gm:'호국무사' };
 // 5능력치 [통솔, 무력, 지력, 민첩, 행운]. n 보통, e 정예, w 지친 병사
 const Q = {
   n: { inf:[64,62,25,45,30], arc:[50,62,30,55,30], cav:[60,64,30,60,30], sag:[45,35,72,55,35], nav:[58,58,30,45,30] },
@@ -53,9 +53,10 @@ const H = {
 const PORT_IDS = Object.keys(H);
 
 let _n = 0;
+const QLV = { n: 10, e: 18, w: 6 };
 const tr = (team, fac, cls, x, y, q = 'n', o = {}) =>
-  ({ id: 't' + (++_n), name: (o.nm || FAC[fac] + ' ' + (cls === 'sag' ? '군사' : CN[cls])), fac, team, cls, st: Q[q][cls], x, y, ...o });
-const hr = (team, id, x, y, o = {}) => ({ id, ...H[id], team, x, y, ...o });
+  ({ id: 't' + (++_n), name: (o.nm || FAC[fac] + ' ' + (cls === 'sag' ? '군사' : CN[cls])), fac, team, cls, st: Q[q][cls], x, y, lv0: QLV[q], ...o });
+const hr = (team, id, x, y, o = {}) => ({ id, ...H[id], team, x, y, lv0: 20, ...o });
 const P = (...a) => tr('p', ...a);
 const E = (...a) => tr('e', ...a);
 const HOLD = (aggro = 0, until = 99) => ({ hold: true, holdUntil: until, aggro });
@@ -65,6 +66,7 @@ const BATTLES = {};
 
 /* ---------- 고구려 1: 살수대첩 (612) ---------- */
 BATTLES.gog_salsu = {
+  join: ['ejm'], lvRange: [1, 99],
   id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
   map: [
     "V.F....F..R.",
@@ -172,6 +174,7 @@ BATTLES.gog_pyeongyang = {
 
 /* ---------- 백제 1: 평양성 (371) ---------- */
 BATTLES.bae_pyeongyang = {
+  join: ['gch'],
   id: 'bae_pyeongyang', nation: 'bae', title: '평양성 전투', year: '371년', side: { p: '백제', e: '고구려' },
   map: [
     "..XXXXXXXX..",
@@ -274,6 +277,7 @@ BATTLES.bae_baekgang = {
 
 /* ---------- 신라 1: 관산성 (554) ---------- */
 BATTLES.sil_gwansan = {
+  join: ['kmr'],
   id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
   map: [
     "MMMF....FMMM",

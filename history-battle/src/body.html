@@ -1,4 +1,38 @@
-<section class="view scr" id="vTitle">
+<section class="view scr" id="vStart">
+  <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="700" fill="url(#sky)"/><path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z" fill="#0c0a0e"/></svg>
+  <div class="heroin">
+    <div class="seal" aria-hidden="true">戰</div>
+    <h1 class="gt">전쟁의 달인</h1>
+    <p class="ver">2차 테스트판</p>
+    <p class="lead">호국무사가 되어 한국사의 위인들과 함께 전장을 누빕니다.</p>
+    <div class="stbtns">
+      <button type="button" class="cta" id="stNew">새 게임</button>
+      <button type="button" id="stLoad">이어하기</button>
+      <button type="button" class="ghost" id="stCode">저장 코드로 불러오기</button>
+    </div>
+  </div>
+</section>
+
+<section class="view scr" id="vCreate" hidden>
+  <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="700" fill="url(#sky)"/><path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z" fill="#0c0a0e"/></svg>
+  <div class="heroin mid">
+    <div class="nav"><button type="button" class="ghost" id="crBack">← 처음으로</button></div>
+    <h2 class="mt">호국무사 만들기</h2>
+    <p class="lead">위인들과 함께 시대를 건너는 주인공입니다. 모습과 이름을 정하고 능력치 60점을 나누어 주세요.</p>
+    <div class="crbox">
+      <label class="crl">이름 <input id="crName" maxlength="6" placeholder="이름 (6자까지)" autocomplete="off"></label>
+      <div class="crl">모습</div>
+      <div class="looks" id="crLooks"></div>
+      <div class="crl">능력치 <span class="left">남은 점수 <b id="crLeft">60</b></span> <button type="button" class="ghost" id="crReset">처음으로</button></div>
+      <div id="crStats"></div>
+      <p class="sub" id="crPrev"></p>
+      <p class="fine2">병종은 <b>호국무사</b>(만능형): 사거리 1~2, 병종 상성 없음, 회복계·화계를 씁니다. 전투를 치를수록 레벨이 오르고 능력치가 자랍니다.</p>
+      <button type="button" class="cta" id="crGo" disabled>이 모습으로 시작</button>
+    </div>
+  </div>
+</section>
+
+<section class="view scr" id="vTitle" hidden>
   <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d14"/><stop offset=".55" stop-color="#2a1d22"/><stop offset="1" stop-color="#6a3b2a"/></linearGradient>
@@ -20,14 +54,14 @@
   <div class="heroin">
     <div class="seal" aria-hidden="true">戰</div>
     <h1 class="gt">전쟁의 달인</h1>
-    <p class="ver">1차 테스트판</p>
-    <p class="lead">지역, 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치릅니다.</p>
+    <p class="ver">2차 테스트판</p>
+    <div class="homecard"><div class="hcl" id="homeCard"></div>
+      <div class="hcb"><button type="button" class="ghost" id="hCamp">진영 정보</button><button type="button" class="ghost" id="hSave">저장</button><button type="button" class="ghost" id="hLoad">불러오기</button></div></div>
     <h2 class="sec">지역 선택</h2>
     <div class="mgrid" id="rGrid"></div>
-    <p class="note2">신장수 만들기는 한국·중국 전투를 모두 클리어하면 열립니다 (준비 중)</p>
     <div class="fine">
       <label><input type="checkbox" id="openAll"> 모든 전투 열어 두기 (시험용)</label>
-      <button type="button" class="ghost" id="resetSave">기록 지우기</button>
+      <button type="button" class="ghost" id="toStart">처음 화면으로</button>
     </div>
   </div>
 </section>
@@ -58,7 +92,7 @@
     <p id="sub"></p>
     <details class="goalbox" id="goalbox"><summary>승리·패배 조건</summary><p class="goal2" id="goal"></p></details>
   </div>
-  <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
+  <div class="pills"><div class="pbtns"><button type="button" class="ghost" id="bSave">저장</button><button type="button" class="ghost" id="bBack">← 전투 목록</button></div><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
 </header>
 
 <main class="wrap">
@@ -98,6 +132,7 @@
       <p>공격할 때마다 확률로 치명타(1.5배), 상대의 회피(피해 0), 막기(피해 절반)가 나옵니다. 책략은 회피와 막기를 무시합니다.</p>
       <p>대하(큰 강·바다)에 들어간 보병·궁병·기병·책사는 자동으로 배를 탑니다. 배에서는 지형 방어가 없고 이동이 느립니다. 육지에 오르면 원래대로 돌아옵니다. 전함은 대하와 여울에서만 움직입니다.</p>
       <p>마을·요새·성채에 서 있으면 턴이 시작될 때 병력과 기력이 각각 10%·15%·20%씩 회복됩니다(적군도 같습니다). 요새는 방어 +2, 성채는 방어 +3입니다.</p>
+      <p>주인공 호국무사가 쓰러지면 패배합니다. 공격·처치·책략으로 경험치를 얻고 100이 모이면 레벨이 오릅니다(최대 99). 승리하면 참전한 아군이 경험치 40을 더 얻고, 처음 클리어할 때는 주인공의 능력치가 오르고 그 전투의 위인이 동료가 됩니다. 적의 레벨은 아군 평균보다 조금 높게(적 장수는 더 높게) 맞춰집니다.</p>
       <p>적 부대 바로 옆 칸(상하좌우)에 들어서면 그 칸에서 이동이 멈춥니다(통제 구역). 이미 적 옆에 있던 부대는 자유롭게 빠져나갈 수 있고, 숨은 복병은 통제 구역을 만들지 않습니다. 좁은 길목은 부대 하나로도 막을 수 있습니다.</p>
       <p>맵이 넓은 전투는 화면을 밀어서(PC는 마우스로 끌어서) 움직입니다. 오른쪽 위 미니맵의 흰 네모가 지금 보는 곳이고, 미니맵을 누르면 그곳으로 이동합니다. 푸른 점이 아군, 붉은 점이 적군입니다.</p>
       <p>복병은 숲·산에 숨어 적에게 보이지 않습니다. 숨은 채 첫 공격을 하면 기습이 되어 피해 1.5배, 회피·반격이 없습니다. 숲·산을 벗어나면 모습이 드러납니다.</p>
@@ -125,6 +160,7 @@
     <p class="big" id="rBig"></p>
     <p id="rMsg"></p>
     <p class="hist" id="rHist"></p>
+    <p class="hist gain" id="rGain" hidden></p>
     <p class="hist" id="rFlow" hidden></p>
     <div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button type="button" id="rNext" hidden>다음 전투</button>
@@ -139,5 +175,27 @@
     <div class="pt" id="dlgPt"></div>
     <div><div class="nn" id="dlgName"></div><p class="tx" id="dlgTx"></p></div>
     <div class="ft"><span id="dlgPos"></span><span><button type="button" id="dlgSkip">건너뛰기</button> <button type="button" id="dlgNext">다음 ▶</button></span></div>
+  </div>
+</div>
+
+<div class="ov" id="slots" hidden>
+  <div class="box">
+    <h2 id="slTitle">불러오기</h2>
+    <div id="slotList"></div>
+    <p class="sub" id="slMsg"></p>
+    <div id="slCode" hidden>
+      <p class="sub" id="slCodeLbl"></p>
+      <textarea id="slCodeTx" rows="4" spellcheck="false"></textarea>
+      <div class="row2"><button type="button" id="slCodeGo" hidden>가져오기</button><button type="button" id="slCodeCopy" hidden>복사</button></div>
+    </div>
+    <div class="row2"><button type="button" class="ghost" id="slImport">저장 코드 가져오기</button><button type="button" class="ghost" id="slClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="ov" id="camp" hidden>
+  <div class="box">
+    <h2>진영 정보</h2>
+    <div id="campBody"></div>
+    <div class="row2"><button type="button" class="ghost" id="campClose">닫기</button></div>
   </div>
 </div>

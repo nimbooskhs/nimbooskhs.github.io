@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전쟁의 달인 (1차 테스트판)</title>
-<meta name="claude:search" content="전쟁의 달인 1차 테스트판. 지역과 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치른다. 동아시아의 한국 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
+<title>전쟁의 달인 (2차 테스트판)</title>
+<meta name="claude:search" content="전쟁의 달인 2차 테스트판. 호국무사를 만들어 한국사의 위인들과 함께 전투를 치르고 레벨을 올린다. 한국사 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
 <style>
 :root{--ink:#14161c;--panel:#1d2028;--line:#2c313c;--text:#ebe6d6;--dim:#a19e8c;--blue:#4a82d4;--yellow:#e0b030;--red:#d9503f;--green:#6fd08c;--serif:"Noto Serif KR","Batang",serif;--sans:"Gowun Dodum","Malgun Gothic",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
@@ -255,7 +255,8 @@ html{-webkit-text-size-adjust:100%}
   .tl,.pills{display:contents}
   h1{font-size:21px;grid-column:1;grid-row:1}
   #sub{grid-column:1;grid-row:2;font-size:12.5px;margin:0}
-  #bBack{grid-column:2;grid-row:1;justify-self:end;padding:5px 10px;font-size:13px}
+  .pbtns{grid-column:2;grid-row:1;justify-self:end;display:flex;gap:6px}
+  #bBack{padding:5px 10px;font-size:13px}
   #turn{grid-column:2;grid-row:2;justify-self:end;padding:3px 10px;font-size:12.5px}
   #mor{grid-column:1/-1;grid-row:4;justify-self:start}
   .goalbox{grid-column:1/-1;grid-row:3;margin:4px 0 0}
@@ -298,11 +299,87 @@ html{-webkit-text-size-adjust:100%}
 .tok.hid{opacity:.62}
 .tok.hid .spr{filter:saturate(.55) drop-shadow(0 0 3px #9fe0b0)}
 .hidtag{position:absolute;top:-2%;right:-4%;font-style:normal;font-size:max(9px,calc(2.3 * var(--cu,1cqw)));line-height:1;padding:1px 3px;border-radius:4px;background:#1c3a2a;color:#9fe0b0;border:1px solid #4f8f6a;z-index:3}
+
+.stbtns{display:grid;gap:10px;max-width:320px;margin:20px auto 0}
+.stbtns button{padding:14px;font-size:17px;border-radius:10px}
+.stbtns button:disabled{opacity:.45}
+.homecard{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:720px;margin:12px auto;background:#14161dcc;border:1px solid #5a5f70;border-radius:12px;padding:10px 14px}
+.hcl{display:flex;align-items:center;gap:10px}
+.hcl img.hav{width:54px;height:54px;border-radius:10px;border:2px solid #d8b25a;background:#222}
+.hcl small{display:block;color:var(--dim);margin-top:2px}
+.hcl em{font-style:normal;color:#f0d37a;font-size:13px}
+.hcb{display:flex;gap:6px}
+.hcb button{padding:6px 12px;font-size:13px}
+.crbox{max-width:560px;margin:8px auto;background:#14161dcc;border:1px solid #5a5f70;border-radius:12px;padding:14px;display:grid;gap:10px;text-align:left}
+.crl{display:flex;align-items:center;gap:8px;font-weight:700}
+.crl input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid #5a5f70;background:#0e1016;color:var(--text);font-size:16px}
+.crl .left{margin-left:auto;color:#f0d37a;font-weight:400}
+.looks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.look{padding:0;border:2px solid transparent;border-radius:10px;background:#1b1e27;overflow:hidden;aspect-ratio:1}
+.look img{width:100%;height:100%;display:block}
+.look.on{border-color:#e6c26a;box-shadow:0 0 0 2px #e6c26a55}
+.strow{display:grid;grid-template-columns:3.2em repeat(2,auto) 1fr repeat(2,auto);gap:6px;align-items:center;margin:3px 0}
+.strow b{text-align:center;font-size:18px;color:#f0d37a}
+.strow button{padding:4px 9px;min-width:34px}
+.fine2{font-size:13px;color:var(--dim);margin:0}
+.row2{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #4a4f5e;border-radius:10px;padding:9px 12px;margin:8px 0;background:#13151c}
+.slot .si small{display:block;color:var(--dim);font-size:12px}
+.slot .si em{font-style:normal;color:#f0d37a}
+.slot .sb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.slot .sb button{padding:6px 10px;font-size:13px}
+#slCodeTx{width:100%;box-sizing:border-box;background:#0e1016;color:var(--text);border:1px solid #5a5f70;border-radius:8px;padding:8px;font-size:12px}
+.cpc{display:flex;gap:12px;align-items:center}
+.cpc img{width:72px;height:72px;border-radius:12px;border:2px solid #d8b25a}
+.cpc em{font-style:normal;color:#f0d37a;font-size:13px}
+.xpbar{height:6px;background:#2a2f3b;border-radius:4px;overflow:hidden;margin:6px 0 3px;width:180px}
+.xpbar u{display:block;height:100%;background:#7aa6e8}
+.plist{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
+.plist li{display:flex;gap:10px;align-items:center}
+.plist img{width:42px;height:42px;border-radius:8px;border:1px solid #5a5f70}
+.plist small{display:block;color:var(--dim);font-size:12px}
+.hist.gain{color:#f0d37a;border:1px solid #6a5a2a;border-radius:8px;padding:8px 10px;white-space:pre-line;text-align:left}
+#bSave{padding:5px 10px;font-size:13px}
+.pbtns{display:flex;gap:6px;justify-content:flex-end}
 .goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
 </style>
 </head>
 <body>
-<section class="view scr" id="vTitle">
+<section class="view scr" id="vStart">
+  <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="700" fill="url(#sky)"/><path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z" fill="#0c0a0e"/></svg>
+  <div class="heroin">
+    <div class="seal" aria-hidden="true">戰</div>
+    <h1 class="gt">전쟁의 달인</h1>
+    <p class="ver">2차 테스트판</p>
+    <p class="lead">호국무사가 되어 한국사의 위인들과 함께 전장을 누빕니다.</p>
+    <div class="stbtns">
+      <button type="button" class="cta" id="stNew">새 게임</button>
+      <button type="button" id="stLoad">이어하기</button>
+      <button type="button" class="ghost" id="stCode">저장 코드로 불러오기</button>
+    </div>
+  </div>
+</section>
+
+<section class="view scr" id="vCreate" hidden>
+  <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="700" fill="url(#sky)"/><path d="M0 560 L120 470 L230 540 L360 450 L470 540 L560 500 L700 580 L820 490 L930 560 L1050 480 L1200 560 V700 H0Z" fill="url(#m2)"/><path d="M0 640 L80 600 L150 630 L260 585 L340 625 L430 600 L520 640 L640 595 L740 630 L860 590 L960 630 L1080 600 L1200 640 V700 H0Z" fill="#0c0a0e"/></svg>
+  <div class="heroin mid">
+    <div class="nav"><button type="button" class="ghost" id="crBack">← 처음으로</button></div>
+    <h2 class="mt">호국무사 만들기</h2>
+    <p class="lead">위인들과 함께 시대를 건너는 주인공입니다. 모습과 이름을 정하고 능력치 60점을 나누어 주세요.</p>
+    <div class="crbox">
+      <label class="crl">이름 <input id="crName" maxlength="6" placeholder="이름 (6자까지)" autocomplete="off"></label>
+      <div class="crl">모습</div>
+      <div class="looks" id="crLooks"></div>
+      <div class="crl">능력치 <span class="left">남은 점수 <b id="crLeft">60</b></span> <button type="button" class="ghost" id="crReset">처음으로</button></div>
+      <div id="crStats"></div>
+      <p class="sub" id="crPrev"></p>
+      <p class="fine2">병종은 <b>호국무사</b>(만능형): 사거리 1~2, 병종 상성 없음, 회복계·화계를 씁니다. 전투를 치를수록 레벨이 오르고 능력치가 자랍니다.</p>
+      <button type="button" class="cta" id="crGo" disabled>이 모습으로 시작</button>
+    </div>
+  </div>
+</section>
+
+<section class="view scr" id="vTitle" hidden>
   <svg class="bgart" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d14"/><stop offset=".55" stop-color="#2a1d22"/><stop offset="1" stop-color="#6a3b2a"/></linearGradient>
@@ -324,14 +401,14 @@ html{-webkit-text-size-adjust:100%}
   <div class="heroin">
     <div class="seal" aria-hidden="true">戰</div>
     <h1 class="gt">전쟁의 달인</h1>
-    <p class="ver">1차 테스트판</p>
-    <p class="lead">지역, 나라를 고르고 그 나라의 역사 속 전투를 차례대로 치릅니다.</p>
+    <p class="ver">2차 테스트판</p>
+    <div class="homecard"><div class="hcl" id="homeCard"></div>
+      <div class="hcb"><button type="button" class="ghost" id="hCamp">진영 정보</button><button type="button" class="ghost" id="hSave">저장</button><button type="button" class="ghost" id="hLoad">불러오기</button></div></div>
     <h2 class="sec">지역 선택</h2>
     <div class="mgrid" id="rGrid"></div>
-    <p class="note2">신장수 만들기는 한국·중국 전투를 모두 클리어하면 열립니다 (준비 중)</p>
     <div class="fine">
       <label><input type="checkbox" id="openAll"> 모든 전투 열어 두기 (시험용)</label>
-      <button type="button" class="ghost" id="resetSave">기록 지우기</button>
+      <button type="button" class="ghost" id="toStart">처음 화면으로</button>
     </div>
   </div>
 </section>
@@ -362,7 +439,7 @@ html{-webkit-text-size-adjust:100%}
     <p id="sub"></p>
     <details class="goalbox" id="goalbox"><summary>승리·패배 조건</summary><p class="goal2" id="goal"></p></details>
   </div>
-  <div class="pills"><button type="button" class="ghost" id="bBack">← 전투 목록</button><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
+  <div class="pills"><div class="pbtns"><button type="button" class="ghost" id="bSave">저장</button><button type="button" class="ghost" id="bBack">← 전투 목록</button></div><div id="turn" class="turn"></div><div id="mor" class="mor" hidden></div></div>
 </header>
 
 <main class="wrap">
@@ -402,6 +479,7 @@ html{-webkit-text-size-adjust:100%}
       <p>공격할 때마다 확률로 치명타(1.5배), 상대의 회피(피해 0), 막기(피해 절반)가 나옵니다. 책략은 회피와 막기를 무시합니다.</p>
       <p>대하(큰 강·바다)에 들어간 보병·궁병·기병·책사는 자동으로 배를 탑니다. 배에서는 지형 방어가 없고 이동이 느립니다. 육지에 오르면 원래대로 돌아옵니다. 전함은 대하와 여울에서만 움직입니다.</p>
       <p>마을·요새·성채에 서 있으면 턴이 시작될 때 병력과 기력이 각각 10%·15%·20%씩 회복됩니다(적군도 같습니다). 요새는 방어 +2, 성채는 방어 +3입니다.</p>
+      <p>주인공 호국무사가 쓰러지면 패배합니다. 공격·처치·책략으로 경험치를 얻고 100이 모이면 레벨이 오릅니다(최대 99). 승리하면 참전한 아군이 경험치 40을 더 얻고, 처음 클리어할 때는 주인공의 능력치가 오르고 그 전투의 위인이 동료가 됩니다. 적의 레벨은 아군 평균보다 조금 높게(적 장수는 더 높게) 맞춰집니다.</p>
       <p>적 부대 바로 옆 칸(상하좌우)에 들어서면 그 칸에서 이동이 멈춥니다(통제 구역). 이미 적 옆에 있던 부대는 자유롭게 빠져나갈 수 있고, 숨은 복병은 통제 구역을 만들지 않습니다. 좁은 길목은 부대 하나로도 막을 수 있습니다.</p>
       <p>맵이 넓은 전투는 화면을 밀어서(PC는 마우스로 끌어서) 움직입니다. 오른쪽 위 미니맵의 흰 네모가 지금 보는 곳이고, 미니맵을 누르면 그곳으로 이동합니다. 푸른 점이 아군, 붉은 점이 적군입니다.</p>
       <p>복병은 숲·산에 숨어 적에게 보이지 않습니다. 숨은 채 첫 공격을 하면 기습이 되어 피해 1.5배, 회피·반격이 없습니다. 숲·산을 벗어나면 모습이 드러납니다.</p>
@@ -429,6 +507,7 @@ html{-webkit-text-size-adjust:100%}
     <p class="big" id="rBig"></p>
     <p id="rMsg"></p>
     <p class="hist" id="rHist"></p>
+    <p class="hist gain" id="rGain" hidden></p>
     <p class="hist" id="rFlow" hidden></p>
     <div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button type="button" id="rNext" hidden>다음 전투</button>
@@ -446,11 +525,33 @@ html{-webkit-text-size-adjust:100%}
   </div>
 </div>
 
+<div class="ov" id="slots" hidden>
+  <div class="box">
+    <h2 id="slTitle">불러오기</h2>
+    <div id="slotList"></div>
+    <p class="sub" id="slMsg"></p>
+    <div id="slCode" hidden>
+      <p class="sub" id="slCodeLbl"></p>
+      <textarea id="slCodeTx" rows="4" spellcheck="false"></textarea>
+      <div class="row2"><button type="button" id="slCodeGo" hidden>가져오기</button><button type="button" id="slCodeCopy" hidden>복사</button></div>
+    </div>
+    <div class="row2"><button type="button" class="ghost" id="slImport">저장 코드 가져오기</button><button type="button" class="ghost" id="slClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="ov" id="camp" hidden>
+  <div class="box">
+    <h2>진영 정보</h2>
+    <div id="campBody"></div>
+    <div class="row2"><button type="button" class="ghost" id="campClose">닫기</button></div>
+  </div>
+</div>
+
 <script>
 (() => {
 /* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
-const FAC = { sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군' };
-const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함' };
+const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군' };
+const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함', gm:'호국무사' };
 // 5능력치 [통솔, 무력, 지력, 민첩, 행운]. n 보통, e 정예, w 지친 병사
 const Q = {
   n: { inf:[64,62,25,45,30], arc:[50,62,30,55,30], cav:[60,64,30,60,30], sag:[45,35,72,55,35], nav:[58,58,30,45,30] },
@@ -503,9 +604,10 @@ const H = {
 const PORT_IDS = Object.keys(H);
 
 let _n = 0;
+const QLV = { n: 10, e: 18, w: 6 };
 const tr = (team, fac, cls, x, y, q = 'n', o = {}) =>
-  ({ id: 't' + (++_n), name: (o.nm || FAC[fac] + ' ' + (cls === 'sag' ? '군사' : CN[cls])), fac, team, cls, st: Q[q][cls], x, y, ...o });
-const hr = (team, id, x, y, o = {}) => ({ id, ...H[id], team, x, y, ...o });
+  ({ id: 't' + (++_n), name: (o.nm || FAC[fac] + ' ' + (cls === 'sag' ? '군사' : CN[cls])), fac, team, cls, st: Q[q][cls], x, y, lv0: QLV[q], ...o });
+const hr = (team, id, x, y, o = {}) => ({ id, ...H[id], team, x, y, lv0: 20, ...o });
 const P = (...a) => tr('p', ...a);
 const E = (...a) => tr('e', ...a);
 const HOLD = (aggro = 0, until = 99) => ({ hold: true, holdUntil: until, aggro });
@@ -515,6 +617,7 @@ const BATTLES = {};
 
 /* ---------- 고구려 1: 살수대첩 (612) ---------- */
 BATTLES.gog_salsu = {
+  join: ['ejm'], lvRange: [1, 99],
   id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
   map: [
     "V.F....F..R.",
@@ -622,6 +725,7 @@ BATTLES.gog_pyeongyang = {
 
 /* ---------- 백제 1: 평양성 (371) ---------- */
 BATTLES.bae_pyeongyang = {
+  join: ['gch'],
   id: 'bae_pyeongyang', nation: 'bae', title: '평양성 전투', year: '371년', side: { p: '백제', e: '고구려' },
   map: [
     "..XXXXXXXX..",
@@ -724,6 +828,7 @@ BATTLES.bae_baekgang = {
 
 /* ---------- 신라 1: 관산성 (554) ---------- */
 BATTLES.sil_gwansan = {
+  join: ['kmr'],
   id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
   map: [
     "MMMF....FMMM",
@@ -1154,7 +1259,8 @@ const CLS = {
   arc: { n:'궁병', min:2, max:2, mov:4, defB:0 },
   cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
   sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
-  nav: { n:'전함', min:1, max:2, mov:5, defB:1 }
+  nav: { n:'전함', min:1, max:2, mov:5, defB:1 },
+  gm:  { n:'호국무사', min:1, max:2, mov:4, defB:0, spells:['heal','fire'], mpK:.3 }
 };
 const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
 const NO = 99;
@@ -1173,7 +1279,12 @@ const TERR = {
   'R': { n:'요새',   def:2, heal:.15, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
   'C': { n:'성채',   def:3, heal:.20, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
 };
+for (const k of Object.keys(TERR)) TERR[k].cost.gm = TERR[k].cost.inf;
 const HIDE_T = ['F', 'M'];
+const GROW = 0.35, LV_MAX = 99, XP_PER_LV = 100;
+const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));
+const canCast = u => u.cls === 'sag' || !!(CLS[u.cls] && CLS[u.cls].spells);
+const spellsOf = u => u.cls === 'sag' ? SPELLS : SPELLS.filter(s => (CLS[u.cls].spells || []).includes(s.id));
 const KIND = {
   last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
   divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
@@ -1213,16 +1324,25 @@ const pct = v => Math.min(25, Math.round(v * 0.25));
 const onBoat = (u, x = u.x, y = u.y) => u.cls !== 'nav' && MAP[y][x] === 'B';
 const SAVE_KEY = 'krhist.v1';
 
-function derive(src) {
-  const u = { ...src };
-  const [tong, mu, ji, min, haeng] = u.st, c = CLS[u.cls];
-  u.maxHp = Math.round(tong * 0.5); u.hp = u.maxHp;
+// 레벨에 따른 실제 능력치: st는 기준 레벨(lv0)일 때의 값이고, 레벨이 오를수록 GROW씩 자란다.
+function effSt(u) {
+  const lv = u.lv || u.lv0 || 1, d = (lv - (u.lv0 || 1)) * GROW;
+  return u.st.map(v => clampSt(v + d));
+}
+function calcStats(u) {
+  const [tong, mu, ji, min, haeng] = effSt(u), c = CLS[u.cls];
+  u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5));
   u.atk = Math.round(mu * 0.18);
   u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
   u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
   u.int = ji;
-  u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : 0; u.mp = u.mpMax;
+  u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : (c.mpK ? Math.round(ji * c.mpK) : 0);
   u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0)); u.dodge = pct(min); u.block = pct(tong);
+}
+function derive(src) {
+  const u = { ...src };
+  calcStats(u);
+  u.hp = u.maxHp; u.mp = u.mpMax;
   u.done = false; u.hurt = false; u.fell = false;
   u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;
@@ -1403,6 +1523,135 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function setTile(x, y, ch) { MAP[y][x] = ch; buildTerrain(); }
 
+/* =====================  주인공·레벨·저장  ===================== */
+const SLOT_N = 3, SLOT_K = 'krhist.v2.slot', META_K = 'krhist.v2.meta';
+const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 6;
+const CLEAR_BONUS = [1, 1, 1, 1, 1], WIN_XP = 40;
+const STAT_NAMES = ['통솔', '무력', '지력', '민첩', '행운'];
+let GAME = null;
+let META = { openAll: false };
+try { const m = JSON.parse(localStorage.getItem(META_K)); if (m) META = { ...META, ...m }; } catch (e) {}
+function saveMeta() { try { localStorage.setItem(META_K, JSON.stringify(META)); } catch (e) {} }
+
+function makeGame(name, look, alloc) {
+  return { v: 2, name, look, pc: { lv: 1, xp: 0, base: alloc.map(a => PC_BASE + a), bonus: [0, 0, 0, 0, 0] }, party: {}, cleared: {}, battle: null, slot: 0 };
+}
+const pcStats = g => g.pc.base.map((v, i) => v + g.pc.bonus[i]);
+function pcUnit() {
+  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sprite: 'hero', team: 'p',
+    st: pcStats(GAME), lv: GAME.pc.lv, lv0: 1, xp: GAME.pc.xp, look: GAME.look };
+}
+// 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균
+function partyAvgLv() {
+  const lvs = [GAME.pc.lv, ...Object.values(GAME.party).map(p => p.lv)];
+  return Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length);
+}
+const clampLv = (v, lo = 1, hi = LV_MAX) => Math.max(lo, Math.min(hi, v));
+
+// 전투 시작 때 부대에 레벨을 붙인다: 아군 평균 +2~4(적 장수 +4~6), 전투별 하한·상한 안에서
+function prepareUnits(units) {
+  const avg = partyAvgLv(), [lo, hi] = BATTLE.lvRange || [1, 99];
+  const taken = new Set(units.filter(u => u.team === 'p').map(u => u.id));
+  const extra = [pcUnit()];
+  for (const id of Object.keys(GAME.party)) if (H[id] && !taken.has(id)) extra.push({ id, ...H[id], team: 'p', lv0: 20, lv: GAME.party[id].lv, xp: GAME.party[id].xp, party: true });
+  // 시작 위치: 아군이 모인 곳 가까운 빈 칸 가운데, 적에게서 가장 먼 칸
+  const base = units.filter(u => u.team === 'p' && !u.res && !u.amb);
+  const foes = units.filter(u => u.team === 'e' && !u.res);
+  const cx = Math.round(base.reduce((a, u) => a + u.x, 0) / Math.max(1, base.length)), cy = Math.round(base.reduce((a, u) => a + u.y, 0) / Math.max(1, base.length));
+  const used = new Set(units.filter(u => !u.res).map(u => u.x + ',' + u.y));
+  const cand = [];
+  const q = [[cx, cy, 0]], seen = new Set([cx + ',' + cy]);
+  while (q.length) {
+    const [x, y, d] = q.shift();
+    if (d > 6) continue;
+    if (!used.has(x + ',' + y) && costOf('gm', x, y) < NO && !HIDE_T.includes(MAP[y][x]) && MAP[y][x] !== 'B') {
+      const near = foes.length ? Math.min(...foes.map(e => Math.abs(e.x - x) + Math.abs(e.y - y))) : 9;
+      cand.push({ x, y, sc: Math.min(near, 12) * 2 - d });
+    }
+    for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (inb(nx, ny) && !seen.has(k) && costOf('gm', nx, ny) < NO) { seen.add(k); q.push([nx, ny, d + 1]); } }
+  }
+  cand.sort((p, r) => r.sc - p.sc);
+  const anchor = base.find(u => u.leader) || base[0] || { x: 0, y: 0 };
+  extra.forEach((u, i) => { const p = cand[i] || { x: anchor.x, y: anchor.y }; u.x = p.x; u.y = p.y; });
+  units.push(...extra);
+  units.forEach((u, i) => {
+    if (u.pc || u.party) return;
+    if (u.team === 'p') {
+      if (H[u.id]) { u.lv = clampLv(avg + 2); u.xp = 0; } else u.lv = clampLv(avg);
+    } else {
+      const add = H[u.id] ? 4 + (i * 7) % 3 : 2 + (i * 7) % 3;
+      u.lv = clampLv(avg + add, lo, hi);
+    }
+  });
+  units.forEach(u => { u.lvStart = u.lv; });
+  return units;
+}
+
+/* ---------- 경험치 ---------- */
+function gainExp(u, amt) {
+  if (!GAME || !S || u.xp === undefined || u.team !== 'p' || amt <= 0) return;
+  S.gain[u.id] = (S.gain[u.id] || 0) + amt;
+  if (u.lv >= LV_MAX) return;
+  u.xp += amt;
+  while (u.xp >= XP_PER_LV && u.lv < LV_MAX) {
+    u.xp -= XP_PER_LV; u.lv++;
+    const mh = u.maxHp, mm = u.mpMax;
+    calcStats(u); u.hp += u.maxHp - mh; u.mp += u.mpMax - mm;
+    pop(u.x, u.y, 'Lv ' + u.lv + '!', 'heal');
+    addLog(`${u.name}의 레벨이 ${u.lv}(으)로 올랐다`);
+  }
+  if (u.lv >= LV_MAX) u.xp = 0;
+}
+const lvDiff = (a, d) => Math.max(-6, Math.min(10, (d.lv || a.lv || 1) - (a.lv || 1)));
+const hitExp = (a, d) => Math.max(3, Math.round(8 + lvDiff(a, d) * 1.5));
+const killExp = (a, d) => Math.round(Math.max(15, 30 + lvDiff(a, d) * 3) * (d.leader ? 2 : 1));
+
+/* ---------- 전투 결과를 진행 기록에 반영 ---------- */
+function commitWin() {
+  const first = !GAME.cleared[BATTLE.id];
+  const rows = [];
+  for (const u of S.units) {
+    if (u.team !== 'p' || u.xp === undefined) continue;
+    gainExp(u, WIN_XP);
+    rows.push({ name: u.name, from: u.lvStart, to: u.lv, gain: S.gain[u.id] || 0, pc: !!u.pc });
+    if (u.pc) { GAME.pc.lv = u.lv; GAME.pc.xp = u.xp; }
+    else if (GAME.party[u.id]) { GAME.party[u.id].lv = u.lv; GAME.party[u.id].xp = u.xp; }
+  }
+  const joins = [];
+  if (first) {
+    GAME.pc.bonus = GAME.pc.bonus.map((v, i) => v + CLEAR_BONUS[i]);
+    const avg = partyAvgLv();
+    for (const id of BATTLE.join || []) if (H[id] && !GAME.party[id]) { GAME.party[id] = { lv: clampLv(avg + 2), xp: 0 }; joins.push(H[id].name); }
+  }
+  GAME.cleared[BATTLE.id] = true; GAME.battle = null;
+  autosave();
+  return { rows, bonus: first ? CLEAR_BONUS : null, joins };
+}
+
+/* ---------- 저장 ---------- */
+const slotKey = i => SLOT_K + i;
+function readSlot(i) { try { const g = JSON.parse(localStorage.getItem(slotKey(i))); return g && g.v === 2 && g.pc ? g : null; } catch (e) { return null; } }
+function writeSlot(i, g) {
+  g.slot = i; g.savedAt = Date.now();
+  try { localStorage.setItem(slotKey(i), JSON.stringify(g)); return true; } catch (e) { return false; }
+}
+function deleteSlot(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} }
+function autosave() { if (GAME && GAME.slot) writeSlot(GAME.slot, GAME); }
+function exportCode(g) { return 'JW2:' + btoa(unescape(encodeURIComponent(JSON.stringify(g)))); }
+function importCode(str) {
+  try {
+    const t = String(str || '').trim();
+    if (!t.startsWith('JW2:')) return null;
+    const g = JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+    if (!g || g.v !== 2 || !g.pc || !Array.isArray(g.pc.base) || g.pc.base.length !== 5) return null;
+    return g;
+  } catch (e) { return null; }
+}
+function snapshotBattle() {
+  return { id: BATTLE.id, turn: S.turn, map: MAP.map(r => r.join('')), mor: S.mor, cleared: S.cleared, escaped: S.escaped, log: S.log.slice(0, 30), fired: [...S.fired], units: S.units.map(u => ({ ...u })), gain: S.gain };
+}
+function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
+
   /* =====================  전투 규칙  ===================== */
   // ZOC(통제 구역): 보이는 적 바로 옆 칸에 들어서면 그 칸에서 이동이 멈춘다.
   function inZoc(u, x, y) {
@@ -1500,6 +1749,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     pop(d.x, d.y, (sur ? '기습 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
     addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     afterDamage(d);
+    if (a.team === 'p') gainExp(a, d.hp <= 0 ? killExp(a, d) : counter ? Math.ceil(hitExp(a, d) / 2) : hitExp(a, d));
   }
   function combat(a, d) {
     const sur = !!a.surp;
@@ -1527,6 +1777,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       t.hp = Math.min(t.maxHp, t.hp + amt);
       pop(t.x, t.y, '+' + (t.hp - before), 'heal');
       addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
+      if (t.hp > before) gainExp(u, 8);
     } else {
       const onForest = sp.id === 'fire' && MAP[t.y][t.x] === 'F';
       const dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) - t.def * 0.4));
@@ -1534,6 +1785,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       pop(t.x, t.y, sp.n + ' -' + dm, 'spl');
       addLog(`${u.name}의 ${sp.n}. ${t.name}에게 ${dm} 피해`);
       afterDamage(t);
+      gainExp(u, t.hp <= 0 ? killExp(u, t) : 10);
       if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
     }
     u.done = true; u.hid = false; u.surp = false;
@@ -1570,6 +1822,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   const pendingOf = team => S.units.some(u => u.team === team && u.res && u.at && !u.esc);
   function checkEnd() {
     if (S.over) return true;
+    const pcu = S.units.find(u => u.pc);
+    if (pcu && pcu.hp <= 0) { finish(false, `${pcu.name}이(가) 쓰러졌습니다.`); return true; }
     const pl = S.units.find(u => u.team === 'p' && u.leader);
     if (pl && pl.hp <= 0) { finish(false, `${pl.name}이(가) 쓰러졌습니다.`); return true; }
     if (!S.units.some(u => u.team === 'p' && alive(u)) && !pendingOf('p')) { finish(false, `${BATTLE.side.p}군이 전멸했습니다.`); return true; }
@@ -1632,12 +1886,17 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     $('rMsg').textContent = msg;
     $('rHist').textContent = BATTLE.history || (st.history || '');
     const fl = $('rFlow');
-    let flow = '';
+    let flow = '', gainTx = '';
     if (win) {
-      markCleared(BATTLE.id);
+      const cw = commitWin();
+      const gl = cw.rows.map(x => `${x.name}  Lv ${x.from}${x.to > x.from ? ' → ' + x.to : ''}  (경험치 +${x.gain})`);
+      if (cw.bonus) gl.push(`클리어 보너스: ${GAME.name}의 통솔·무력·지력·민첩·행운이 각각 +${cw.bonus[0]}`);
+      for (const j of cw.joins) gl.push(`${j}의 넋이 호국의 조상이 되어 ${GAME.name}에게 깃들었다. (동료 합류)`);
+      gainTx = gl.join('\n');
       flow = st.after || '';
       if (!next) flow += (flow ? '\n\n' : '') + (NATION_STORY[nat.id].done || '');
     }
+    $('rGain').hidden = !gainTx; $('rGain').textContent = gainTx;
     fl.hidden = !flow; fl.textContent = flow; fl.style.whiteSpace = 'pre-line';
     $('rNext').hidden = !(win && next);
     $('rNext').dataset.id = next || '';
@@ -1736,7 +1995,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     endUnit();
   }
   function openSpell() {
-    if (!S.sel || S.busy || S.over || S.sel.cls !== 'sag') return;
+    if (!S.sel || S.busy || S.over || !canCast(S.sel)) return;
     if (S.mode !== 'selected' && S.mode !== 'acting') return;
     S.prev = S.mode; S.mode = 'spell'; S.spell = null; S.spellTargets = [];
     S.moveTiles = new Map(); S.targets = [];
@@ -1934,10 +2193,10 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const kind = u.kind ? KIND[u.kind] : null;
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
-    const portrait = H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
-    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
+    const portrait = u.pc ? `<img class="p" src="assets/portraits/pc${u.look}.svg" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
+    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${u.lv ? 'Lv ' + u.lv + (u.xp !== undefined && u.team === 'p' ? ' (' + u.xp + '/' + XP_PER_LV + ')' : '') + ' · ' : ''}${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
-<dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
+<dl class="st"><div><dt>통솔</dt><dd>${effSt(u)[0]}</dd></div><div><dt>무력</dt><dd>${effSt(u)[1]}</dd></div><div><dt>지력</dt><dd>${effSt(u)[2]}</dd></div><div><dt>민첩</dt><dd>${effSt(u)[3]}</dd></div><div><dt>행운</dt><dd>${effSt(u)[4]}</dd></div></dl>
 <p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hid ? '<p class="note">복병: 숲·산에 숨어 적에게 보이지 않습니다. 첫 공격은 기습(피해 1.5배, 반격 없음)입니다.</p>' : u.surp ? '<p class="note">기습 준비: 첫 공격은 피해 1.5배, 반격 없음.</p>' : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
@@ -1958,7 +2217,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function spellMenuHtml() {
     const u = S.sel;
-    return SPELLS.map(sp => {
+    return spellsOf(u).map(sp => {
       const ok = u.mp >= sp.mp, has = ok && spellTargets(u, sp).length > 0;
       return `<button type="button" data-sp="${sp.id}" class="${S.spell === sp.id ? 'on' : ''}" ${has ? '' : 'disabled'}><span><b>${sp.n}</b> <small>${sp.where}</small></span><small>기력 ${sp.mp}${ok ? '' : ' (부족)'}</small></button>`;
     }).join('');
@@ -2065,7 +2324,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const pl = S.phase === 'player' && !S.busy && !S.over;
     const act = pl && S.sel && (S.mode === 'selected' || S.mode === 'acting');
     bWait.disabled = !act;
-    bSpell.disabled = !(act && S.sel.cls === 'sag');
+    bSpell.disabled = !(act && canCast(S.sel));
     bUndo.disabled = !(pl && S.sel);
     bEnd.disabled = !pl;
     updateMenu();
@@ -2076,7 +2335,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     if (!ok) { m.hidden = true; return; }
     const u = S.sel;
     m.innerHTML = (S.targets.length ? '<p>붉은 칸의 적을 눌러 공격</p>' : '')
-      + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
+      + '<div class="r"><button type="button" data-a="wait">대기</button>' + (canCast(u) ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
     m.hidden = false;
     const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
     if (!(bw > 0 && bh > 0 && mw > 0)) { m.style.left = '4px'; m.style.top = '0px'; return; }
@@ -2120,17 +2379,18 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   /* =====================  전투 시작과 화면 전환  ===================== */
   function loadBattle(id) {
     BATTLE = BATTLES[id];
-    UNITS = buildUnits(BATTLE);
+    if (!GAME) { GAME = defaultGame(); SAVE = GAME; }
     H_ = BATTLE.map.length; W = BATTLE.map[0].length;
     for (let y = 0; y < H_; y++) MAP[y] = BATTLE.map[y].split('');
     MAP.length = H_;
+    UNITS = prepareUnits(buildUnits(BATTLE));
     buildTerrain();
     S = {
       units: UNITS.map(derive),
       turn: 1, phase: 'player', mode: 'idle',
       sel: null, orig: null, inspect: null, prev: null,
       moveTiles: new Map(), targets: [], spell: null, spellTargets: [],
-      mor: { p: 0, e: 0 }, cleared: 0, escaped: 0, busy: false, over: false, log: [], pend: [], fired: new Set()
+      mor: { p: 0, e: 0 }, gain: {}, cleared: 0, escaped: 0, busy: false, over: false, log: [], pend: [], fired: new Set()
     };
     resultEl.hidden = true; dlgEl.hidden = true;
     fxEl.innerHTML = '';
@@ -2149,24 +2409,26 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function addLog(t) { S.log.unshift(t); if (S.log.length > 30) S.log.pop(); }
 
-  /* ---------- 저장 ---------- */
-  let SAVE = { cleared: {}, openAll: false };
-  function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.cleared) SAVE = s; } catch (e) {} }
-  function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
-  function markCleared(id) { SAVE.cleared[id] = true; writeSave(); }
-  const isOpen = (nat, i) => SAVE.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
+  /* ---------- 진행 기록: 주인공·레벨·저장은 game.js ---------- */
+  let SAVE = defaultGame();
+  const isOpen = (nat, i) => META.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
 
   /* ---------- 화면 ---------- */
-  const VIEWS = ['vTitle', 'vMenu', 'vNation', 'vBattle'];
+  const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
   const REGIONS = [
-    { id: 'ea', glyph: '東', name: '동아시아', desc: '한국 · 중국 · 일본', ready: true, color: '#d8b25a', children: [
-      { id: 'kr', glyph: '韓', name: '한국', desc: '고구려 · 백제 · 신라', ready: true, color: '#d8b25a' },
-      { id: 'cn', glyph: '中', name: '중국', desc: '', ready: false },
-      { id: 'jp', glyph: '日', name: '일본', desc: '', ready: false }
-    ] },
+    { id: 'kr', glyph: '韓', name: '한국사', desc: '고구려 · 백제 · 신라 · 남북국 · 고려 · 조선', ready: true, color: '#d8b25a' },
+    { id: 'ea', glyph: '東', name: '동아시아', desc: '중국 · 일본 (준비 중)', ready: false },
     { id: 'as', glyph: '亞', name: '아시아', desc: '추후 세분화', ready: false },
     { id: 'eu', glyph: '歐', name: '유럽', desc: '추후 세분화', ready: false }
+  ];
+  const ERAS = [
+    { id: 'gog', glyph: '麗', name: '고구려', nation: 'gog' },
+    { id: 'bae', glyph: '濟', name: '백제', nation: 'bae' },
+    { id: 'sil', glyph: '羅', name: '신라', nation: 'sil' },
+    { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
+    { id: 'gr', glyph: '高', name: '고려', color: '#8a8f9c' },
+    { id: 'js', glyph: '朝', name: '조선', color: '#8a8f9c' }
   ];
   const cardsHtml = items => items.map((it, i) => `<button type="button" class="mcard ${it.ready ? '' : 'off'}" data-i="${i}" ${it.ready ? '' : 'disabled'} style="--c:${it.color || '#8a8f9c'}"><span class="gl">${it.glyph}</span><span><b>${it.name}</b>${it.desc ? `<small>${it.desc}</small>` : ''}${it.pr ? `<em class="pr">${it.pr}</em>` : ''}</span>${it.ready ? (it.badge ? `<span class="rdy">${it.badge}</span>` : '') : '<span class="soonb">준비 중</span>'}</button>`).join('');
   let menuItems = [], menuPick = null, menuBack = null;
@@ -2176,20 +2438,29 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     menuItems = o.items; menuPick = o.pick; menuBack = o.back;
     $('mGrid').innerHTML = cardsHtml(o.items);
   }
+  const looksSrc = n => `assets/portraits/pc${n}.svg`;
+  const natDone = id => { const n = NATIONS.find(x => x.id === id); return n.battles.every(b => SAVE.cleared[b]); };
+  function eraOpen(i) { return META.openAll || i === 0 || (ERAS[i - 1].nation && natDone(ERAS[i - 1].nation)); }
+  function showStart() {
+    view('vStart');
+    const any = [1, 2, 3].some(i => readSlot(i));
+    $('stLoad').disabled = !any;
+  }
   function showTitle() {
     view('vTitle');
     $('rGrid').innerHTML = cardsHtml(REGIONS.map(r => ({ ...r, badge: r.ready ? '플레이 가능' : '' })));
-    $('openAll').checked = !!SAVE.openAll;
-  }
-  function showRegion(r) {
-    showMenu({ title: r.name, sub: '나라를 골라 주세요. 지금은 한국만 일부 플레이할 수 있습니다.', crumb: '전쟁의 달인 › ' + r.name, items: r.children.map(c => ({ ...c, badge: c.ready ? '플레이 가능' : '' })),
-      pick: c => { if (c.id === 'kr') showKorea(); }, back: showTitle });
+    $('openAll').checked = !!META.openAll;
+    const g = SAVE, n = Object.keys(g.cleared).filter(k => g.cleared[k]).length;
+    $('homeCard').innerHTML = `<img class="hav" src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>Lv ${g.pc.lv}</em><small>동료 ${Object.keys(g.party).length}명 · 클리어 ${n}전투${g.slot ? ' · 슬롯 ' + g.slot : ' · (저장 안 됨)'}</small></div>`;
   }
   function showKorea() {
-    const gl = { gog: '麗', bae: '濟', sil: '羅' };
-    showMenu({ title: '한국', sub: '어느 나라의 역사 속 전투를 치를까요? 나라마다 세 전투가 시대 순서대로 이어집니다.', crumb: '전쟁의 달인 › 동아시아 › 한국',
-      items: NATIONS.map(n => ({ glyph: gl[n.id], name: n.name, desc: NATION_STORY[n.id].tag, ready: true, color: n.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` })),
-      pick: (_, i) => showNation(NATIONS[i].id, true), back: () => showRegion(REGIONS[0]) });
+    showMenu({ title: '한국사', sub: '시대와 나라를 골라 그 역사 속 전투를 치릅니다. 앞 시대를 모두 클리어하면 다음 시대가 열립니다.', crumb: '전쟁의 달인 › 한국사',
+      items: ERAS.map((e, i) => {
+        if (!e.nation) return { glyph: e.glyph, name: e.name, desc: (e.desc ? e.desc + ' · ' : '') + '준비 중', ready: false, color: e.color };
+        const n = NATIONS.find(x => x.id === e.nation), open = eraOpen(i);
+        return { glyph: e.glyph, name: e.name, desc: open ? NATION_STORY[n.id].tag : '앞 시대를 클리어하면 열립니다', ready: open, color: n.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
+      }),
+      pick: (it, i) => { if (ERAS[i].nation) showNation(ERAS[i].nation, true); }, back: showTitle });
   }
   let curNation = null;
   async function showNation(id, withIntro) {
@@ -2199,7 +2470,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     $('nName').textContent = curNation.name; $('nName').style.color = curNation.color;
     $('nBg').textContent = ns.bg;
     renderBattleList();
-    if (withIntro && ns.intro && !SAVE['seen_' + id]) { SAVE['seen_' + id] = true; writeSave(); await playScene(ns.intro); }
+    if (withIntro && ns.intro && !SAVE['seen_' + id]) { SAVE['seen_' + id] = true; autosave(); await playScene(ns.intro); }
   }
   function renderBattleList() {
     const n = curNation, ns = NATION_STORY[n.id];
@@ -2251,30 +2522,149 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
   if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
   window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
-  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready) showRegion(r); });
+  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready && r.id === 'kr') showKorea(); });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
   $('nBack').addEventListener('click', showKorea);
   $('brGo').addEventListener('click', () => startBattle($('brGo').dataset.id));
   $('brBack').addEventListener('click', () => { $('brief').hidden = true; });
-  const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; showNation(curNation ? curNation.id : 'gog', false); };
+  const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; if (GAME) GAME.battle = null; showNation(curNation ? curNation.id : 'gog', false); };
   $('bBack').addEventListener('click', toList);
   $('rList').addEventListener('click', toList);
   $('rAgain').addEventListener('click', () => { resultEl.hidden = true; startBattle(BATTLE.id); });
   $('rNext').addEventListener('click', () => { resultEl.hidden = true; showBrief($('rNext').dataset.id); });
-  $('openAll').addEventListener('change', ev => { SAVE.openAll = ev.target.checked; writeSave(); });
-  $('resetSave').addEventListener('click', () => { if (confirm('클리어 기록을 모두 지울까요?')) { SAVE = { cleared: {}, openAll: false }; writeSave(); showTitle(); } });
+  $('openAll').addEventListener('change', ev => { META.openAll = ev.target.checked; saveMeta(); });
+  $('toStart').addEventListener('click', showStart);
+
+  /* ---------- 새 게임: 주인공 만들기 ---------- */
+  let cr = { look: 1, alloc: [0, 0, 0, 0, 0] };
+  function showCreate() { cr = { look: 1, alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
+  function renderCreate() {
+    const left = PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0);
+    $('crLooks').innerHTML = Array.from({ length: LOOKS }, (_, i) => `<button type="button" class="look ${cr.look === i + 1 ? 'on' : ''}" data-l="${i + 1}"><img src="${looksSrc(i + 1)}" alt="모습 ${i + 1}"></button>`).join('');
+    $('crStats').innerHTML = STAT_NAMES.map((n, i) => `<div class="strow"><span>${n}</span><button type="button" data-s="${i}" data-d="-5">−5</button><button type="button" data-s="${i}" data-d="-1">−</button><b>${PC_BASE + cr.alloc[i]}</b><button type="button" data-s="${i}" data-d="1">+</button><button type="button" data-s="${i}" data-d="5">+5</button></div>`).join('');
+    $('crLeft').textContent = left;
+    const u = { cls: 'gm', st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);
+    $('crPrev').textContent = `병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax} · 치명타 ${u.crit}% · 회피 ${u.dodge}% · 막기 ${u.block}%`;
+    $('crGo').disabled = left !== 0;
+  }
+  $('crLooks').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { cr.look = +b.dataset.l; renderCreate(); } });
+  $('crStats').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-s]'); if (!b) return;
+    const i = +b.dataset.s, d = +b.dataset.d, used = cr.alloc.reduce((a, c) => a + c, 0);
+    const nv = Math.max(0, Math.min(PC_ALLOC_MAX, cr.alloc[i] + d)), diff = nv - cr.alloc[i];
+    if (used + diff > PC_POINTS) cr.alloc[i] = Math.min(PC_ALLOC_MAX, cr.alloc[i] + (PC_POINTS - used)); else cr.alloc[i] = nv;
+    renderCreate();
+  });
+  $('crReset').addEventListener('click', () => { cr.alloc = [0, 0, 0, 0, 0]; renderCreate(); });
+  $('crBack').addEventListener('click', showStart);
+  $('crGo').addEventListener('click', () => {
+    if (PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0) !== 0) return;
+    const name = ($('crName').value.trim() || '무명').slice(0, 6);
+    openSlots('new', makeGame(name, cr.look, cr.alloc));
+  });
+  $('stNew').addEventListener('click', showCreate);
+  $('stLoad').addEventListener('click', () => openSlots('load'));
+  $('stCode').addEventListener('click', () => { openSlots('load'); showCodeBox('import'); });
+
+  /* ---------- 저장·불러오기 창 ---------- */
+  let slotMode = 'load', pendingNew = null;
+  const two = n => String(n).padStart(2, '0');
+  const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+  function openSlots(mode, g) {
+    slotMode = mode; pendingNew = g || null;
+    $('slTitle').textContent = mode === 'save' ? '저장하기' : mode === 'new' ? '저장할 칸을 고르세요' : '불러오기';
+    $('slCode').hidden = true;
+    renderSlots(); $('slots').hidden = false;
+  }
+  function renderSlots(msg) {
+    let h = '';
+    for (let i = 1; i <= SLOT_N; i++) {
+      const g = readSlot(i);
+      const info = g ? `<b>${g.name}</b> <em>Lv ${g.pc.lv}</em> · 클리어 ${Object.keys(g.cleared).filter(k => g.cleared[k]).length}${g.battle ? ' · 전투 중' : ''}<small>슬롯 ${i} · ${fmtDate(g.savedAt || 0)}</small>` : `<span class="muted">슬롯 ${i} · 비어 있음</span>`;
+      const main = slotMode === 'load' ? (g ? '불러오기' : '') : '여기에 저장';
+      h += `<div class="slot"><div class="si">${info}</div><div class="sb">${main ? `<button type="button" data-a="go" data-i="${i}">${main}</button>` : ''}${g ? `<button type="button" class="ghost" data-a="code" data-i="${i}">코드</button><button type="button" class="ghost" data-a="del" data-i="${i}">삭제</button>` : ''}</div></div>`;
+    }
+    $('slotList').innerHTML = h; $('slMsg').textContent = msg || '';
+  }
+  function showCodeBox(kind, text) {
+    $('slCode').hidden = false;
+    $('slCodeLbl').textContent = kind === 'import' ? '저장 코드를 붙여넣고 [가져오기]를 누르세요.' : '이 코드를 복사해 두면 다른 기기에서도 이어서 할 수 있습니다.';
+    $('slCodeTx').value = text || ''; $('slCodeTx').readOnly = kind !== 'import';
+    $('slCodeGo').hidden = kind !== 'import'; $('slCodeCopy').hidden = kind === 'import';
+  }
+  $('slotList').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-a]'); if (!b) return;
+    const i = +b.dataset.i, g = readSlot(i);
+    if (b.dataset.a === 'del') { if (confirm(`슬롯 ${i}의 기록을 지울까요?`)) { deleteSlot(i); if (SAVE.slot === i) SAVE.slot = 0; renderSlots('삭제했습니다.'); } return; }
+    if (b.dataset.a === 'code') { showCodeBox('export', exportCode(g)); return; }
+    if (slotMode === 'load') { $('slots').hidden = true; enterGame(g); return; }
+    if (g && !confirm(`슬롯 ${i}의 기록을 덮어쓸까요?`)) return;
+    if (slotMode === 'new') { const ng = pendingNew; writeSlot(i, ng); $('slots').hidden = true; enterGame(ng); return; }
+    if (writeSlot(i, GAME)) renderSlots('저장했습니다.'); else renderSlots('저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+  });
+  $('slImport').addEventListener('click', () => showCodeBox('import'));
+  $('slCodeGo').addEventListener('click', () => {
+    const g = importCode($('slCodeTx').value);
+    if (!g) { $('slMsg').textContent = '올바른 저장 코드가 아닙니다.'; return; }
+    g.slot = 0; openSlots('new', g); $('slMsg').textContent = '가져온 기록을 저장할 칸을 고르세요.';
+  });
+  $('slCodeCopy').addEventListener('click', () => {
+    const t = $('slCodeTx'); t.select();
+    try { navigator.clipboard.writeText(t.value); $('slMsg').textContent = '복사했습니다.'; } catch (e) { document.execCommand && document.execCommand('copy'); }
+  });
+  $('slClose').addEventListener('click', () => { $('slots').hidden = true; });
+  $('hSave').addEventListener('click', () => { GAME.battle = null; openSlots('save'); });
+  $('hLoad').addEventListener('click', () => openSlots('load'));
+  $('bSave').addEventListener('click', () => {
+    if (!S || S.over || S.busy || S.phase !== 'player') return;
+    GAME.battle = snapshotBattle(); openSlots('save');
+  });
+
+  /* ---------- 진영 정보 ---------- */
+  function showCamp() {
+    const g = SAVE, st = pcStats(g);
+    const u = { cls: 'gm', st, lv: g.pc.lv, lv0: 1 }; calcStats(u);
+    const eff = effSt(u);
+    let h = `<div class="cpc"><img src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>호국무사 Lv ${g.pc.lv}</em><div class="xpbar"><u style="width:${g.pc.xp}%"></u></div><small>경험치 ${g.pc.xp} / ${XP_PER_LV}</small></div></div>`;
+    h += `<dl class="st">${STAT_NAMES.map((n, i) => `<div><dt>${n}</dt><dd>${eff[i]}</dd></div>`).join('')}</dl>`;
+    h += `<p class="sub">병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax}</p>`;
+    h += '<h3>동료 위인</h3>';
+    const ids = Object.keys(g.party);
+    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="assets/portraits/${id}.svg" alt=""><span><b>${H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${CLS[H[id].cls].n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
+    $('campBody').innerHTML = h; $('camp').hidden = false;
+  }
+  $('hCamp').addEventListener('click', showCamp);
+  $('campClose').addEventListener('click', () => { $('camp').hidden = true; });
+
+  function setGame(g) { GAME = g; SAVE = g; }
+  function enterGame(g) {
+    setGame(g);
+    if (g.battle && BATTLES[g.battle.id]) resumeBattle(); else showTitle();
+  }
+  function resumeBattle() {
+    const snap = GAME.battle;
+    curNation = NATIONS.find(n => n.id === BATTLES[snap.id].nation);
+    view('vBattle'); loadBattle(snap.id);
+    S.units = snap.units.map(u => ({ ...u })); S.turn = snap.turn; S.mor = snap.mor; S.cleared = snap.cleared; S.escaped = snap.escaped;
+    S.log = snap.log || []; S.fired = new Set(snap.fired || []); S.gain = snap.gain || {}; S.pend.length = 0;
+    snap.map.forEach((row, y) => { MAP[y] = row.split(''); });
+    buildTerrain();
+    S.busy = false; S.phase = 'player'; S.mode = 'idle'; updateSub(); render();
+  }
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
     loadBattle, spawnReserves, healAt, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
-    get SAVE() { return SAVE; }, showNation, showBrief, startBattle, showTitle
+    get SAVE() { return SAVE; }, get GAME() { return GAME; }, setGame, enterGame, showCreate, openSlots, showCamp, prepareUnits, gainExp, commitWin, showNation, showBrief, startBattle, showTitle
   };
   fillRules();
-  loadSave();
-  showTitle();
+  showStart();
   // 주소 뒤에 #b=전투id (바로 전투), #n=나라id (전투 목록), #brief=전투id (개요) 로 바로 이동할 수 있습니다.
+  if (location.hash === '#create') showCreate();
+  if (location.hash === '#home') { const dg = makeGame('가람', 4, [10, 20, 10, 10, 10]); setGame(dg); showTitle(); }
+  if (location.hash === '#camp') { const dg = makeGame('가람', 4, [10, 20, 10, 10, 10]); dg.party.ejm = { lv: 6, xp: 20 }; setGame(dg); showTitle(); showCamp(); }
   const hm = location.hash.match(/^#(b|n|brief|scene)=(\w+)/);
   if (hm) {
     if (hm[1] === 'n' && NATIONS.some(n => n.id === hm[2])) showNation(hm[2], false);

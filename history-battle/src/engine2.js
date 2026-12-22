@@ -95,6 +95,7 @@
     pop(d.x, d.y, (sur ? '기습 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
     addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     afterDamage(d);
+    if (a.team === 'p') gainExp(a, d.hp <= 0 ? killExp(a, d) : counter ? Math.ceil(hitExp(a, d) / 2) : hitExp(a, d));
   }
   function combat(a, d) {
     const sur = !!a.surp;
@@ -122,6 +123,7 @@
       t.hp = Math.min(t.maxHp, t.hp + amt);
       pop(t.x, t.y, '+' + (t.hp - before), 'heal');
       addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
+      if (t.hp > before) gainExp(u, 8);
     } else {
       const onForest = sp.id === 'fire' && MAP[t.y][t.x] === 'F';
       const dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) - t.def * 0.4));
@@ -129,6 +131,7 @@
       pop(t.x, t.y, sp.n + ' -' + dm, 'spl');
       addLog(`${u.name}의 ${sp.n}. ${t.name}에게 ${dm} 피해`);
       afterDamage(t);
+      gainExp(u, t.hp <= 0 ? killExp(u, t) : 10);
       if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
     }
     u.done = true; u.hid = false; u.surp = false;
@@ -165,6 +168,8 @@
   const pendingOf = team => S.units.some(u => u.team === team && u.res && u.at && !u.esc);
   function checkEnd() {
     if (S.over) return true;
+    const pcu = S.units.find(u => u.pc);
+    if (pcu && pcu.hp <= 0) { finish(false, `${pcu.name}이(가) 쓰러졌습니다.`); return true; }
     const pl = S.units.find(u => u.team === 'p' && u.leader);
     if (pl && pl.hp <= 0) { finish(false, `${pl.name}이(가) 쓰러졌습니다.`); return true; }
     if (!S.units.some(u => u.team === 'p' && alive(u)) && !pendingOf('p')) { finish(false, `${BATTLE.side.p}군이 전멸했습니다.`); return true; }
@@ -227,12 +232,17 @@
     $('rMsg').textContent = msg;
     $('rHist').textContent = BATTLE.history || (st.history || '');
     const fl = $('rFlow');
-    let flow = '';
+    let flow = '', gainTx = '';
     if (win) {
-      markCleared(BATTLE.id);
+      const cw = commitWin();
+      const gl = cw.rows.map(x => `${x.name}  Lv ${x.from}${x.to > x.from ? ' → ' + x.to : ''}  (경험치 +${x.gain})`);
+      if (cw.bonus) gl.push(`클리어 보너스: ${GAME.name}의 통솔·무력·지력·민첩·행운이 각각 +${cw.bonus[0]}`);
+      for (const j of cw.joins) gl.push(`${j}의 넋이 호국의 조상이 되어 ${GAME.name}에게 깃들었다. (동료 합류)`);
+      gainTx = gl.join('\n');
       flow = st.after || '';
       if (!next) flow += (flow ? '\n\n' : '') + (NATION_STORY[nat.id].done || '');
     }
+    $('rGain').hidden = !gainTx; $('rGain').textContent = gainTx;
     fl.hidden = !flow; fl.textContent = flow; fl.style.whiteSpace = 'pre-line';
     $('rNext').hidden = !(win && next);
     $('rNext').dataset.id = next || '';

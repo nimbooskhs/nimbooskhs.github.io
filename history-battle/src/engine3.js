@@ -40,7 +40,7 @@
     endUnit();
   }
   function openSpell() {
-    if (!S.sel || S.busy || S.over || S.sel.cls !== 'sag') return;
+    if (!S.sel || S.busy || S.over || !canCast(S.sel)) return;
     if (S.mode !== 'selected' && S.mode !== 'acting') return;
     S.prev = S.mode; S.mode = 'spell'; S.spell = null; S.spellTargets = [];
     S.moveTiles = new Map(); S.targets = [];
@@ -238,10 +238,10 @@
     const kind = u.kind ? KIND[u.kind] : null;
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
-    const portrait = H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
-    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
+    const portrait = u.pc ? `<img class="p" src="assets/portraits/pc${u.look}.svg" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
+    return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${u.lv ? 'Lv ' + u.lv + (u.xp !== undefined && u.team === 'p' ? ' (' + u.xp + '/' + XP_PER_LV + ')' : '') + ' · ' : ''}${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
-<dl class="st"><div><dt>통솔</dt><dd>${u.st[0]}</dd></div><div><dt>무력</dt><dd>${u.st[1]}</dd></div><div><dt>지력</dt><dd>${u.st[2]}</dd></div><div><dt>민첩</dt><dd>${u.st[3]}</dd></div><div><dt>행운</dt><dd>${u.st[4]}</dd></div></dl>
+<dl class="st"><div><dt>통솔</dt><dd>${effSt(u)[0]}</dd></div><div><dt>무력</dt><dd>${effSt(u)[1]}</dd></div><div><dt>지력</dt><dd>${effSt(u)[2]}</dd></div><div><dt>민첩</dt><dd>${effSt(u)[3]}</dd></div><div><dt>행운</dt><dd>${effSt(u)[4]}</dd></div></dl>
 <p class="sub">공격 <b>${Math.round(rawAtk(u))}</b> · 방어 <b>${u.def}</b> · 이동 <b>${u.mov}</b> · 사거리 <b>${c.min === c.max ? c.min : c.min + '~' + c.max}</b><span class="lb"></span>치명타 <b>${u.crit}%</b> · 회피 <b>${u.dodge}%</b> · 막기 <b>${u.block}%</b></p>${kind ? `<p class="note">${kind.n}: ${kind.note}</p>` : ''}${u.hid ? '<p class="note">복병: 숲·산에 숨어 적에게 보이지 않습니다. 첫 공격은 기습(피해 1.5배, 반격 없음)입니다.</p>' : u.surp ? '<p class="note">기습 준비: 첫 공격은 피해 1.5배, 반격 없음.</p>' : ''}${u.hwarang ? '<p class="note">화랑: 쓰러지면 같은 편의 사기가 올라 공격 +2.</p>' : ''}${u.flee ? '<p class="note">퇴각 중: 남쪽 끝으로 달아나려 합니다.</p>' : ''}`;
   }
   function hintText() {
@@ -262,7 +262,7 @@
   }
   function spellMenuHtml() {
     const u = S.sel;
-    return SPELLS.map(sp => {
+    return spellsOf(u).map(sp => {
       const ok = u.mp >= sp.mp, has = ok && spellTargets(u, sp).length > 0;
       return `<button type="button" data-sp="${sp.id}" class="${S.spell === sp.id ? 'on' : ''}" ${has ? '' : 'disabled'}><span><b>${sp.n}</b> <small>${sp.where}</small></span><small>기력 ${sp.mp}${ok ? '' : ' (부족)'}</small></button>`;
     }).join('');
@@ -369,7 +369,7 @@
     const pl = S.phase === 'player' && !S.busy && !S.over;
     const act = pl && S.sel && (S.mode === 'selected' || S.mode === 'acting');
     bWait.disabled = !act;
-    bSpell.disabled = !(act && S.sel.cls === 'sag');
+    bSpell.disabled = !(act && canCast(S.sel));
     bUndo.disabled = !(pl && S.sel);
     bEnd.disabled = !pl;
     updateMenu();
@@ -380,7 +380,7 @@
     if (!ok) { m.hidden = true; return; }
     const u = S.sel;
     m.innerHTML = (S.targets.length ? '<p>붉은 칸의 적을 눌러 공격</p>' : '')
-      + '<div class="r"><button type="button" data-a="wait">대기</button>' + (u.cls === 'sag' ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
+      + '<div class="r"><button type="button" data-a="wait">대기</button>' + (canCast(u) ? '<button type="button" data-a="spell">책략</button>' : '') + '<button type="button" data-a="undo">취소</button></div>';
     m.hidden = false;
     const bw = bd.clientWidth, bh = bd.clientHeight, cw = bw / W, ch = bh / H_, mw = m.offsetWidth, mh = m.offsetHeight;
     if (!(bw > 0 && bh > 0 && mw > 0)) { m.style.left = '4px'; m.style.top = '0px'; return; }
@@ -424,17 +424,18 @@
   /* =====================  전투 시작과 화면 전환  ===================== */
   function loadBattle(id) {
     BATTLE = BATTLES[id];
-    UNITS = buildUnits(BATTLE);
+    if (!GAME) { GAME = defaultGame(); SAVE = GAME; }
     H_ = BATTLE.map.length; W = BATTLE.map[0].length;
     for (let y = 0; y < H_; y++) MAP[y] = BATTLE.map[y].split('');
     MAP.length = H_;
+    UNITS = prepareUnits(buildUnits(BATTLE));
     buildTerrain();
     S = {
       units: UNITS.map(derive),
       turn: 1, phase: 'player', mode: 'idle',
       sel: null, orig: null, inspect: null, prev: null,
       moveTiles: new Map(), targets: [], spell: null, spellTargets: [],
-      mor: { p: 0, e: 0 }, cleared: 0, escaped: 0, busy: false, over: false, log: [], pend: [], fired: new Set()
+      mor: { p: 0, e: 0 }, gain: {}, cleared: 0, escaped: 0, busy: false, over: false, log: [], pend: [], fired: new Set()
     };
     resultEl.hidden = true; dlgEl.hidden = true;
     fxEl.innerHTML = '';
@@ -453,24 +454,26 @@
   }
   function addLog(t) { S.log.unshift(t); if (S.log.length > 30) S.log.pop(); }
 
-  /* ---------- 저장 ---------- */
-  let SAVE = { cleared: {}, openAll: false };
-  function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.cleared) SAVE = s; } catch (e) {} }
-  function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
-  function markCleared(id) { SAVE.cleared[id] = true; writeSave(); }
-  const isOpen = (nat, i) => SAVE.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
+  /* ---------- 진행 기록: 주인공·레벨·저장은 game.js ---------- */
+  let SAVE = defaultGame();
+  const isOpen = (nat, i) => META.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
 
   /* ---------- 화면 ---------- */
-  const VIEWS = ['vTitle', 'vMenu', 'vNation', 'vBattle'];
+  const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
   const REGIONS = [
-    { id: 'ea', glyph: '東', name: '동아시아', desc: '한국 · 중국 · 일본', ready: true, color: '#d8b25a', children: [
-      { id: 'kr', glyph: '韓', name: '한국', desc: '고구려 · 백제 · 신라', ready: true, color: '#d8b25a' },
-      { id: 'cn', glyph: '中', name: '중국', desc: '', ready: false },
-      { id: 'jp', glyph: '日', name: '일본', desc: '', ready: false }
-    ] },
+    { id: 'kr', glyph: '韓', name: '한국사', desc: '고구려 · 백제 · 신라 · 남북국 · 고려 · 조선', ready: true, color: '#d8b25a' },
+    { id: 'ea', glyph: '東', name: '동아시아', desc: '중국 · 일본 (준비 중)', ready: false },
     { id: 'as', glyph: '亞', name: '아시아', desc: '추후 세분화', ready: false },
     { id: 'eu', glyph: '歐', name: '유럽', desc: '추후 세분화', ready: false }
+  ];
+  const ERAS = [
+    { id: 'gog', glyph: '麗', name: '고구려', nation: 'gog' },
+    { id: 'bae', glyph: '濟', name: '백제', nation: 'bae' },
+    { id: 'sil', glyph: '羅', name: '신라', nation: 'sil' },
+    { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
+    { id: 'gr', glyph: '高', name: '고려', color: '#8a8f9c' },
+    { id: 'js', glyph: '朝', name: '조선', color: '#8a8f9c' }
   ];
   const cardsHtml = items => items.map((it, i) => `<button type="button" class="mcard ${it.ready ? '' : 'off'}" data-i="${i}" ${it.ready ? '' : 'disabled'} style="--c:${it.color || '#8a8f9c'}"><span class="gl">${it.glyph}</span><span><b>${it.name}</b>${it.desc ? `<small>${it.desc}</small>` : ''}${it.pr ? `<em class="pr">${it.pr}</em>` : ''}</span>${it.ready ? (it.badge ? `<span class="rdy">${it.badge}</span>` : '') : '<span class="soonb">준비 중</span>'}</button>`).join('');
   let menuItems = [], menuPick = null, menuBack = null;
@@ -480,20 +483,29 @@
     menuItems = o.items; menuPick = o.pick; menuBack = o.back;
     $('mGrid').innerHTML = cardsHtml(o.items);
   }
+  const looksSrc = n => `assets/portraits/pc${n}.svg`;
+  const natDone = id => { const n = NATIONS.find(x => x.id === id); return n.battles.every(b => SAVE.cleared[b]); };
+  function eraOpen(i) { return META.openAll || i === 0 || (ERAS[i - 1].nation && natDone(ERAS[i - 1].nation)); }
+  function showStart() {
+    view('vStart');
+    const any = [1, 2, 3].some(i => readSlot(i));
+    $('stLoad').disabled = !any;
+  }
   function showTitle() {
     view('vTitle');
     $('rGrid').innerHTML = cardsHtml(REGIONS.map(r => ({ ...r, badge: r.ready ? '플레이 가능' : '' })));
-    $('openAll').checked = !!SAVE.openAll;
-  }
-  function showRegion(r) {
-    showMenu({ title: r.name, sub: '나라를 골라 주세요. 지금은 한국만 일부 플레이할 수 있습니다.', crumb: '전쟁의 달인 › ' + r.name, items: r.children.map(c => ({ ...c, badge: c.ready ? '플레이 가능' : '' })),
-      pick: c => { if (c.id === 'kr') showKorea(); }, back: showTitle });
+    $('openAll').checked = !!META.openAll;
+    const g = SAVE, n = Object.keys(g.cleared).filter(k => g.cleared[k]).length;
+    $('homeCard').innerHTML = `<img class="hav" src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>Lv ${g.pc.lv}</em><small>동료 ${Object.keys(g.party).length}명 · 클리어 ${n}전투${g.slot ? ' · 슬롯 ' + g.slot : ' · (저장 안 됨)'}</small></div>`;
   }
   function showKorea() {
-    const gl = { gog: '麗', bae: '濟', sil: '羅' };
-    showMenu({ title: '한국', sub: '어느 나라의 역사 속 전투를 치를까요? 나라마다 세 전투가 시대 순서대로 이어집니다.', crumb: '전쟁의 달인 › 동아시아 › 한국',
-      items: NATIONS.map(n => ({ glyph: gl[n.id], name: n.name, desc: NATION_STORY[n.id].tag, ready: true, color: n.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` })),
-      pick: (_, i) => showNation(NATIONS[i].id, true), back: () => showRegion(REGIONS[0]) });
+    showMenu({ title: '한국사', sub: '시대와 나라를 골라 그 역사 속 전투를 치릅니다. 앞 시대를 모두 클리어하면 다음 시대가 열립니다.', crumb: '전쟁의 달인 › 한국사',
+      items: ERAS.map((e, i) => {
+        if (!e.nation) return { glyph: e.glyph, name: e.name, desc: (e.desc ? e.desc + ' · ' : '') + '준비 중', ready: false, color: e.color };
+        const n = NATIONS.find(x => x.id === e.nation), open = eraOpen(i);
+        return { glyph: e.glyph, name: e.name, desc: open ? NATION_STORY[n.id].tag : '앞 시대를 클리어하면 열립니다', ready: open, color: n.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
+      }),
+      pick: (it, i) => { if (ERAS[i].nation) showNation(ERAS[i].nation, true); }, back: showTitle });
   }
   let curNation = null;
   async function showNation(id, withIntro) {
@@ -503,7 +515,7 @@
     $('nName').textContent = curNation.name; $('nName').style.color = curNation.color;
     $('nBg').textContent = ns.bg;
     renderBattleList();
-    if (withIntro && ns.intro && !SAVE['seen_' + id]) { SAVE['seen_' + id] = true; writeSave(); await playScene(ns.intro); }
+    if (withIntro && ns.intro && !SAVE['seen_' + id]) { SAVE['seen_' + id] = true; autosave(); await playScene(ns.intro); }
   }
   function renderBattleList() {
     const n = curNation, ns = NATION_STORY[n.id];
@@ -555,30 +567,149 @@
   const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
   if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
   window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
-  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready) showRegion(r); });
+  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready && r.id === 'kr') showKorea(); });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
   $('nBack').addEventListener('click', showKorea);
   $('brGo').addEventListener('click', () => startBattle($('brGo').dataset.id));
   $('brBack').addEventListener('click', () => { $('brief').hidden = true; });
-  const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; showNation(curNation ? curNation.id : 'gog', false); };
+  const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; if (GAME) GAME.battle = null; showNation(curNation ? curNation.id : 'gog', false); };
   $('bBack').addEventListener('click', toList);
   $('rList').addEventListener('click', toList);
   $('rAgain').addEventListener('click', () => { resultEl.hidden = true; startBattle(BATTLE.id); });
   $('rNext').addEventListener('click', () => { resultEl.hidden = true; showBrief($('rNext').dataset.id); });
-  $('openAll').addEventListener('change', ev => { SAVE.openAll = ev.target.checked; writeSave(); });
-  $('resetSave').addEventListener('click', () => { if (confirm('클리어 기록을 모두 지울까요?')) { SAVE = { cleared: {}, openAll: false }; writeSave(); showTitle(); } });
+  $('openAll').addEventListener('change', ev => { META.openAll = ev.target.checked; saveMeta(); });
+  $('toStart').addEventListener('click', showStart);
+
+  /* ---------- 새 게임: 주인공 만들기 ---------- */
+  let cr = { look: 1, alloc: [0, 0, 0, 0, 0] };
+  function showCreate() { cr = { look: 1, alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
+  function renderCreate() {
+    const left = PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0);
+    $('crLooks').innerHTML = Array.from({ length: LOOKS }, (_, i) => `<button type="button" class="look ${cr.look === i + 1 ? 'on' : ''}" data-l="${i + 1}"><img src="${looksSrc(i + 1)}" alt="모습 ${i + 1}"></button>`).join('');
+    $('crStats').innerHTML = STAT_NAMES.map((n, i) => `<div class="strow"><span>${n}</span><button type="button" data-s="${i}" data-d="-5">−5</button><button type="button" data-s="${i}" data-d="-1">−</button><b>${PC_BASE + cr.alloc[i]}</b><button type="button" data-s="${i}" data-d="1">+</button><button type="button" data-s="${i}" data-d="5">+5</button></div>`).join('');
+    $('crLeft').textContent = left;
+    const u = { cls: 'gm', st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);
+    $('crPrev').textContent = `병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax} · 치명타 ${u.crit}% · 회피 ${u.dodge}% · 막기 ${u.block}%`;
+    $('crGo').disabled = left !== 0;
+  }
+  $('crLooks').addEventListener('click', ev => { const b = ev.target.closest('[data-l]'); if (b) { cr.look = +b.dataset.l; renderCreate(); } });
+  $('crStats').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-s]'); if (!b) return;
+    const i = +b.dataset.s, d = +b.dataset.d, used = cr.alloc.reduce((a, c) => a + c, 0);
+    const nv = Math.max(0, Math.min(PC_ALLOC_MAX, cr.alloc[i] + d)), diff = nv - cr.alloc[i];
+    if (used + diff > PC_POINTS) cr.alloc[i] = Math.min(PC_ALLOC_MAX, cr.alloc[i] + (PC_POINTS - used)); else cr.alloc[i] = nv;
+    renderCreate();
+  });
+  $('crReset').addEventListener('click', () => { cr.alloc = [0, 0, 0, 0, 0]; renderCreate(); });
+  $('crBack').addEventListener('click', showStart);
+  $('crGo').addEventListener('click', () => {
+    if (PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0) !== 0) return;
+    const name = ($('crName').value.trim() || '무명').slice(0, 6);
+    openSlots('new', makeGame(name, cr.look, cr.alloc));
+  });
+  $('stNew').addEventListener('click', showCreate);
+  $('stLoad').addEventListener('click', () => openSlots('load'));
+  $('stCode').addEventListener('click', () => { openSlots('load'); showCodeBox('import'); });
+
+  /* ---------- 저장·불러오기 창 ---------- */
+  let slotMode = 'load', pendingNew = null;
+  const two = n => String(n).padStart(2, '0');
+  const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+  function openSlots(mode, g) {
+    slotMode = mode; pendingNew = g || null;
+    $('slTitle').textContent = mode === 'save' ? '저장하기' : mode === 'new' ? '저장할 칸을 고르세요' : '불러오기';
+    $('slCode').hidden = true;
+    renderSlots(); $('slots').hidden = false;
+  }
+  function renderSlots(msg) {
+    let h = '';
+    for (let i = 1; i <= SLOT_N; i++) {
+      const g = readSlot(i);
+      const info = g ? `<b>${g.name}</b> <em>Lv ${g.pc.lv}</em> · 클리어 ${Object.keys(g.cleared).filter(k => g.cleared[k]).length}${g.battle ? ' · 전투 중' : ''}<small>슬롯 ${i} · ${fmtDate(g.savedAt || 0)}</small>` : `<span class="muted">슬롯 ${i} · 비어 있음</span>`;
+      const main = slotMode === 'load' ? (g ? '불러오기' : '') : '여기에 저장';
+      h += `<div class="slot"><div class="si">${info}</div><div class="sb">${main ? `<button type="button" data-a="go" data-i="${i}">${main}</button>` : ''}${g ? `<button type="button" class="ghost" data-a="code" data-i="${i}">코드</button><button type="button" class="ghost" data-a="del" data-i="${i}">삭제</button>` : ''}</div></div>`;
+    }
+    $('slotList').innerHTML = h; $('slMsg').textContent = msg || '';
+  }
+  function showCodeBox(kind, text) {
+    $('slCode').hidden = false;
+    $('slCodeLbl').textContent = kind === 'import' ? '저장 코드를 붙여넣고 [가져오기]를 누르세요.' : '이 코드를 복사해 두면 다른 기기에서도 이어서 할 수 있습니다.';
+    $('slCodeTx').value = text || ''; $('slCodeTx').readOnly = kind !== 'import';
+    $('slCodeGo').hidden = kind !== 'import'; $('slCodeCopy').hidden = kind === 'import';
+  }
+  $('slotList').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-a]'); if (!b) return;
+    const i = +b.dataset.i, g = readSlot(i);
+    if (b.dataset.a === 'del') { if (confirm(`슬롯 ${i}의 기록을 지울까요?`)) { deleteSlot(i); if (SAVE.slot === i) SAVE.slot = 0; renderSlots('삭제했습니다.'); } return; }
+    if (b.dataset.a === 'code') { showCodeBox('export', exportCode(g)); return; }
+    if (slotMode === 'load') { $('slots').hidden = true; enterGame(g); return; }
+    if (g && !confirm(`슬롯 ${i}의 기록을 덮어쓸까요?`)) return;
+    if (slotMode === 'new') { const ng = pendingNew; writeSlot(i, ng); $('slots').hidden = true; enterGame(ng); return; }
+    if (writeSlot(i, GAME)) renderSlots('저장했습니다.'); else renderSlots('저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+  });
+  $('slImport').addEventListener('click', () => showCodeBox('import'));
+  $('slCodeGo').addEventListener('click', () => {
+    const g = importCode($('slCodeTx').value);
+    if (!g) { $('slMsg').textContent = '올바른 저장 코드가 아닙니다.'; return; }
+    g.slot = 0; openSlots('new', g); $('slMsg').textContent = '가져온 기록을 저장할 칸을 고르세요.';
+  });
+  $('slCodeCopy').addEventListener('click', () => {
+    const t = $('slCodeTx'); t.select();
+    try { navigator.clipboard.writeText(t.value); $('slMsg').textContent = '복사했습니다.'; } catch (e) { document.execCommand && document.execCommand('copy'); }
+  });
+  $('slClose').addEventListener('click', () => { $('slots').hidden = true; });
+  $('hSave').addEventListener('click', () => { GAME.battle = null; openSlots('save'); });
+  $('hLoad').addEventListener('click', () => openSlots('load'));
+  $('bSave').addEventListener('click', () => {
+    if (!S || S.over || S.busy || S.phase !== 'player') return;
+    GAME.battle = snapshotBattle(); openSlots('save');
+  });
+
+  /* ---------- 진영 정보 ---------- */
+  function showCamp() {
+    const g = SAVE, st = pcStats(g);
+    const u = { cls: 'gm', st, lv: g.pc.lv, lv0: 1 }; calcStats(u);
+    const eff = effSt(u);
+    let h = `<div class="cpc"><img src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>호국무사 Lv ${g.pc.lv}</em><div class="xpbar"><u style="width:${g.pc.xp}%"></u></div><small>경험치 ${g.pc.xp} / ${XP_PER_LV}</small></div></div>`;
+    h += `<dl class="st">${STAT_NAMES.map((n, i) => `<div><dt>${n}</dt><dd>${eff[i]}</dd></div>`).join('')}</dl>`;
+    h += `<p class="sub">병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax}</p>`;
+    h += '<h3>동료 위인</h3>';
+    const ids = Object.keys(g.party);
+    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="assets/portraits/${id}.svg" alt=""><span><b>${H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${CLS[H[id].cls].n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
+    $('campBody').innerHTML = h; $('camp').hidden = false;
+  }
+  $('hCamp').addEventListener('click', showCamp);
+  $('campClose').addEventListener('click', () => { $('camp').hidden = true; });
+
+  function setGame(g) { GAME = g; SAVE = g; }
+  function enterGame(g) {
+    setGame(g);
+    if (g.battle && BATTLES[g.battle.id]) resumeBattle(); else showTitle();
+  }
+  function resumeBattle() {
+    const snap = GAME.battle;
+    curNation = NATIONS.find(n => n.id === BATTLES[snap.id].nation);
+    view('vBattle'); loadBattle(snap.id);
+    S.units = snap.units.map(u => ({ ...u })); S.turn = snap.turn; S.mor = snap.mor; S.cleared = snap.cleared; S.escaped = snap.escaped;
+    S.log = snap.log || []; S.fired = new Set(snap.fired || []); S.gain = snap.gain || {}; S.pend.length = 0;
+    snap.map.forEach((row, y) => { MAP[y] = row.split(''); });
+    buildTerrain();
+    S.busy = false; S.phase = 'player'; S.mode = 'idle'; updateSub(); render();
+  }
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
     loadBattle, spawnReserves, healAt, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
-    get SAVE() { return SAVE; }, showNation, showBrief, startBattle, showTitle
+    get SAVE() { return SAVE; }, get GAME() { return GAME; }, setGame, enterGame, showCreate, openSlots, showCamp, prepareUnits, gainExp, commitWin, showNation, showBrief, startBattle, showTitle
   };
   fillRules();
-  loadSave();
-  showTitle();
+  showStart();
   // 주소 뒤에 #b=전투id (바로 전투), #n=나라id (전투 목록), #brief=전투id (개요) 로 바로 이동할 수 있습니다.
+  if (location.hash === '#create') showCreate();
+  if (location.hash === '#home') { const dg = makeGame('가람', 4, [10, 20, 10, 10, 10]); setGame(dg); showTitle(); }
+  if (location.hash === '#camp') { const dg = makeGame('가람', 4, [10, 20, 10, 10, 10]); dg.party.ejm = { lv: 6, xp: 20 }; setGame(dg); showTitle(); showCamp(); }
   const hm = location.hash.match(/^#(b|n|brief|scene)=(\w+)/);
   if (hm) {
     if (hm[1] === 'n' && NATIONS.some(n => n.id === hm[2])) showNation(hm[2], false);
