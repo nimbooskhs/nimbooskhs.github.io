@@ -89,7 +89,7 @@ const BATTLES = {};
 
 /* ---------- 고구려 1: 살수대첩 (612) ---------- */
 BATTLES.gog_salsu = {
-  join: ['ejm'], lvRange: [1, 99],
+  join: ['ejm'], lvRange: [26, 32],
   id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
   map: [
     "V.F....F..R.",
@@ -773,8 +773,77 @@ BATTLES.gwt_dongbuyeo = {
   ]
 };
 
+/* =====================  고구려 중기: 을지문덕 편 (612)  ===================== */
+BATTLES.ejm_yodong = {
+  id: 'ejm_yodong', nation: 'gog', title: '요동성 방어', year: '612년', side: { p: '고구려', e: '수' }, time: 'day', lvRange: [22, 28],
+  map: [
+    "..F......F......",
+    "................",
+    "..F.........F...",
+    "......MM........",
+    "................",
+    "....XXXGGXXX....",
+    "....XKKKKKKX....",
+    "....X..C...X....",
+    "....XV....VX....",
+    "....XXXXXXXX....",
+    "................",
+    "................"
+  ],
+  mode: 'survive', maxTurn: 11,
+  goalWin: '11턴 동안 요동성을 지켜내기. 성채·마을에서는 병력이 회복되고, 성 밖 숲의 유격대가 공성 부대를 칠 수 있다',
+  goalLose: '을지문덕이 쓰러지거나, 고구려군이 전멸하면 패배',
+  units: [
+    hr('p','ejm',8,8,{ leader:true }),
+    P('gog','arc',5,6), P('gog','arc',6,6), P('gog','arc',9,6), P('gog','arc',10,6),
+    P('gog','inf',7,6,'e'), P('gog','inf',8,6), P('gog','inf',6,7), P('gog','inf',9,7),
+    P('gog','cav',7,8), P('gog','cav',9,8), P('gog','sag',8,7),
+    P('gog','cav',12,3,'e',{ amb:true }), P('gog','arc',2,2,'n',{ amb:true }),
+    hr('e','ums',7,1,{ ...HOLD(0, 1) }), hr('e','ujm',8,0),
+    E('sui','inf',5,2), E('sui','inf',9,2), E('sui','inf',10,2), E('sui','inf',6,2),
+    E('sui','arc',7,2), E('sui','arc',8,2), E('sui','arc',11,3),
+    E('sui','inf',5,1,'n',RES(3,2,'수의 두 번째 부대가 성벽 앞에 도착했다!')), E('sui','inf',10,1,'n',RES(3,2)), E('sui','cav',8,1,'n',RES(3,2)),
+    E('sui','inf',4,2,'n',RES(5,3,'수 양제가 공성 부대를 더 보냈다!')), E('sui','inf',11,2,'n',RES(5,3)), E('sui','arc',6,3,'n',RES(5,3)), E('sui','arc',7,3,'n',RES(5,3)),
+    E('sui','inf',5,0,'e',RES(7,4,'수군이 성벽 밑으로 몰려든다! 총공세다!')), E('sui','inf',10,0,'e',RES(7,4)), E('sui','inf',11,1,'e',RES(7,4)), E('sui','arc',6,1,'n',RES(7,4)),
+    E('sui','cav',7,0,'e',RES(9,5,'수군의 마지막 돌격이다!')), E('sui','cav',9,0,'e',RES(9,5)), E('sui','inf',4,1,'n',RES(9,5)), E('sui','inf',11,0,'n',RES(9,5))
+  ]
+};
+
+BATTLES.ejm_yuin = {
+  id: 'ejm_yuin', nation: 'gog', title: '유인과 후퇴', year: '612년', side: { p: '고구려', e: '수' }, time: 'day', lvRange: [24, 30],
+  map: [
+    "F....M......F...",
+    "..F.......F.....",
+    "................",
+    ".....F....M.....",
+    "................",
+    "WwwWWWWWWwwWWWWW",
+    "WwwWWWWWWwwWWWWW",
+    "................",
+    "..F.......F.....",
+    "....V......V....",
+    "................",
+    "F.......F......."
+  ],
+  mode: 'leader', limit: 12,
+  goalWin: '수군 선봉장 우문술을 쓰러뜨리기. 일곱 번 지는 척하며 끌어들인 수군이 강을 건너오니, 여울에서 적의 대열이 길게 늘어질 때를 노리자',
+  goalLose: '을지문덕이 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
+  units: [
+    hr('p','ejm',8,9,{ leader:true }),
+    P('gog','inf',5,8,'e'), P('gog','inf',7,8), P('gog','inf',9,8), P('gog','inf',12,8),
+    P('gog','arc',4,9), P('gog','arc',6,9), P('gog','arc',9,9), P('gog','arc',11,9),
+    P('gog','cav',3,8), P('gog','cav',13,8), P('gog','cav',8,8), P('gog','sag',8,10),
+    P('gog','cav',2,8,'e',{ amb:true }), P('gog','arc',10,8,'n',{ amb:true }),
+    hr('e','ums',8,2,{ leader:true, ...HOLD(4) }),
+    E('sui','inf',6,2,'n',HOLD(2)), E('sui','inf',7,3,'n',HOLD(2)), E('sui','inf',9,3,'n',HOLD(2)), E('sui','inf',10,2,'n',HOLD(2)), E('sui','inf',5,3,'n',HOLD(3)), E('sui','inf',11,3,'n',HOLD(3)),
+    E('sui','arc',7,2,'n',HOLD(1)), E('sui','arc',9,2,'n',HOLD(1)), E('sui','arc',4,2,'n',HOLD(2)), E('sui','arc',12,2,'n',HOLD(2)),
+    E('sui','cav',5,1,'n',HOLD(6)), E('sui','cav',11,1,'n',HOLD(6)), E('sui','cav',3,3,'n',HOLD(6)), E('sui','cav',13,3,'n',HOLD(6)),
+    E('sui','cav',6,0,'n',RES(5,2,'수군의 후속 부대가 강 북쪽에 도착했다!')), E('sui','inf',9,0,'n',RES(5,2)), E('sui','inf',7,0,'n',RES(5,2)), E('sui','arc',10,1,'n',RES(5,2))
+  ]
+};
+
 const NATIONS = [
-  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_dongbuyeo', 'gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
+  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_dongbuyeo', 'ejm_yodong', 'ejm_yuin', 'gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
   { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
 ];
