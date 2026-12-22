@@ -2331,7 +2331,7 @@ function makeGame(name, look, alloc) {
 }
 const pcStats = g => g.pc.base.map((v, i) => v + g.pc.bonus[i]);
 function pcUnit() {
-  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sprite: 'hero', team: 'p',
+  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sprite: 'pc' + (GAME.look >= 1 && GAME.look <= 6 ? GAME.look : 1), team: 'p',
     st: pcStats(GAME), lv: GAME.pc.lv, lv0: 1, xp: GAME.pc.xp, look: GAME.look };
 }
 // 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균
