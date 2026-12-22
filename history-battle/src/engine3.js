@@ -523,7 +523,7 @@
     let h = '';
     n.battles.forEach((bid, i) => {
       const b = BATTLES[bid], open = isOpen(n, i), st = STORY[bid] || {};
-      if (i > 0 && ns.flow && ns.flow[i - 1]) h += `<div class="flow">${ns.flow[i - 1]}</div>`;
+      const fl = (ns.flowBefore && ns.flowBefore[bid]) || (ns.flow && ns.flow[i - 1]); if (i > 0 && fl) h += `<div class="flow">${fl}</div>`;
       h += `<button type="button" class="bcard ${open ? '' : 'off'}" data-b="${bid}" style="--c:${n.color}" ${open ? '' : 'disabled'}>${SAVE.cleared[bid] ? '<span class="ok">클리어</span>' : (open ? '' : '<span class="lock">이전 전투를 클리어하면 열립니다</span>')}<span class="yr">${b.year}</span><b>${b.title}</b><small>${st.summary || ''}</small></button>`;
     });
     $('bList').innerHTML = h;

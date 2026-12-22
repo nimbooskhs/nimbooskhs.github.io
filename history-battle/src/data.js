@@ -1,5 +1,5 @@
 /* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
-const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군' };
+const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군', mal:'말갈', bir:'비류국', hae:'행인국', buk:'북옥저' };
 const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함', gm:'호국무사' };
 // 5능력치 [통솔, 무력, 지력, 민첩, 행운]. n 보통, e 정예, w 지친 병사
 const Q = {
@@ -48,7 +48,19 @@ const H = {
   by:  { name:'부여풍', ch:'풍', fac:'bur', cls:'inf', st:[60,55,45,55,20] },
   jss: { name:'지수신', ch:'신', fac:'bur', cls:'arc', st:[74,72,60,60,50] },
   abe: { name:'아베노히라부', ch:'아', fac:'wa', cls:'nav', st:[70,68,50,60,35] },
-  ech: { name:'에치노타쿠쓰', ch:'에', fac:'wa', cls:'nav', st:[64,70,40,60,25] }
+  ech: { name:'에치노타쿠쓰', ch:'에', fac:'wa', cls:'nav', st:[64,70,40,60,25] },
+  // ---- 고구려 건국기 (추모성왕 편) ----
+  jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'arc', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
+  oi:  { name:'오이',   ch:'오', fac:'gog', cls:'inf', st:[74,78,48,60,50] },
+  mr:  { name:'마리',   ch:'마', fac:'gog', cls:'inf', st:[70,76,45,58,45] },
+  hb:  { name:'협보',   ch:'협', fac:'gog', cls:'sag', st:[60,45,76,50,45] },
+  sso: { name:'소서노', ch:'소', fac:'gog', cls:'sag', st:[66,40,82,60,70], sprite:'sso' },
+  bbn: { name:'부분노', ch:'분', fac:'gog', cls:'cav', st:[66,82,60,78,55], sprite:'bbn' },
+  bwy: { name:'부위염', ch:'위', fac:'gog', cls:'inf', st:[70,74,50,60,50] },
+  syg: { name:'송양',   ch:'양', fac:'bir', cls:'arc', st:[82,70,55,58,40], sprite:'syg' },
+  mjk: { name:'말갈 추장', ch:'추', fac:'mal', cls:'inf', st:[90,90,35,55,35], sprite:'mjk' },
+  hij: { name:'행인국왕', ch:'행', fac:'hae', cls:'inf', st:[80,68,45,50,35] },
+  bok: { name:'북옥저 족장', ch:'옥', fac:'buk', cls:'inf', st:[88,74,40,55,35] }
 };
 const PORT_IDS = Object.keys(H);
 
@@ -396,8 +408,134 @@ grow('gog_ansi', {
   add: [E('tang','inf',2,3), E('tang','inf',13,3)]
 });
 
+
+/* =====================  고구려 건국기: 추모성왕 편 (기원전 37~28)  ===================== */
+const JM_FRONT = (x0 = 0) => [
+  hr('p','jm',6,8,{ leader:true }), hr('p','oi',4,8), hr('p','mr',8,8), hr('p','sso',5,9), hr('p','hb',7,9),
+  P('gog','inf',3,8), P('gog','inf',5,8), P('gog','inf',7,8), P('gog','inf',9,8),
+  P('gog','arc',3,9), P('gog','arc',6,9), P('gog','arc',9,9), P('gog','cav',2,8), P('gog','cav',10,8)
+];
+
+/* ---------- 추모성왕 1: 말갈 격퇴 ---------- */
+BATTLES.jm_malgal = {
+  id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
+  map: [
+    "MM..F.....MM",
+    "M..F...F..FM",
+    "...........F",
+    ".F....V.....",
+    "....F.......",
+    "..........F.",
+    ".F....F.....",
+    "............",
+    "..F......F..",
+    "............"
+  ],
+  mode: 'leader', limit: 10,
+  goalWin: '말갈 추장을 쓰러뜨리기. 숲에 숨은 복병으로 적 기병의 옆구리를 치자',
+  goalLose: '추모성왕이 쓰러지거나, 고구려군이 전멸하거나, 10턴이 지나면 패배',
+  units: [
+    ...JM_FRONT(),
+    P('gog','cav',10,5,'n',{ amb:true }), P('gog','inf',1,6,'n',{ amb:true }),
+    hr('e','mjk',6,1,{ leader:true, ...HOLD(3) }),
+    E('mal','cav',4,2,'n',HOLD(7)), E('mal','cav',8,2,'n',HOLD(7)), E('mal','cav',3,3,'e',HOLD(7)), E('mal','cav',9,3,'e',HOLD(7)),
+    E('mal','inf',5,2,'n',HOLD(4)), E('mal','inf',7,2,'n',HOLD(4)), E('mal','inf',6,3,'n',HOLD(4)),
+    E('mal','arc',5,1,'n',HOLD(4)), E('mal','arc',7,1,'n',HOLD(4)), E('mal','arc',2,2,'n',HOLD(4)),
+    E('mal','cav',2,0,'n',RES(4,2,'말갈의 두 번째 기병대가 북쪽 산길로 내려왔다!')), E('mal','cav',9,0,'n',RES(4,2)), E('mal','inf',6,0,'n',RES(4,2))
+  ]
+};
+
+/* ---------- 추모성왕 2: 비류국 병합 ---------- */
+BATTLES.jm_biryu = {
+  id: 'jm_biryu', nation: 'gog', title: '비류국 병합', year: '기원전 36년', side: { p: '고구려', e: '비류국' }, time: 'day', lvRange: [2, 8],
+  map: [
+    "..F..MM..F..",
+    ".....R......",
+    ".V.......V..",
+    "............",
+    "WWwWWWWwWWWW",
+    "WWwWWWWwWWWW",
+    "............",
+    ".F.......F..",
+    "............",
+    "..F......F.."
+  ],
+  mode: 'leader', limit: 14,
+  goalWin: '비류국왕 송양을 쓰러뜨리기. 비류수의 여울은 두 곳뿐이다. 건너는 적을 여울에서 막자',
+  goalLose: '추모성왕이 쓰러지거나, 고구려군이 전멸하거나, 14턴이 지나면 패배',
+  units: [
+    ...JM_FRONT().map(u => ({ ...u, y: u.y })),
+    P('gog','cav',9,7,'n',{ amb:true }), P('gog','arc',1,7,'n',{ amb:true }),
+    hr('e','syg',5,1,{ leader:true, ...HOLD(3, 3) }),
+    E('bir','inf',4,2,'n',HOLD(4,3)), E('bir','inf',6,2,'n',HOLD(4,3)), E('bir','inf',7,3,'e',HOLD(4,3)), E('bir','inf',3,3,'n',HOLD(4,3)),
+    E('bir','arc',5,2,'e',HOLD(4,3)), E('bir','arc',4,1,'n',HOLD(4,3)), E('bir','arc',6,1,'n',HOLD(4,3)), E('bir','arc',2,2,'n',HOLD(4,3)),
+    E('bir','cav',2,3,'n',HOLD(5,3)), E('bir','cav',8,3,'n',HOLD(5,3)),
+    E('bir','inf',5,3,'n',RES(5,2,'비류국의 구원병이 성에서 쏟아져 나왔다!')), E('bir','arc',7,2,'n',RES(5,2))
+  ]
+};
+
+/* ---------- 추모성왕 3: 행인국 정벌 (오이·부분노) ---------- */
+BATTLES.jm_haeng = {
+  id: 'jm_haeng', nation: 'gog', title: '행인국 정벌', year: '기원전 32년', side: { p: '고구려', e: '행인국' }, time: 'day', lvRange: [3, 9],
+  map: [
+    "MMMM.MM.MMMM",
+    "MM.F.MM.F.MM",
+    "M..F....F..M",
+    ".F...MM...F.",
+    "..F.M..M.F..",
+    "............",
+    ".F....F..F..",
+    "............",
+    "..F.....F...",
+    "............"
+  ],
+  mode: 'leader', limit: 12,
+  goalWin: '산속 성채의 행인국왕을 쓰러뜨리기. 산길 숲에는 적의 복병이 숨어 있다',
+  goalLose: '오이가 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
+  units: [
+    hr('p','oi',6,8,{ leader:true }), hr('p','bbn',5,9), hr('p','mr',7,9),
+    P('gog','inf',4,8), P('gog','inf',5,8), P('gog','inf',7,8), P('gog','inf',8,8,'e'),
+    P('gog','arc',4,9), P('gog','arc',8,9), P('gog','arc',6,9), P('gog','cav',3,9), P('gog','cav',9,9), P('gog','sag',6,7),
+    hr('e','hij',5,1,{ leader:true, ...HOLD(2) }),
+    E('hae','inf',4,2,'n',HOLD(3)), E('hae','inf',7,2,'n',HOLD(3)), E('hae','inf',3,3,'n',HOLD(3)), E('hae','inf',9,3,'n',HOLD(3)),
+    E('hae','arc',5,2,'n',HOLD(3)), E('hae','arc',6,1,'n',HOLD(3)), E('hae','arc',2,2,'n',HOLD(3)), E('hae','arc',8,1,'n',HOLD(3)),
+    E('hae','inf',6,4,'e',HOLD(3)),
+    E('hae','inf',2,4,'n',{ amb:true }), E('hae','arc',9,4,'n',{ amb:true }), E('hae','inf',6,6,'n',{ amb:true })
+  ]
+};
+
+/* ---------- 추모성왕 4: 북옥저 정벌 (부위염) ---------- */
+BATTLES.jm_okjeo = {
+  id: 'jm_okjeo', nation: 'gog', title: '북옥저 정벌', year: '기원전 28년', side: { p: '고구려', e: '북옥저' }, time: 'day', lvRange: [4, 10],
+  join: ['jm'],
+  map: [
+    "MM..F....BBB",
+    "M..F.....BBB",
+    "...V...R..BB",
+    ".F.......BBB",
+    "....F......B",
+    "..........BB",
+    ".F....F....B",
+    "..........BB",
+    "..F...V...BB",
+    "............"
+  ],
+  mode: 'leader', limit: 12,
+  goalWin: '북옥저 족장을 쓰러뜨리기. 동쪽은 바다라 적은 마을과 요새에서 병력을 회복한다',
+  goalLose: '부위염이 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
+  units: [
+    hr('p','bwy',3,8,{ leader:true }), hr('p','jm',4,9), hr('p','oi',2,9), hr('p','bbn',5,8), hr('p','sso',3,9),
+    P('gog','inf',2,8), P('gog','inf',4,8), P('gog','inf',5,9,'e'), P('gog','arc',1,9), P('gog','arc',6,9), P('gog','arc',6,8), P('gog','cav',7,8), P('gog','cav',1,8),
+    hr('e','bok',7,2,{ leader:true, ...HOLD(2) }),
+    E('buk','inf',6,2,'n',HOLD(3)), E('buk','inf',8,3,'n',HOLD(3)), E('buk','inf',5,3,'n',HOLD(3)), E('buk','inf',7,3,'e',HOLD(3)),
+    E('buk','inf',6,4,'e',HOLD(3)), E('buk','inf',4,4,'e',HOLD(3)), E('buk','arc',5,4,'n',HOLD(3)),
+    E('buk','arc',6,3,'n',HOLD(3)), E('buk','arc',8,2,'n',HOLD(3)), E('buk','arc',4,2,'n',HOLD(3)), E('buk','cav',3,3,'n',HOLD(4)), E('buk','cav',7,4,'n',HOLD(4)),
+    E('buk','inf',9,5,'n',RES(5,2,'북옥저의 해안 부락에서 지원병이 몰려왔다!')), E('buk','arc',8,5,'n',RES(5,2)), E('buk','inf',9,6,'n',RES(5,2))
+  ]
+};
+
 const NATIONS = [
-  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
+  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
   { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
 ];

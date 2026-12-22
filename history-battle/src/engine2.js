@@ -251,7 +251,7 @@
 
   /* =====================  대화 연출  ===================== */
   const dlgEl = $('dlg');
-  function lineName(l) { return l.w && H[l.w] ? H[l.w].name : (l.n || ''); }
+  function lineName(l) { return l.w === 'pc' ? (GAME ? GAME.name : '주인공') : l.w && H[l.w] ? H[l.w].name : (l.n || ''); }
   function playScene(lines) {
     if (!lines || !lines.length || FAST()) return Promise.resolve();
     return new Promise(resolve => {
@@ -261,7 +261,7 @@
         const l = lines[i], nm = lineName(l);
         const enemy = l.w && H[l.w] && !sideP.has(H[l.w].fac);
         $('dlgPt').className = 'pt' + (enemy ? ' e' : '');
-        $('dlgPt').innerHTML = l.w && H[l.w] ? `<img src="assets/portraits/${l.w}.svg" alt="${nm}">` : '';
+        $('dlgPt').innerHTML = l.w === 'pc' ? `<img src="${looksSrc(GAME.look)}" alt="${nm}">` : l.w && H[l.w] ? `<img src="assets/portraits/${l.w}.svg" alt="${nm}">` : '';
         $('dlgPt').style.visibility = l.w ? 'visible' : 'hidden';
         $('dlgName').innerHTML = (nm || '해설') + (l.fic ? '<small class="fic">가상 대사</small>' : '');
         const tx = $('dlgTx'); tx.textContent = l.t; tx.className = 'tx' + (l.w ? '' : ' nar');
