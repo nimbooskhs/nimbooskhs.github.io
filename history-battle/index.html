@@ -341,6 +341,11 @@ html{-webkit-text-size-adjust:100%}
 .hist.gain{color:#f0d37a;border:1px solid #6a5a2a;border-radius:8px;padding:8px 10px;white-space:pre-line;text-align:left}
 #bSave{padding:5px 10px;font-size:13px}
 .pbtns{display:flex;gap:6px;justify-content:flex-end}
+
+.zoombar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:6px 0 0;font-size:13px;color:var(--muted,#9aa0b0)}
+.zoombar span{margin-right:2px}
+.zoombar button{min-width:46px;min-height:34px;padding:4px 8px;background:#262b38;color:var(--text,#e8eaf0);border:1px solid #4a4f5e;border-radius:8px;font-size:13px;cursor:pointer;touch-action:manipulation}
+.zoombar button.on{border-color:#e3b341;color:#e3b341;font-weight:700}
 .goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
 </style>
 </head>
@@ -453,6 +458,7 @@ html{-webkit-text-size-adjust:100%}
     </div>
   </section>
   <canvas class="mini" id="mini" hidden aria-label="미니맵"></canvas>
+  <div class="zoombar" id="zoombar"><span>보기 크기</span><button type="button" data-z="0.25">25%</button><button type="button" data-z="0.5">50%</button><button type="button" data-z="0.75">75%</button><button type="button" data-z="1">100%</button></div>
   </div>
 
   <aside class="side">
@@ -581,7 +587,7 @@ const H = {
   mgh: { name:'막고해', ch:'해', fac:'bae', cls:'sag', st:[60,50,88,50,50] },
   ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
   ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
-  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', sp:'gs', st:[95,82,88,76,85], kind:'wall' },
+  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', sp:'gs', st:[95,82,88,76,85], kind:'wall', sprite:'asj' },
   gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
   ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
   nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', st:[76,76,62,60,20], kind:'guard' },
@@ -3006,10 +3012,25 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     }).join('');
   }
   /* ---------- 큰 맵: 칸 크기는 12칸 폭 기준으로 고정하고, 넘치는 부분은 밀어서 본다 ---------- */
-  const isBig = () => W > 12 || H_ > 12;
+  let ZOOM = 1;
+  try { const z = parseFloat(localStorage.getItem('jw_zoom')); if ([.25, .5, .75, 1].includes(z)) ZOOM = z; } catch (e) {}
+  const isBig = () => W * ZOOM > 12.001 || H_ * ZOOM > 12.001;
+  function syncZoomBar() {
+    document.querySelectorAll('#zoombar button').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.z) === ZOOM));
+  }
+  function setZoom(z) {
+    const st = $('stage');
+    const fx = (st.scrollLeft + st.clientWidth / 2) / Math.max(1, st.scrollWidth), fy = (st.scrollTop + st.clientHeight / 2) / Math.max(1, st.scrollHeight);
+    ZOOM = z; try { localStorage.setItem('jw_zoom', String(z)); } catch (e) {}
+    syncZoomBar(); render();
+    st.scrollLeft = Math.max(0, fx * st.scrollWidth - st.clientWidth / 2);
+    st.scrollTop = Math.max(0, fy * st.scrollHeight - st.clientHeight / 2);
+  }
+  document.querySelectorAll('#zoombar button').forEach(b => b.addEventListener('click', () => setZoom(parseFloat(b.dataset.z))));
   function sizeBoard() {
     const bd = $('board'), st = $('stage');
-    bd.style.setProperty('--k', String(W / 12));
+    syncZoomBar();
+    bd.style.setProperty('--k', String(W / 12 * ZOOM));
     bd.style.setProperty('--cu', (12 / W) + 'cqw');
     st.classList.toggle('big', isBig());
     $('mini').hidden = !isBig();

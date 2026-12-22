@@ -268,10 +268,25 @@
     }).join('');
   }
   /* ---------- 큰 맵: 칸 크기는 12칸 폭 기준으로 고정하고, 넘치는 부분은 밀어서 본다 ---------- */
-  const isBig = () => W > 12 || H_ > 12;
+  let ZOOM = 1;
+  try { const z = parseFloat(localStorage.getItem('jw_zoom')); if ([.25, .5, .75, 1].includes(z)) ZOOM = z; } catch (e) {}
+  const isBig = () => W * ZOOM > 12.001 || H_ * ZOOM > 12.001;
+  function syncZoomBar() {
+    document.querySelectorAll('#zoombar button').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.z) === ZOOM));
+  }
+  function setZoom(z) {
+    const st = $('stage');
+    const fx = (st.scrollLeft + st.clientWidth / 2) / Math.max(1, st.scrollWidth), fy = (st.scrollTop + st.clientHeight / 2) / Math.max(1, st.scrollHeight);
+    ZOOM = z; try { localStorage.setItem('jw_zoom', String(z)); } catch (e) {}
+    syncZoomBar(); render();
+    st.scrollLeft = Math.max(0, fx * st.scrollWidth - st.clientWidth / 2);
+    st.scrollTop = Math.max(0, fy * st.scrollHeight - st.clientHeight / 2);
+  }
+  document.querySelectorAll('#zoombar button').forEach(b => b.addEventListener('click', () => setZoom(parseFloat(b.dataset.z))));
   function sizeBoard() {
     const bd = $('board'), st = $('stage');
-    bd.style.setProperty('--k', String(W / 12));
+    syncZoomBar();
+    bd.style.setProperty('--k', String(W / 12 * ZOOM));
     bd.style.setProperty('--cu', (12 / W) + 'cqw');
     st.classList.toggle('big', isBig());
     $('mini').hidden = !isBig();

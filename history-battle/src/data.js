@@ -30,7 +30,7 @@ const H = {
   mgh: { name:'막고해', ch:'해', fac:'bae', cls:'sag', st:[60,50,88,50,50] },
   ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
   ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
-  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', sp:'gs', st:[95,82,88,76,85], kind:'wall' },
+  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', sp:'gs', st:[95,82,88,76,85], kind:'wall', sprite:'asj' },
   gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
   ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
   nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', st:[76,76,62,60,20], kind:'guard' },

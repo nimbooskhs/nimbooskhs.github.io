@@ -200,3 +200,8 @@ html{-webkit-text-size-adjust:100%}
 .hist.gain{color:#f0d37a;border:1px solid #6a5a2a;border-radius:8px;padding:8px 10px;white-space:pre-line;text-align:left}
 #bSave{padding:5px 10px;font-size:13px}
 .pbtns{display:flex;gap:6px;justify-content:flex-end}
+
+.zoombar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:6px 0 0;font-size:13px;color:var(--muted,#9aa0b0)}
+.zoombar span{margin-right:2px}
+.zoombar button{min-width:46px;min-height:34px;padding:4px 8px;background:#262b38;color:var(--text,#e8eaf0);border:1px solid #4a4f5e;border-radius:8px;font-size:13px;cursor:pointer;touch-action:manipulation}
+.zoombar button.on{border-color:#e3b341;color:#e3b341;font-weight:700}
