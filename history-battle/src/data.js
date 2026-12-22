@@ -352,6 +352,46 @@ BATTLES.sil_gibolpo = {
   ]
 };
 
+
+/* ---------- 맵 확대: 12×12 원형 지도에 가장자리 지형을 덧붙여 키운다 ----------
+   pl·pr: 각 줄의 왼쪽·오른쪽에 붙일 글자(같은 길이), top·bottom: 위·아래에 붙일 줄.
+   부대·목적지·지형 변경 좌표는 자동으로 밀리고, add에 적은 부대는 확대된 좌표 기준이다. */
+function grow(id, o) {
+  const b = BATTLES[id], dx = o.pl[0].length, dy = o.top ? 1 : 0;
+  b.map = [...(o.top ? [o.top] : []), ...b.map.map((r, i) => o.pl[i] + r + o.pr[i]), ...(o.bottom ? [o.bottom] : [])];
+  for (const u of b.units) { u.x += dx; u.y += dy; if (u.dest) u.dest = { x: u.dest.x + dx, y: u.dest.y + dy }; }
+  if (b.events) for (const ev of b.events) if (ev.tiles) ev.tiles = ev.tiles.map(([x, y, c]) => [x + dx, y + dy, c]);
+  if (b.exitY !== undefined) b.exitY += dy;
+  Object.assign(b, o.set || {});
+  b.units.push(...(o.add || []));
+}
+
+/* 1차 샘플: 전투 규모에 맞춰 맵을 키우고 시간대(time: day / night)를 정한다 */
+grow('sil_gwansan', {
+  top: 'MMMMFF....FFMMMM', bottom: '..F.F......F.F..',
+  pl: ['MM','MM','MF','MM','FF','..','F.','..','MM','FF','.F','..'],
+  pr: ['MM','MM','FM','MM','FF','..','.F','..','MM','FF','F.','..'],
+  set: { time: 'night', limit: 14, goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 성왕이 태자의 진영(요새)에 닿거나, 14턴이 지나면 패배' },
+  add: [P('sil','inf',12,3,'n',RES(4,0)), P('sil','cav',3,3)]
+});
+grow('gog_salsu', {
+  top: 'F.....F......F.F', bottom: '..F..F......F...',
+  pl: ['..','F.','..','..','..','..','WW','WW','WW','..','F.','..'],
+  pr: ['.F','..','F.','..','.F','..','WW','WW','WW','..','.F','..'],
+  set: { time: 'day', maxEscape: 6, limit: 10,
+    goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 6부대 이하일 때). 두 곳의 여울을 막고, 남쪽 기슭 숲의 복병을 쓰자',
+    goalLose: '수군 7부대가 남쪽 끝으로 달아나거나, 을지문덕이 쓰러지거나, 10턴이 지나면 패배' },
+  add: [P('gog','cav',2,3), P('gog','cav',13,3), P('gog','inf',13,11,'n',{ amb:true }),
+        E('sui','inf',3,5,'w',{ flee:true }), E('sui','inf',12,5,'w',{ flee:true }), E('sui','arc',2,6,'w',{ flee:true }), E('sui','arc',13,6,'w',{ flee:true })]
+});
+grow('gog_ansi', {
+  top: 'F..F.....F....F.', bottom: '..F....F.....F..',
+  pl: ['F.','..','.F','..','M.','..','..','..','..','..','..','..'],
+  pr: ['..','F.','..','.F','.M','..','..','..','..','..','..','..'],
+  set: { time: 'day' },
+  add: [E('tang','inf',2,3), E('tang','inf',13,3)]
+});
+
 const NATIONS = [
   { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },

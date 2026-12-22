@@ -24,14 +24,20 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .mor[hidden]{display:none}
 
 .wrap{display:flex;flex-direction:column;gap:14px;max-width:1040px;margin:0 auto}
-.stage{width:100%;min-width:0;overflow-x:auto;border-radius:6px}
+.stagewrap{position:relative;width:100%;min-width:0}
+.stage{width:100%;min-width:0;overflow:auto;border-radius:6px;scrollbar-width:none;overscroll-behavior:contain}
+.stage::-webkit-scrollbar{display:none}
+.stage.big{cursor:grab}
+.stage.big.drag{cursor:grabbing}
+.stage.big.drag *{cursor:grabbing!important}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
 @media(min-width:900px){
   .wrap{flex-direction:row;align-items:flex-start}
-  .stage{flex:0 0 620px;overflow:visible}
+  .stagewrap{flex:0 0 620px}
+  .stage.big{max-height:calc(100dvh - 120px)}
   .side{flex:1}
 }
-.board{position:relative;width:100%;min-width:480px;aspect-ratio:1;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;background:#27322e}
+.board{position:relative;width:calc(100% * var(--k,1));min-width:0;margin:0 auto;aspect-ratio:1;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;background:#27322e}
 .terrain{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cells{position:absolute;inset:0;display:grid}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -82,13 +88,13 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .tok.done{filter:saturate(.25) brightness(.7)}
 .tok.sel::before{border-color:#fff;animation:pulse 1.2s ease-in-out infinite}
 .c.tg .tok::before{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
-.chip{position:absolute;left:0;top:2%;width:3.6cqw;height:3.6cqw;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#f2c94c;border:1px solid #7a5c10;font-family:var(--serif);font-weight:900;font-size:2.4cqw;line-height:1}
+.chip{position:absolute;left:0;top:2%;width:calc(3.6 * var(--cu,1cqw));height:calc(3.6 * var(--cu,1cqw));display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#f2c94c;border:1px solid #7a5c10;font-family:var(--serif);font-weight:900;font-size:calc(2.4 * var(--cu,1cqw));line-height:1}
 .hp{position:absolute;left:14%;right:14%;bottom:0;height:4px;border-radius:3px;background:#000b;overflow:hidden;display:block}
 .hp u{display:block;height:100%;text-decoration:none}
-.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:3.9cqw;text-shadow:0 1px 3px #000;animation:rise 1.05s ease-out forwards;white-space:nowrap}
+.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:calc(3.9 * var(--cu,1cqw));text-shadow:0 1px 3px #000;animation:rise 1.05s ease-out forwards;white-space:nowrap}
 .pop.dmg{color:#ff8472}
 .pop.cnt{color:#ffd37a}
-.pop.crit{color:#ffe36a;font-size:4.6cqw}
+.pop.crit{color:#ffe36a;font-size:calc(4.6 * var(--cu,1cqw))}
 .pop.miss{color:#cfd8e8}
 .pop.heal{color:#8fe8ac}
 .pop.spl{color:#d9b8ff}
@@ -128,6 +134,11 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .result p.hist{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 .result button{background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:46px;padding:0 22px;cursor:pointer}
 .seg{display:flex;gap:4px}.seg button{background:var(--panel);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer}.seg button.on{background:#2a3f66;color:var(--text);border-color:#a9c8f5}
+
+.terrain.night{filter:brightness(.52) saturate(.8) hue-rotate(10deg)}
+.terrain.dusk{filter:sepia(.4) saturate(1.25) brightness(.82)}
+.mini{position:absolute;right:6px;top:6px;z-index:4;border:1px solid #d8c48a;border-radius:4px;background:#0b0d14cc;box-shadow:0 2px 8px #0008;touch-action:none;width:96px}
+.mini[hidden]{display:none}
 .view[hidden]{display:none}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1040px;margin:0 auto 12px}
 .ghost{background:var(--panel);color:var(--text);border:1px solid #4a4f5e;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation}
@@ -249,8 +260,8 @@ html{-webkit-text-size-adjust:100%}
   #mor{grid-column:1/-1;grid-row:4;justify-self:start}
   .goalbox{grid-column:1/-1;grid-row:3;margin:4px 0 0}
   .goalbox .goal2{font-size:12.5px;line-height:1.55}
-  .stage{max-width:640px;margin:0 auto;overflow:visible}
-  .board{min-width:0}
+  .stagewrap{max-width:640px;margin:0 auto}
+  .stage.big{max-height:calc(100dvh - var(--dockh,220px) - 150px);min-height:300px}
   .wrap{gap:10px}
   .side{gap:10px}
   .log{order:1}
@@ -286,7 +297,7 @@ html{-webkit-text-size-adjust:100%}
 /* 복병 표시 */
 .tok.hid{opacity:.62}
 .tok.hid .spr{filter:saturate(.55) drop-shadow(0 0 3px #9fe0b0)}
-.hidtag{position:absolute;top:-2%;right:-4%;font-style:normal;font-size:max(9px,2.3cqw);line-height:1;padding:1px 3px;border-radius:4px;background:#1c3a2a;color:#9fe0b0;border:1px solid #4f8f6a;z-index:3}
+.hidtag{position:absolute;top:-2%;right:-4%;font-style:normal;font-size:max(9px,calc(2.3 * var(--cu,1cqw)));line-height:1;padding:1px 3px;border-radius:4px;background:#1c3a2a;color:#9fe0b0;border:1px solid #4f8f6a;z-index:3}
 .goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
 </style>
 </head>
@@ -355,6 +366,7 @@ html{-webkit-text-size-adjust:100%}
 </header>
 
 <main class="wrap">
+  <div class="stagewrap" id="stagewrap">
   <section class="stage" id="stage" aria-label="전장">
     <div class="board" id="board">
       <svg class="terrain" id="terrain" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -363,6 +375,8 @@ html{-webkit-text-size-adjust:100%}
       <div class="amenu" id="amenu" hidden></div>
     </div>
   </section>
+  <canvas class="mini" id="mini" hidden aria-label="미니맵"></canvas>
+  </div>
 
   <aside class="side">
     <div class="dock" id="dock">
@@ -389,6 +403,7 @@ html{-webkit-text-size-adjust:100%}
       <p>대하(큰 강·바다)에 들어간 보병·궁병·기병·책사는 자동으로 배를 탑니다. 배에서는 지형 방어가 없고 이동이 느립니다. 육지에 오르면 원래대로 돌아옵니다. 전함은 대하와 여울에서만 움직입니다.</p>
       <p>마을·요새·성채에 서 있으면 턴이 시작될 때 병력과 기력이 각각 10%·15%·20%씩 회복됩니다(적군도 같습니다). 요새는 방어 +2, 성채는 방어 +3입니다.</p>
       <p>적 부대 바로 옆 칸(상하좌우)에 들어서면 그 칸에서 이동이 멈춥니다(통제 구역). 이미 적 옆에 있던 부대는 자유롭게 빠져나갈 수 있고, 숨은 복병은 통제 구역을 만들지 않습니다. 좁은 길목은 부대 하나로도 막을 수 있습니다.</p>
+      <p>맵이 넓은 전투는 화면을 밀어서(PC는 마우스로 끌어서) 움직입니다. 오른쪽 위 미니맵의 흰 네모가 지금 보는 곳이고, 미니맵을 누르면 그곳으로 이동합니다. 푸른 점이 아군, 붉은 점이 적군입니다.</p>
       <p>복병은 숲·산에 숨어 적에게 보이지 않습니다. 숨은 채 첫 공격을 하면 기습이 되어 피해 1.5배, 회피·반격이 없습니다. 숲·산을 벗어나면 모습이 드러납니다.</p>
       <details><summary>병종별 지형 이동 비용</summary><div id="costTable"></div></details>
       <details><summary>책략 종류</summary><div id="spellTable"></div></details>
@@ -787,6 +802,46 @@ BATTLES.sil_gibolpo = {
   ]
 };
 
+
+/* ---------- 맵 확대: 12×12 원형 지도에 가장자리 지형을 덧붙여 키운다 ----------
+   pl·pr: 각 줄의 왼쪽·오른쪽에 붙일 글자(같은 길이), top·bottom: 위·아래에 붙일 줄.
+   부대·목적지·지형 변경 좌표는 자동으로 밀리고, add에 적은 부대는 확대된 좌표 기준이다. */
+function grow(id, o) {
+  const b = BATTLES[id], dx = o.pl[0].length, dy = o.top ? 1 : 0;
+  b.map = [...(o.top ? [o.top] : []), ...b.map.map((r, i) => o.pl[i] + r + o.pr[i]), ...(o.bottom ? [o.bottom] : [])];
+  for (const u of b.units) { u.x += dx; u.y += dy; if (u.dest) u.dest = { x: u.dest.x + dx, y: u.dest.y + dy }; }
+  if (b.events) for (const ev of b.events) if (ev.tiles) ev.tiles = ev.tiles.map(([x, y, c]) => [x + dx, y + dy, c]);
+  if (b.exitY !== undefined) b.exitY += dy;
+  Object.assign(b, o.set || {});
+  b.units.push(...(o.add || []));
+}
+
+/* 1차 샘플: 전투 규모에 맞춰 맵을 키우고 시간대(time: day / night)를 정한다 */
+grow('sil_gwansan', {
+  top: 'MMMMFF....FFMMMM', bottom: '..F.F......F.F..',
+  pl: ['MM','MM','MF','MM','FF','..','F.','..','MM','FF','.F','..'],
+  pr: ['MM','MM','FM','MM','FF','..','.F','..','MM','FF','F.','..'],
+  set: { time: 'night', limit: 14, goalLose: '김무력이 쓰러지거나, 신라군이 전멸하거나, 성왕이 태자의 진영(요새)에 닿거나, 14턴이 지나면 패배' },
+  add: [P('sil','inf',12,3,'n',RES(4,0)), P('sil','cav',3,3)]
+});
+grow('gog_salsu', {
+  top: 'F.....F......F.F', bottom: '..F..F......F...',
+  pl: ['..','F.','..','..','..','..','WW','WW','WW','..','F.','..'],
+  pr: ['.F','..','F.','..','.F','..','WW','WW','WW','..','.F','..'],
+  set: { time: 'day', maxEscape: 6, limit: 10,
+    goalWin: '수군을 거의 모두 쓰러뜨리기 (남쪽 끝으로 달아나는 수군이 6부대 이하일 때). 두 곳의 여울을 막고, 남쪽 기슭 숲의 복병을 쓰자',
+    goalLose: '수군 7부대가 남쪽 끝으로 달아나거나, 을지문덕이 쓰러지거나, 10턴이 지나면 패배' },
+  add: [P('gog','cav',2,3), P('gog','cav',13,3), P('gog','inf',13,11,'n',{ amb:true }),
+        E('sui','inf',3,5,'w',{ flee:true }), E('sui','inf',12,5,'w',{ flee:true }), E('sui','arc',2,6,'w',{ flee:true }), E('sui','arc',13,6,'w',{ flee:true })]
+});
+grow('gog_ansi', {
+  top: 'F..F.....F....F.', bottom: '..F....F.....F..',
+  pl: ['F.','..','.F','..','M.','..','..','..','..','..','..','..'],
+  pr: ['..','F.','..','.F','.M','..','..','..','..','..','..','..'],
+  set: { time: 'day' },
+  add: [E('tang','inf',2,3), E('tang','inf',13,3)]
+});
+
 const NATIONS = [
   { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['gog_salsu', 'gog_ansi', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
@@ -1184,6 +1239,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  // 지형 색: 기본은 밝은 낮 색이다. 밤·저녁은 이 위에 CSS 필터를 씌워 어둡게 한다.
+  const PAL = { ground: '#8aa860', blot: '#759650', grass: '#a6c676', wasteA: '#d2bd84', wasteB: '#c3ab70', shore: '#9fbd90', shallow: '#74c4da', sea1: '#4296c6', sea2: '#3282b4', deep: '#2b6f9a', forest: '#2f6b36', t1: '#3b7d40', t2: '#4b9552', mtG1: '#8f8776', mtG2: '#7e7767', m1: '#a39b8b', m2: '#726b5b' };
   function buildTerrain() {
     const C = 100, NW = W * C, NH = H_ * C;
     const cells = (...chs) => {
@@ -1201,19 +1258,19 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const f = n => n.toFixed(1);
     let o = `<defs>
 <filter id="goo" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
-<radialGradient id="gF"><stop offset="0" stop-color="#16321f" stop-opacity=".95"/><stop offset=".6" stop-color="#16321f" stop-opacity=".82"/><stop offset="1" stop-color="#16321f" stop-opacity="0"/></radialGradient>
-<radialGradient id="gM"><stop offset="0" stop-color="#5a5547" stop-opacity=".95"/><stop offset=".55" stop-color="#4b473d" stop-opacity=".8"/><stop offset="1" stop-color="#4b473d" stop-opacity="0"/></radialGradient>
-<radialGradient id="gD"><stop offset="0" stop-color="#7d6a47" stop-opacity=".9"/><stop offset=".6" stop-color="#6e5d3e" stop-opacity=".7"/><stop offset="1" stop-color="#6e5d3e" stop-opacity="0"/></radialGradient>
+<radialGradient id="gF"><stop offset="0" stop-color="${PAL.forest}" stop-opacity=".95"/><stop offset=".6" stop-color="${PAL.forest}" stop-opacity=".82"/><stop offset="1" stop-color="${PAL.forest}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gM"><stop offset="0" stop-color="${PAL.mtG1}" stop-opacity=".95"/><stop offset=".55" stop-color="${PAL.mtG2}" stop-opacity=".8"/><stop offset="1" stop-color="${PAL.mtG2}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gD"><stop offset="0" stop-color="${PAL.wasteA}" stop-opacity=".9"/><stop offset=".6" stop-color="${PAL.wasteB}" stop-opacity=".7"/><stop offset="1" stop-color="${PAL.wasteB}" stop-opacity="0"/></radialGradient>
 </defs>`;
-    o += `<rect width="${NW}" height="${NH}" fill="#27322e"/>`;
+    o += `<rect width="${NW}" height="${NH}" fill="${PAL.ground}"/>`;
 
     // 땅: 풀과 얼룩
     for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
       if ('WwB'.includes(MAP[y][x])) continue;
       const r = rng(x * 131 + y * 71 + 13);
       for (let i = 0; i < 2; i++)
-        o += `<ellipse cx="${(x * C + 10 + r() * 80) | 0}" cy="${(y * C + 10 + r() * 80) | 0}" rx="${(12 + r() * 10) | 0}" ry="${(3 + r() * 2) | 0}" fill="#1f2924" opacity=".5"/>`;
-      o += `<g fill="none" stroke="#3b4c44" stroke-width="2.2" stroke-linecap="round" opacity=".8">`;
+        o += `<ellipse cx="${(x * C + 10 + r() * 80) | 0}" cy="${(y * C + 10 + r() * 80) | 0}" rx="${(12 + r() * 10) | 0}" ry="${(3 + r() * 2) | 0}" fill="${PAL.blot}" opacity=".6"/>`;
+      o += `<g fill="none" stroke="${PAL.grass}" stroke-width="2.2" stroke-linecap="round" opacity=".8">`;
       for (let i = 0; i < 5; i++) {
         const tx = (x * C + 8 + r() * 84) | 0, ty = (y * C + 12 + r() * 78) | 0;
         o += `<path d="M${tx} ${ty}q4 -9 8 0"/>`;
@@ -1240,10 +1297,10 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     const water = cells('W', 'w', 'B'), deep = cells('W'), sea = cells('B');
     if (water.length) {
       const wm = isIn('W', 'w', 'B'), dm = isIn('W'), sm = isIn('B');
-      o += `<g filter="url(#goo)" fill="#5c7462">${rectsFor(water, wm, 11)}</g>`;
-      o += `<g filter="url(#goo)" fill="#3f8aa6">${rectsFor(water, wm, 0)}</g>`;
-      if (sea.length) o += `<g filter="url(#goo)" fill="#2c6f99">${rectsFor(sea, sm, -9)}</g><g filter="url(#goo)" fill="#245f88" opacity=".8">${rectsFor(sea, sm, -22)}</g>`;
-      o += `<g filter="url(#goo)" fill="#1b3d57">${rectsFor(deep, dm, -12)}</g>`;
+      o += `<g filter="url(#goo)" fill="${PAL.shore}">${rectsFor(water, wm, 11)}</g>`;
+      o += `<g filter="url(#goo)" fill="${PAL.shallow}">${rectsFor(water, wm, 0)}</g>`;
+      if (sea.length) o += `<g filter="url(#goo)" fill="${PAL.sea1}">${rectsFor(sea, sm, -9)}</g><g filter="url(#goo)" fill="${PAL.sea2}" opacity=".8">${rectsFor(sea, sm, -22)}</g>`;
+      o += `<g filter="url(#goo)" fill="${PAL.deep}">${rectsFor(deep, dm, -12)}</g>`;
       o += `<mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="${NW}" height="${NH}"><g filter="url(#goo)" fill="#fff">${rectsFor(water, wm, -2)}</g></mask>`;
       o += `<g mask="url(#wm)" fill="none" stroke="#8fc9e8" stroke-width="2.2" stroke-linecap="round" opacity=".4">`;
       const rows = [...new Set(water.map(w => w[1]))];
@@ -1268,9 +1325,9 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       for (let i = 0; i < 4; i++) trees.push({ x: x * C + 16 + r() * 68, y: y * C + 24 + r() * 60, r: 13 + r() * 5 });
     }
     trees.sort((a, b) => a.y - b.y).forEach(t => {
-      o += `<path d="M${f(t.x)} ${f(t.y + t.r - 2)}v10" stroke="#10241a" stroke-width="3" stroke-linecap="round"/>`
-        + `<circle cx="${f(t.x)}" cy="${f(t.y)}" r="${f(t.r)}" fill="#27553c"/>`
-        + `<circle cx="${f(t.x - t.r * .3)}" cy="${f(t.y - t.r * .25)}" r="${f(t.r * .68)}" fill="#2f6a49"/>`
+      o += `<path d="M${f(t.x)} ${f(t.y + t.r - 2)}v10" stroke="#25421f" stroke-width="3" stroke-linecap="round"/>`
+        + `<circle cx="${f(t.x)}" cy="${f(t.y)}" r="${f(t.r)}" fill="${PAL.t1}"/>`
+        + `<circle cx="${f(t.x - t.r * .3)}" cy="${f(t.y - t.r * .25)}" r="${f(t.r * .68)}" fill="${PAL.t2}"/>`
         + `<circle cx="${f(t.x - t.r * .4)}" cy="${f(t.y - t.r * .45)}" r="${f(t.r * .26)}" fill="#8fd0aa" opacity=".22"/>`;
     });
 
@@ -1286,12 +1343,12 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     }
     peaks.sort((a, b) => a.by - b.by).forEach(p => {
       const { bx, by, h, hw } = p;
-      o += `<polygon points="${f(bx - hw)},${f(by)} ${f(bx)},${f(by - h)} ${f(bx + hw * .1)},${f(by)}" fill="#6e6857"/>`
-        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx + hw)},${f(by)} ${f(bx + hw * .1)},${f(by)}" fill="#443f35"/>`
+      o += `<polygon points="${f(bx - hw)},${f(by)} ${f(bx)},${f(by - h)} ${f(bx + hw * .1)},${f(by)}" fill="${PAL.m1}"/>`
+        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx + hw)},${f(by)} ${f(bx + hw * .1)},${f(by)}" fill="${PAL.m2}"/>`
         + `<polygon points="${f(bx)},${f(by - h)} ${f(bx - hw * .22)},${f(by - h * .72)} ${f(bx - hw * .06)},${f(by - h * .8)} ${f(bx + hw * .05)},${f(by - h * .7)} ${f(bx + hw * .2)},${f(by - h * .76)}" fill="#e6e1d0" opacity=".55"/>`
         + `<ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(hw * 1.3)}" ry="7" fill="#e6e1d0" opacity=".1"/>`;
     });
-    for (const [x, y] of mts) o += `<ellipse cx="${x * C + 50}" cy="${y * C + 86}" rx="62" ry="12" fill="#27322e" opacity=".35"/>`;
+    for (const [x, y] of mts) o += `<ellipse cx="${x * C + 50}" cy="${y * C + 86}" rx="62" ry="12" fill="${PAL.blot}" opacity=".5"/>`;
 
     // 성벽·성루·성문
     const isWall = (x, y) => inb(x, y) && 'XKG'.includes(MAP[y][x]);
@@ -1339,6 +1396,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     }
 
     const el = $('terrain');
+    el.setAttribute('class', 'terrain ' + ((BATTLE && BATTLE.time) || 'day'));
+    $('board').style.background = PAL.ground;
     el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
     el.innerHTML = o;
   }
@@ -1826,6 +1885,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       await sleep(380);
       if (S.over) return;
       if (!alive(e)) continue;
+      ensureVisible(e.x, e.y);
       aiAct(e);
       revealCheck();
       render();
@@ -1903,7 +1963,79 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       return `<button type="button" data-sp="${sp.id}" class="${S.spell === sp.id ? 'on' : ''}" ${has ? '' : 'disabled'}><span><b>${sp.n}</b> <small>${sp.where}</small></span><small>기력 ${sp.mp}${ok ? '' : ' (부족)'}</small></button>`;
     }).join('');
   }
+  /* ---------- 큰 맵: 칸 크기는 12칸 폭 기준으로 고정하고, 넘치는 부분은 밀어서 본다 ---------- */
+  const isBig = () => W > 12 || H_ > 12;
+  function sizeBoard() {
+    const bd = $('board'), st = $('stage');
+    bd.style.setProperty('--k', String(W / 12));
+    bd.style.setProperty('--cu', (12 / W) + 'cqw');
+    st.classList.toggle('big', isBig());
+    $('mini').hidden = !isBig();
+  }
+  function ensureVisible(x, y, force) {
+    if (FAST() || !isBig()) return;
+    const st = $('stage'), bd = $('board');
+    const cw = bd.clientWidth / W, ch = bd.clientHeight / H_;
+    const px = (x + 0.5) * cw, py = (y + 0.5) * ch, m = cw * 1.5;
+    const inX = px > st.scrollLeft + m && px < st.scrollLeft + st.clientWidth - m;
+    const inY = py > st.scrollTop + m && py < st.scrollTop + st.clientHeight - m;
+    if (!force && inX && inY) return;
+    try { st.scrollTo({ left: Math.max(0, px - st.clientWidth / 2), top: Math.max(0, py - st.clientHeight / 2), behavior: 'smooth' }); } catch (e) {}
+  }
+  const MINI_COL = { '.': '#8aa860', F: '#3b7d40', M: '#a39b8b', w: '#74c4da', D: '#d2bd84', W: '#2b6f9a', B: '#3282b4', X: '#6e6a59', G: '#8a5a2a', K: '#97937f', V: '#c98a5a', R: '#8a6a3a', C: '#97937f' };
+  function drawMini() {
+    const cv = $('mini');
+    if (cv.hidden || !MAP.length) return;
+    const k = Math.max(3, Math.min(8, Math.floor(96 / W)));
+    cv.width = W * k; cv.height = H_ * k;
+    cv.style.width = Math.max(64, Math.min(84, W * k)) + 'px';
+    cv.style.height = 'auto';
+    const g = cv.getContext && cv.getContext('2d');
+    if (!g) return;
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) { g.fillStyle = MINI_COL[MAP[y][x]] || '#8aa860'; g.fillRect(x * k, y * k, k, k); }
+    for (const u of S.units) {
+      if (!alive(u) || (u.hid && u.team === 'e')) continue;
+      g.fillStyle = u.team === 'p' ? '#2f6bff' : '#e53b3b';
+      const big = u.leader || u.kind === 'cmd';
+      g.fillRect(u.x * k + (big ? 0 : 1), u.y * k + (big ? 0 : 1), big ? k : Math.max(2, k - 2), big ? k : Math.max(2, k - 2));
+    }
+    const st = $('stage'), bd = $('board');
+    if (bd.clientWidth > 0) {
+      const sx = bd.clientWidth / (W * k), sy = bd.clientHeight / (H_ * k);
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+      g.strokeRect(st.scrollLeft / sx + .5, st.scrollTop / sy + .5, Math.min(W * k - 1, st.clientWidth / sx), Math.min(H_ * k - 1, st.clientHeight / sy));
+    }
+  }
+  function miniJump(ev) {
+    const cv = $('mini'), r = cv.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H_;
+    ensureVisible(Math.max(0, Math.min(W - 1, x - .5)), Math.max(0, Math.min(H_ - 1, y - .5)), true);
+    setTimeout(drawMini, 60);
+  }
+  (function initPan() {
+    const st = $('stage'), mini = $('mini');
+    let down = null, moved = false;
+    st.addEventListener('scroll', () => drawMini(), { passive: true });
+    st.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !isBig()) return;
+      down = { x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop }; moved = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!moved && Math.hypot(dx, dy) < 7) return;
+      moved = true; st.classList.add('drag');
+      st.scrollLeft = down.l - dx; st.scrollTop = down.t - dy;
+    });
+    window.addEventListener('pointerup', () => { if (down) { down = null; st.classList.remove('drag'); } });
+    st.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    let md = false;
+    mini.addEventListener('pointerdown', e => { md = true; miniJump(e); e.preventDefault(); });
+    mini.addEventListener('pointermove', e => { if (md) miniJump(e); });
+    window.addEventListener('pointerup', () => { md = false; });
+  })();
   function render() {
+    sizeBoard();
     let h = '';
     cellsEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`;
     cellsEl.style.gridTemplateRows = `repeat(${H_},minmax(0,1fr))`;
@@ -1919,6 +2051,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
       h += `<div class="${cls.join(' ')}" data-x="${x}" data-y="${y}">${u ? tok(u) : ''}</div>`;
     }
     cellsEl.innerHTML = h;
+    drawMini();
     infoEl.innerHTML = infoHtml(S.sel || S.inspect);
     hintEl.textContent = hintText();
     if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }
@@ -2010,7 +2143,9 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     render();
     const st = $('stage');
     const ps = UNITS.filter(u => u.team === 'p' && !u.res), ax = ps.reduce((a, u) => a + u.x + 0.5, 0) / Math.max(1, ps.length);
+    const ay = ps.reduce((a, u) => a + u.y + 0.5, 0) / Math.max(1, ps.length);
     st.scrollLeft = Math.max(0, ax / W * st.scrollWidth - st.clientWidth / 2);
+    st.scrollTop = Math.max(0, ay / H_ * st.scrollHeight - st.clientHeight / 2);
   }
   function addLog(t) { S.log.unshift(t); if (S.log.length > 30) S.log.pop(); }
 

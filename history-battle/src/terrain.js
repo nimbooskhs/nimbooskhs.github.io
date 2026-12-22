@@ -8,6 +8,8 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  // 지형 색: 기본은 밝은 낮 색이다. 밤·저녁은 이 위에 CSS 필터를 씌워 어둡게 한다.
+  const PAL = { ground: '#8aa860', blot: '#759650', grass: '#a6c676', wasteA: '#d2bd84', wasteB: '#c3ab70', shore: '#9fbd90', shallow: '#74c4da', sea1: '#4296c6', sea2: '#3282b4', deep: '#2b6f9a', forest: '#2f6b36', t1: '#3b7d40', t2: '#4b9552', mtG1: '#8f8776', mtG2: '#7e7767', m1: '#a39b8b', m2: '#726b5b' };
   function buildTerrain() {
     const C = 100, NW = W * C, NH = H_ * C;
     const cells = (...chs) => {
@@ -25,19 +27,19 @@
     const f = n => n.toFixed(1);
     let o = `<defs>
 <filter id="goo" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
-<radialGradient id="gF"><stop offset="0" stop-color="#16321f" stop-opacity=".95"/><stop offset=".6" stop-color="#16321f" stop-opacity=".82"/><stop offset="1" stop-color="#16321f" stop-opacity="0"/></radialGradient>
-<radialGradient id="gM"><stop offset="0" stop-color="#5a5547" stop-opacity=".95"/><stop offset=".55" stop-color="#4b473d" stop-opacity=".8"/><stop offset="1" stop-color="#4b473d" stop-opacity="0"/></radialGradient>
-<radialGradient id="gD"><stop offset="0" stop-color="#7d6a47" stop-opacity=".9"/><stop offset=".6" stop-color="#6e5d3e" stop-opacity=".7"/><stop offset="1" stop-color="#6e5d3e" stop-opacity="0"/></radialGradient>
+<radialGradient id="gF"><stop offset="0" stop-color="${PAL.forest}" stop-opacity=".95"/><stop offset=".6" stop-color="${PAL.forest}" stop-opacity=".82"/><stop offset="1" stop-color="${PAL.forest}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gM"><stop offset="0" stop-color="${PAL.mtG1}" stop-opacity=".95"/><stop offset=".55" stop-color="${PAL.mtG2}" stop-opacity=".8"/><stop offset="1" stop-color="${PAL.mtG2}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gD"><stop offset="0" stop-color="${PAL.wasteA}" stop-opacity=".9"/><stop offset=".6" stop-color="${PAL.wasteB}" stop-opacity=".7"/><stop offset="1" stop-color="${PAL.wasteB}" stop-opacity="0"/></radialGradient>
 </defs>`;
-    o += `<rect width="${NW}" height="${NH}" fill="#27322e"/>`;
+    o += `<rect width="${NW}" height="${NH}" fill="${PAL.ground}"/>`;
 
     // 땅: 풀과 얼룩
     for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
       if ('WwB'.includes(MAP[y][x])) continue;
       const r = rng(x * 131 + y * 71 + 13);
       for (let i = 0; i < 2; i++)
-        o += `<ellipse cx="${(x * C + 10 + r() * 80) | 0}" cy="${(y * C + 10 + r() * 80) | 0}" rx="${(12 + r() * 10) | 0}" ry="${(3 + r() * 2) | 0}" fill="#1f2924" opacity=".5"/>`;
-      o += `<g fill="none" stroke="#3b4c44" stroke-width="2.2" stroke-linecap="round" opacity=".8">`;
+        o += `<ellipse cx="${(x * C + 10 + r() * 80) | 0}" cy="${(y * C + 10 + r() * 80) | 0}" rx="${(12 + r() * 10) | 0}" ry="${(3 + r() * 2) | 0}" fill="${PAL.blot}" opacity=".6"/>`;
+      o += `<g fill="none" stroke="${PAL.grass}" stroke-width="2.2" stroke-linecap="round" opacity=".8">`;
       for (let i = 0; i < 5; i++) {
         const tx = (x * C + 8 + r() * 84) | 0, ty = (y * C + 12 + r() * 78) | 0;
         o += `<path d="M${tx} ${ty}q4 -9 8 0"/>`;
@@ -64,10 +66,10 @@
     const water = cells('W', 'w', 'B'), deep = cells('W'), sea = cells('B');
     if (water.length) {
       const wm = isIn('W', 'w', 'B'), dm = isIn('W'), sm = isIn('B');
-      o += `<g filter="url(#goo)" fill="#5c7462">${rectsFor(water, wm, 11)}</g>`;
-      o += `<g filter="url(#goo)" fill="#3f8aa6">${rectsFor(water, wm, 0)}</g>`;
-      if (sea.length) o += `<g filter="url(#goo)" fill="#2c6f99">${rectsFor(sea, sm, -9)}</g><g filter="url(#goo)" fill="#245f88" opacity=".8">${rectsFor(sea, sm, -22)}</g>`;
-      o += `<g filter="url(#goo)" fill="#1b3d57">${rectsFor(deep, dm, -12)}</g>`;
+      o += `<g filter="url(#goo)" fill="${PAL.shore}">${rectsFor(water, wm, 11)}</g>`;
+      o += `<g filter="url(#goo)" fill="${PAL.shallow}">${rectsFor(water, wm, 0)}</g>`;
+      if (sea.length) o += `<g filter="url(#goo)" fill="${PAL.sea1}">${rectsFor(sea, sm, -9)}</g><g filter="url(#goo)" fill="${PAL.sea2}" opacity=".8">${rectsFor(sea, sm, -22)}</g>`;
+      o += `<g filter="url(#goo)" fill="${PAL.deep}">${rectsFor(deep, dm, -12)}</g>`;
       o += `<mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="${NW}" height="${NH}"><g filter="url(#goo)" fill="#fff">${rectsFor(water, wm, -2)}</g></mask>`;
       o += `<g mask="url(#wm)" fill="none" stroke="#8fc9e8" stroke-width="2.2" stroke-linecap="round" opacity=".4">`;
       const rows = [...new Set(water.map(w => w[1]))];
@@ -92,9 +94,9 @@
       for (let i = 0; i < 4; i++) trees.push({ x: x * C + 16 + r() * 68, y: y * C + 24 + r() * 60, r: 13 + r() * 5 });
     }
     trees.sort((a, b) => a.y - b.y).forEach(t => {
-      o += `<path d="M${f(t.x)} ${f(t.y + t.r - 2)}v10" stroke="#10241a" stroke-width="3" stroke-linecap="round"/>`
-        + `<circle cx="${f(t.x)}" cy="${f(t.y)}" r="${f(t.r)}" fill="#27553c"/>`
-        + `<circle cx="${f(t.x - t.r * .3)}" cy="${f(t.y - t.r * .25)}" r="${f(t.r * .68)}" fill="#2f6a49"/>`
+      o += `<path d="M${f(t.x)} ${f(t.y + t.r - 2)}v10" stroke="#25421f" stroke-width="3" stroke-linecap="round"/>`
+        + `<circle cx="${f(t.x)}" cy="${f(t.y)}" r="${f(t.r)}" fill="${PAL.t1}"/>`
+        + `<circle cx="${f(t.x - t.r * .3)}" cy="${f(t.y - t.r * .25)}" r="${f(t.r * .68)}" fill="${PAL.t2}"/>`
         + `<circle cx="${f(t.x - t.r * .4)}" cy="${f(t.y - t.r * .45)}" r="${f(t.r * .26)}" fill="#8fd0aa" opacity=".22"/>`;
     });
 
@@ -110,12 +112,12 @@
     }
     peaks.sort((a, b) => a.by - b.by).forEach(p => {
       const { bx, by, h, hw } = p;
-      o += `<polygon points="${f(bx - hw)},${f(by)} ${f(bx)},${f(by - h)} ${f(bx + hw * .1)},${f(by)}" fill="#6e6857"/>`
-        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx + hw)},${f(by)} ${f(bx + hw * .1)},${f(by)}" fill="#443f35"/>`
+      o += `<polygon points="${f(bx - hw)},${f(by)} ${f(bx)},${f(by - h)} ${f(bx + hw * .1)},${f(by)}" fill="${PAL.m1}"/>`
+        + `<polygon points="${f(bx)},${f(by - h)} ${f(bx + hw)},${f(by)} ${f(bx + hw * .1)},${f(by)}" fill="${PAL.m2}"/>`
         + `<polygon points="${f(bx)},${f(by - h)} ${f(bx - hw * .22)},${f(by - h * .72)} ${f(bx - hw * .06)},${f(by - h * .8)} ${f(bx + hw * .05)},${f(by - h * .7)} ${f(bx + hw * .2)},${f(by - h * .76)}" fill="#e6e1d0" opacity=".55"/>`
         + `<ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(hw * 1.3)}" ry="7" fill="#e6e1d0" opacity=".1"/>`;
     });
-    for (const [x, y] of mts) o += `<ellipse cx="${x * C + 50}" cy="${y * C + 86}" rx="62" ry="12" fill="#27322e" opacity=".35"/>`;
+    for (const [x, y] of mts) o += `<ellipse cx="${x * C + 50}" cy="${y * C + 86}" rx="62" ry="12" fill="${PAL.blot}" opacity=".5"/>`;
 
     // 성벽·성루·성문
     const isWall = (x, y) => inb(x, y) && 'XKG'.includes(MAP[y][x]);
@@ -163,6 +165,8 @@
     }
 
     const el = $('terrain');
+    el.setAttribute('class', 'terrain ' + ((BATTLE && BATTLE.time) || 'day'));
+    $('board').style.background = PAL.ground;
     el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
     el.innerHTML = o;
   }

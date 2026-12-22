@@ -189,6 +189,7 @@
       await sleep(380);
       if (S.over) return;
       if (!alive(e)) continue;
+      ensureVisible(e.x, e.y);
       aiAct(e);
       revealCheck();
       render();
@@ -266,7 +267,79 @@
       return `<button type="button" data-sp="${sp.id}" class="${S.spell === sp.id ? 'on' : ''}" ${has ? '' : 'disabled'}><span><b>${sp.n}</b> <small>${sp.where}</small></span><small>기력 ${sp.mp}${ok ? '' : ' (부족)'}</small></button>`;
     }).join('');
   }
+  /* ---------- 큰 맵: 칸 크기는 12칸 폭 기준으로 고정하고, 넘치는 부분은 밀어서 본다 ---------- */
+  const isBig = () => W > 12 || H_ > 12;
+  function sizeBoard() {
+    const bd = $('board'), st = $('stage');
+    bd.style.setProperty('--k', String(W / 12));
+    bd.style.setProperty('--cu', (12 / W) + 'cqw');
+    st.classList.toggle('big', isBig());
+    $('mini').hidden = !isBig();
+  }
+  function ensureVisible(x, y, force) {
+    if (FAST() || !isBig()) return;
+    const st = $('stage'), bd = $('board');
+    const cw = bd.clientWidth / W, ch = bd.clientHeight / H_;
+    const px = (x + 0.5) * cw, py = (y + 0.5) * ch, m = cw * 1.5;
+    const inX = px > st.scrollLeft + m && px < st.scrollLeft + st.clientWidth - m;
+    const inY = py > st.scrollTop + m && py < st.scrollTop + st.clientHeight - m;
+    if (!force && inX && inY) return;
+    try { st.scrollTo({ left: Math.max(0, px - st.clientWidth / 2), top: Math.max(0, py - st.clientHeight / 2), behavior: 'smooth' }); } catch (e) {}
+  }
+  const MINI_COL = { '.': '#8aa860', F: '#3b7d40', M: '#a39b8b', w: '#74c4da', D: '#d2bd84', W: '#2b6f9a', B: '#3282b4', X: '#6e6a59', G: '#8a5a2a', K: '#97937f', V: '#c98a5a', R: '#8a6a3a', C: '#97937f' };
+  function drawMini() {
+    const cv = $('mini');
+    if (cv.hidden || !MAP.length) return;
+    const k = Math.max(3, Math.min(8, Math.floor(96 / W)));
+    cv.width = W * k; cv.height = H_ * k;
+    cv.style.width = Math.max(64, Math.min(84, W * k)) + 'px';
+    cv.style.height = 'auto';
+    const g = cv.getContext && cv.getContext('2d');
+    if (!g) return;
+    for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) { g.fillStyle = MINI_COL[MAP[y][x]] || '#8aa860'; g.fillRect(x * k, y * k, k, k); }
+    for (const u of S.units) {
+      if (!alive(u) || (u.hid && u.team === 'e')) continue;
+      g.fillStyle = u.team === 'p' ? '#2f6bff' : '#e53b3b';
+      const big = u.leader || u.kind === 'cmd';
+      g.fillRect(u.x * k + (big ? 0 : 1), u.y * k + (big ? 0 : 1), big ? k : Math.max(2, k - 2), big ? k : Math.max(2, k - 2));
+    }
+    const st = $('stage'), bd = $('board');
+    if (bd.clientWidth > 0) {
+      const sx = bd.clientWidth / (W * k), sy = bd.clientHeight / (H_ * k);
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+      g.strokeRect(st.scrollLeft / sx + .5, st.scrollTop / sy + .5, Math.min(W * k - 1, st.clientWidth / sx), Math.min(H_ * k - 1, st.clientHeight / sy));
+    }
+  }
+  function miniJump(ev) {
+    const cv = $('mini'), r = cv.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H_;
+    ensureVisible(Math.max(0, Math.min(W - 1, x - .5)), Math.max(0, Math.min(H_ - 1, y - .5)), true);
+    setTimeout(drawMini, 60);
+  }
+  (function initPan() {
+    const st = $('stage'), mini = $('mini');
+    let down = null, moved = false;
+    st.addEventListener('scroll', () => drawMini(), { passive: true });
+    st.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !isBig()) return;
+      down = { x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop }; moved = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!moved && Math.hypot(dx, dy) < 7) return;
+      moved = true; st.classList.add('drag');
+      st.scrollLeft = down.l - dx; st.scrollTop = down.t - dy;
+    });
+    window.addEventListener('pointerup', () => { if (down) { down = null; st.classList.remove('drag'); } });
+    st.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    let md = false;
+    mini.addEventListener('pointerdown', e => { md = true; miniJump(e); e.preventDefault(); });
+    mini.addEventListener('pointermove', e => { if (md) miniJump(e); });
+    window.addEventListener('pointerup', () => { md = false; });
+  })();
   function render() {
+    sizeBoard();
     let h = '';
     cellsEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`;
     cellsEl.style.gridTemplateRows = `repeat(${H_},minmax(0,1fr))`;
@@ -282,6 +355,7 @@
       h += `<div class="${cls.join(' ')}" data-x="${x}" data-y="${y}">${u ? tok(u) : ''}</div>`;
     }
     cellsEl.innerHTML = h;
+    drawMini();
     infoEl.innerHTML = infoHtml(S.sel || S.inspect);
     hintEl.textContent = hintText();
     if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }
@@ -373,7 +447,9 @@
     render();
     const st = $('stage');
     const ps = UNITS.filter(u => u.team === 'p' && !u.res), ax = ps.reduce((a, u) => a + u.x + 0.5, 0) / Math.max(1, ps.length);
+    const ay = ps.reduce((a, u) => a + u.y + 0.5, 0) / Math.max(1, ps.length);
     st.scrollLeft = Math.max(0, ax / W * st.scrollWidth - st.clientWidth / 2);
+    st.scrollTop = Math.max(0, ay / H_ * st.scrollHeight - st.clientHeight / 2);
   }
   function addLog(t) { S.log.unshift(t); if (S.log.length > 30) S.log.pop(); }
 

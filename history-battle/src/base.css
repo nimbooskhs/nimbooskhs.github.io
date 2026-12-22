@@ -16,14 +16,20 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .mor[hidden]{display:none}
 
 .wrap{display:flex;flex-direction:column;gap:14px;max-width:1040px;margin:0 auto}
-.stage{width:100%;min-width:0;overflow-x:auto;border-radius:6px}
+.stagewrap{position:relative;width:100%;min-width:0}
+.stage{width:100%;min-width:0;overflow:auto;border-radius:6px;scrollbar-width:none;overscroll-behavior:contain}
+.stage::-webkit-scrollbar{display:none}
+.stage.big{cursor:grab}
+.stage.big.drag{cursor:grabbing}
+.stage.big.drag *{cursor:grabbing!important}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
 @media(min-width:900px){
   .wrap{flex-direction:row;align-items:flex-start}
-  .stage{flex:0 0 620px;overflow:visible}
+  .stagewrap{flex:0 0 620px}
+  .stage.big{max-height:calc(100dvh - 120px)}
   .side{flex:1}
 }
-.board{position:relative;width:100%;min-width:480px;aspect-ratio:1;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;background:#27322e}
+.board{position:relative;width:calc(100% * var(--k,1));min-width:0;margin:0 auto;aspect-ratio:1;container-type:inline-size;border:1px solid var(--line);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;background:#27322e}
 .terrain{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cells{position:absolute;inset:0;display:grid}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -74,13 +80,13 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .tok.done{filter:saturate(.25) brightness(.7)}
 .tok.sel::before{border-color:#fff;animation:pulse 1.2s ease-in-out infinite}
 .c.tg .tok::before{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
-.chip{position:absolute;left:0;top:2%;width:3.6cqw;height:3.6cqw;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#f2c94c;border:1px solid #7a5c10;font-family:var(--serif);font-weight:900;font-size:2.4cqw;line-height:1}
+.chip{position:absolute;left:0;top:2%;width:calc(3.6 * var(--cu,1cqw));height:calc(3.6 * var(--cu,1cqw));display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#f2c94c;border:1px solid #7a5c10;font-family:var(--serif);font-weight:900;font-size:calc(2.4 * var(--cu,1cqw));line-height:1}
 .hp{position:absolute;left:14%;right:14%;bottom:0;height:4px;border-radius:3px;background:#000b;overflow:hidden;display:block}
 .hp u{display:block;height:100%;text-decoration:none}
-.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:3.9cqw;text-shadow:0 1px 3px #000;animation:rise 1.05s ease-out forwards;white-space:nowrap}
+.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:calc(3.9 * var(--cu,1cqw));text-shadow:0 1px 3px #000;animation:rise 1.05s ease-out forwards;white-space:nowrap}
 .pop.dmg{color:#ff8472}
 .pop.cnt{color:#ffd37a}
-.pop.crit{color:#ffe36a;font-size:4.6cqw}
+.pop.crit{color:#ffe36a;font-size:calc(4.6 * var(--cu,1cqw))}
 .pop.miss{color:#cfd8e8}
 .pop.heal{color:#8fe8ac}
 .pop.spl{color:#d9b8ff}
@@ -120,3 +126,8 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 .result p.hist{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 .result button{background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:46px;padding:0 22px;cursor:pointer}
 .seg{display:flex;gap:4px}.seg button{background:var(--panel);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer}.seg button.on{background:#2a3f66;color:var(--text);border-color:#a9c8f5}
+
+.terrain.night{filter:brightness(.52) saturate(.8) hue-rotate(10deg)}
+.terrain.dusk{filter:sepia(.4) saturate(1.25) brightness(.82)}
+.mini{position:absolute;right:6px;top:6px;z-index:4;border:1px solid #d8c48a;border-radius:4px;background:#0b0d14cc;box-shadow:0 2px 8px #0008;touch-action:none;width:96px}
+.mini[hidden]{display:none}

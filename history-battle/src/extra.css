@@ -119,8 +119,8 @@ html{-webkit-text-size-adjust:100%}
   #mor{grid-column:1/-1;grid-row:4;justify-self:start}
   .goalbox{grid-column:1/-1;grid-row:3;margin:4px 0 0}
   .goalbox .goal2{font-size:12.5px;line-height:1.55}
-  .stage{max-width:640px;margin:0 auto;overflow:visible}
-  .board{min-width:0}
+  .stagewrap{max-width:640px;margin:0 auto}
+  .stage.big{max-height:calc(100dvh - var(--dockh,220px) - 150px);min-height:300px}
   .wrap{gap:10px}
   .side{gap:10px}
   .log{order:1}
@@ -156,4 +156,4 @@ html{-webkit-text-size-adjust:100%}
 /* 복병 표시 */
 .tok.hid{opacity:.62}
 .tok.hid .spr{filter:saturate(.55) drop-shadow(0 0 3px #9fe0b0)}
-.hidtag{position:absolute;top:-2%;right:-4%;font-style:normal;font-size:max(9px,2.3cqw);line-height:1;padding:1px 3px;border-radius:4px;background:#1c3a2a;color:#9fe0b0;border:1px solid #4f8f6a;z-index:3}
+.hidtag{position:absolute;top:-2%;right:-4%;font-style:normal;font-size:max(9px,calc(2.3 * var(--cu,1cqw)));line-height:1;padding:1px 3px;border-radius:4px;background:#1c3a2a;color:#9fe0b0;border:1px solid #4f8f6a;z-index:3}
