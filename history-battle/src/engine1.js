@@ -2,7 +2,7 @@
 const D4 = [[1,0],[-1,0],[0,1],[0,-1]];
 const CLS = {
   inf: { n:'보병', min:1, max:1, mov:4, defB:1 },
-  arc: { n:'궁병', min:2, max:2, mov:4, defB:0 },
+  arc: { n:'궁병', min:2, max:3, mov:4, defB:0 },
   cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
   sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
   nav: { n:'전함', min:1, max:2, mov:5, defB:1 },
@@ -11,7 +11,8 @@ const CLS = {
 const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
 // 특수병종: 기본 병종(상성·지형·그림)은 그대로 두고 사거리·이동·방어 같은 수치만 바꾼다
 const SPEC = {
-  gs: { n:'궁신',     base:'arc', min:2, max:3, atkB:2, critB:12, note:'사거리 2~3칸, 공격 +2, 치명타 +12%.' },
+  ac: { n:'궁기병',   base:'cav', min:2, max:2,                    note:'말 탄 궁수. 이동·상성·지형은 기병과 같고 사거리는 2칸.' },
+  gs: { n:'궁신',     base:'cav', min:2, max:4, atkB:2, critB:12, note:'말 탄 신궁. 기병 이동력, 사거리 2~4칸, 공격 +2, 치명타 +12%. 상성·지형은 기병과 같음.' },
   mj: { n:'맹장',     base:'inf', defB:3, atkB:1,               note:'보병보다 단단하고(방어 +2) 공격 +1.' },
   pg: { n:'질풍기병', base:'cav', mov:6,                        note:'이동 6칸의 빠른 기병.' },
   cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' }

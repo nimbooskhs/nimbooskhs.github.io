@@ -30,7 +30,7 @@ const H = {
   mgh: { name:'막고해', ch:'해', fac:'bae', cls:'sag', st:[60,50,88,50,50] },
   ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
   ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
-  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'arc', sp:'gs', st:[95,82,88,76,85], kind:'wall', sprite:'asj' },
+  asj: { name:'안시성주', ch:'성', fac:'gog', cls:'cav', sp:'gs', st:[95,82,88,76,85], kind:'wall', sprite:'asj' },
   gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
   ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
   nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', st:[76,76,62,60,20], kind:'guard' },
@@ -50,7 +50,7 @@ const H = {
   abe: { name:'아베노히라부', ch:'아', fac:'wa', cls:'nav', st:[70,68,50,60,35] },
   ech: { name:'에치노타쿠쓰', ch:'에', fac:'wa', cls:'nav', st:[64,70,40,60,25] },
   // ---- 고구려 건국기 (추모성왕 편) ----
-  jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'arc', sp:'gs', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
+  jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'cav', sp:'gs', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
   oi:  { name:'오이',   ch:'오', fac:'gog', cls:'inf', sp:'mj', st:[74,78,48,60,50] },
   mr:  { name:'마리',   ch:'마', fac:'gog', cls:'inf', sp:'mj', st:[70,76,45,58,45] },
   hb:  { name:'협보',   ch:'협', fac:'gog', cls:'sag', st:[60,45,76,50,45] },
@@ -82,6 +82,9 @@ const tr = (team, fac, cls, x, y, q = 'n', o = {}) =>
 const hr = (team, id, x, y, o = {}) => ({ id, ...H[id], team, x, y, lv0: 20, ...o });
 const P = (...a) => tr('p', ...a);
 const E = (...a) => tr('e', ...a);
+// 궁기병: 기병 기준(이동·상성·지형), 사거리 2칸의 말 탄 궁수
+const AE = (fac, x, y, q = 'n', o = {}) => tr('e', fac, 'cav', x, y, q, { sp: 'ac', nm: FAC[fac] + ' 궁기병', ...o });
+const AP = (fac, x, y, q = 'n', o = {}) => tr('p', fac, 'cav', x, y, q, { sp: 'ac', nm: FAC[fac] + ' 궁기병', ...o });
 const HOLD = (aggro = 0, until = 99) => ({ hold: true, holdUntil: until, aggro });
 const RES = (at, wave, msg) => ({ res: true, at, wave, msg });
 
@@ -448,8 +451,8 @@ BATTLES.jm_malgal = {
   units: [
     ...JM_FRONT(),
     P('gog','cav',10,5,'n',{ amb:true }), P('gog','inf',1,6,'n',{ amb:true }),
-    hr('e','mjk',6,1,{ leader:true, ...HOLD(3) }),
-    E('mal','cav',4,2,'n',HOLD(7)), E('mal','cav',8,2,'n',HOLD(7)), E('mal','cav',3,3,'e',HOLD(7)), E('mal','cav',9,3,'e',HOLD(7)),
+    hr('e','mjk',6,0,{ leader:true, ...HOLD(5) }),
+    E('mal','cav',4,2,'n',HOLD(7)), E('mal','cav',8,2,'n',HOLD(7)), AE('mal',3,3,'e',HOLD(7)), AE('mal',9,3,'e',HOLD(7)),
     E('mal','inf',5,2,'n',HOLD(4)), E('mal','inf',7,2,'n',HOLD(4)), E('mal','inf',6,3,'n',HOLD(4)),
     E('mal','arc',5,1,'n',HOLD(4)), E('mal','arc',7,1,'n',HOLD(4)), E('mal','arc',2,2,'n',HOLD(4)),
     E('mal','cav',2,0,'n',RES(4,2,'말갈의 두 번째 기병대가 북쪽 산길로 내려왔다!')), E('mal','cav',9,0,'n',RES(4,2)), E('mal','inf',6,0,'n',RES(4,2))
@@ -609,7 +612,7 @@ BATTLES.gwt_paeryeo = {
     ...GW(),
     hr('e','pjk',8,1,{ leader:true, ...HOLD(4) }),
     E('pae','cav',2,1,'n',HOLD(9)), E('pae','cav',5,1,'e',HOLD(9)), E('pae','cav',10,1,'e',HOLD(9)), E('pae','cav',13,1,'n',HOLD(9)),
-    E('pae','cav',4,5,'n',HOLD(9)), E('pae','cav',11,5,'e',HOLD(9)), E('pae','cav',13,4,'n',HOLD(9)),
+    AE('pae',4,5,'n',HOLD(9)), AE('pae',11,5,'e',HOLD(9)), AE('pae',13,4,'n',HOLD(9)),
     E('pae','inf',6,1,'n',HOLD(5)), E('pae','inf',9,0,'n',HOLD(5)), E('pae','inf',12,0,'n',HOLD(5)),
     E('pae','arc',7,5,'n',HOLD(5)), E('pae','arc',9,2,'n',HOLD(5)), E('pae','arc',3,4,'n',HOLD(5)), E('pae','arc',12,3,'n',HOLD(5)),
     E('pae','cav',1,0,'n',RES(5,2,'패려의 다른 부락에서 기병이 합류했다!')), E('pae','cav',14,0,'n',RES(5,2)), E('pae','inf',8,0,'n',RES(5,2))
@@ -704,7 +707,7 @@ BATTLES.gwt_sukgun = {
     hr('e','myg',8,4,{ leader:true, ...HOLD(2) }),
     E('hy','arc',5,3,'e',HOLD(0)), E('hy','arc',7,3,'n',HOLD(0)), E('hy','arc',8,3,'e',HOLD(0)), E('hy','arc',10,3,'n',HOLD(0)),
     E('hy','inf',6,4,'e',HOLD(2)), E('hy','inf',9,4,'e',HOLD(2)), E('hy','inf',7,5,'n',HOLD(3)), E('hy','inf',8,5,'n',HOLD(3)),
-    E('hy','cav',5,6,'n',HOLD(8)), E('hy','cav',9,6,'e',HOLD(8)), E('hy','cav',12,6,'n',HOLD(8)),
+    AE('hy',5,6,'n',HOLD(8)), AE('hy',9,6,'e',HOLD(8)), E('hy','cav',12,6,'n',HOLD(8)),
     E('hy','arc',4,6,'n',HOLD(5)), E('hy','arc',11,6,'n',HOLD(5)),
     E('hy','cav',2,1,'e',RES(6,2,'후연의 선비 기병이 북쪽에서 지원을 왔다!')), E('hy','cav',13,1,'e',RES(6,2))
   ]
@@ -735,8 +738,8 @@ BATTLES.gwt_daebang = {
     hr('e','wjg',4,2,{ leader:true, ...HOLD(3) }),
     E('wa','nav',10,2,'e',HOLD(0)), E('wa','nav',10,4,'n',HOLD(0)), E('wa','nav',9,6,'e',HOLD(0)), E('wa','nav',12,8,'n',HOLD(0)),
     E('wa','inf',5,3,'e',HOLD(3)), E('wa','inf',6,3,'n',HOLD(3)), E('wa','inf',5,5,'e',HOLD(3)), E('wa','inf',7,5,'n',HOLD(3)), E('wa','inf',4,4,'n',HOLD(3)),
-    E('wa','arc',7,4,'e',HOLD(3)), E('wa','arc',6,5,'n',HOLD(3)), E('wa','arc',4,3,'n',HOLD(4)), E('wa','arc',3,5,'n',HOLD(4)),
-    E('bae','inf',2,6,'n',HOLD(5)), E('bae','cav',2,4,'n',HOLD(6)), E('bae','arc',1,5,'n',HOLD(5)),
+    E('wa','arc',7,4,'e',HOLD(3)), E('wa','arc',6,5,'n',HOLD(3)), 
+    E('bae','inf',2,6,'n',HOLD(5)), E('bae','cav',2,4,'n',HOLD(6)),
     E('wa','nav',11,3,'e',RES(5,2,'왜의 후속 배가 해안에 닿았다!')), E('wa','inf',8,3,'n',RES(5,2)), E('wa','inf',7,3,'n',RES(5,2))
   ]
 };
@@ -765,9 +768,9 @@ BATTLES.gwt_dongbuyeo = {
   units: [
     ...GW(),
     hr('e','dbw',7,4,{ leader:true, ...HOLD(2) }),
-    E('dbu','arc',5,3,'e',HOLD(0)), E('dbu','arc',7,3,'n',HOLD(0)), E('dbu','arc',8,3,'e',HOLD(0)), E('dbu','arc',10,3,'n',HOLD(0)),
+    E('dbu','arc',7,3,'n',HOLD(0)), E('dbu','arc',8,3,'e',HOLD(0)),
     E('dbu','inf',6,4,'e',HOLD(2)), E('dbu','inf',8,4,'e',HOLD(2)), E('dbu','inf',9,4,'n',HOLD(2)), E('dbu','inf',7,5,'e',HOLD(3)), E('dbu','inf',8,5,'e',HOLD(3)),
-    E('dbu','inf',1,1,'e',HOLD(4)), E('dbu','arc',2,2,'n',HOLD(4)), E('dbu','inf',14,1,'e',HOLD(4)), E('dbu','arc',13,2,'n',HOLD(4)),
+    E('dbu','inf',1,1,'e',HOLD(4)), E('dbu','inf',14,1,'e',HOLD(4)),
     E('dbu','cav',3,6,'n',HOLD(7)), E('dbu','cav',12,6,'n',HOLD(7)), E('dbu','inf',5,6,'n',HOLD(5)), E('dbu','inf',11,6,'n',HOLD(5)),
     E('dbu','cav',2,0,'e',RES(6,2,'동부여의 구원병이 북쪽 산길에서 내려왔다!')), E('dbu','cav',13,0,'e',RES(6,2)), E('dbu','inf',8,2,'n',RES(6,2)), E('dbu','arc',7,2,'n',RES(6,2))
   ]
