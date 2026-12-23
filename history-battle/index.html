@@ -257,6 +257,11 @@ details.rules[open]>summary small{display:none}
 .board.paint .tok.hero.infor .spr{filter:drop-shadow(0 0 1.5px #ffd24a) brightness(.9)}
 .board.paint .tok.ldr::after{display:none;content:'★';position:absolute;top:-4%;left:50%;transform:translateX(-50%);z-index:6;color:#ffd24a;font-size:max(12px,calc(3.2 * var(--cu,1cqw)));line-height:1;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 0 #6a4a08;pointer-events:none}
 .board.paint .tok.ldr.e::after{color:#ff7d6b}
+
+details.logbox>summary{flex-wrap:nowrap;overflow:hidden}
+details.logbox>summary small{display:block!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-size:13px}
+details.logbox[open]>summary small{display:none!important}
+details.logbox>.log{margin-top:6px;max-height:34vh}
 .view[hidden]{display:none}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1040px;margin:0 auto 12px}
 .ghost{background:var(--panel);color:var(--text);border:1px solid #4a4f5e;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation}
@@ -617,7 +622,10 @@ html{-webkit-text-size-adjust:100%}
       <details><summary>병종별 지형 이동 비용</summary><div id="costTable"></div></details>
       <details><summary>책략 종류</summary><div id="spellTable"></div></details>
     </details>
-    <ol class="log" id="log" aria-live="polite"></ol>
+    <details class="card rules logbox" id="logCard">
+      <summary><b>전투 기록</b> <small id="logLast">탭하면 펼쳐집니다</small></summary>
+      <ol class="log" id="log" aria-live="polite"></ol>
+    </details>
   </aside>
 </main>
 </section>
@@ -5499,6 +5507,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     hintEl.textContent = hintText();
     if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }
     logEl.innerHTML = S.log.slice(0, 8).map(t => `<li>${t}</li>`).join('');
+    { const ll = document.getElementById('logLast'); if (ll) ll.textContent = S.log[0] || '아직 기록이 없습니다'; }
     const lim = BATTLE.maxTurn || BATTLE.limit;
     turnEl.textContent = `제 ${S.turn}${lim ? ' / ' + lim : ''} 턴 · ${S.phase === 'player' ? BATTLE.side.p : BATTLE.side.e}${BATTLE.mode === 'waves' ? ` · 공세 ${S.cleared}/${BATTLE.goalWaves}` : ''}${BATTLE.mode === 'rout' ? ` · 퇴각 ${S.escaped}/${BATTLE.maxEscape}` : ''}`;
     turnEl.className = 'turn ' + (S.phase === 'player' ? 'p' : 'e');
@@ -5841,7 +5850,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     curNation = NATIONS.find(n => n.id === BATTLES[snap.id].nation);
     view('vBattle'); loadBattle(snap.id);
     S.units = snap.units.map(u => ({ ...u })); S.turn = snap.turn; S.mor = snap.mor; S.cleared = snap.cleared; S.escaped = snap.escaped;
-    S.log = snap.log || []; S.fired = new Set(snap.fired || []); S.gain = snap.gain || {}; S.pend.length = 0;
+    S.log = (snap.log || []).map(t => String(t).replace(/추모성왕/g, '동명성왕')); S.units.forEach(u => { if (u.name) u.name = u.name.replace(/추모성왕/g, '동명성왕'); }); S.fired = new Set(snap.fired || []); S.gain = snap.gain || {}; S.pend.length = 0;
     snap.map.forEach((row, y) => { MAP[y] = row.split(''); });
     buildTerrain();
     S.busy = false; S.phase = 'player'; S.mode = 'idle'; updateSub(); render();
@@ -6135,6 +6144,8 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
 })();
 
 try { const rc = document.getElementById('rulesCard'); if (rc) rc.open = window.innerWidth >= 900; } catch (_) {}
+
+try { const lc = document.getElementById('logCard'); if (lc) lc.open = window.innerWidth >= 900; } catch (_) {}
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&location.hostname.endsWith('github.io'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>

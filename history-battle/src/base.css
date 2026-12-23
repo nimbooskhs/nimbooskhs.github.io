@@ -243,3 +243,8 @@ details.rules[open]>summary small{display:none}
 .board.paint .tok.hero.infor .spr{filter:drop-shadow(0 0 1.5px #ffd24a) brightness(.9)}
 .board.paint .tok.ldr::after{display:none;content:'★';position:absolute;top:-4%;left:50%;transform:translateX(-50%);z-index:6;color:#ffd24a;font-size:max(12px,calc(3.2 * var(--cu,1cqw)));line-height:1;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 0 #6a4a08;pointer-events:none}
 .board.paint .tok.ldr.e::after{color:#ff7d6b}
+
+details.logbox>summary{flex-wrap:nowrap;overflow:hidden}
+details.logbox>summary small{display:block!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-size:13px}
+details.logbox[open]>summary small{display:none!important}
+details.logbox>.log{margin-top:6px;max-height:34vh}

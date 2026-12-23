@@ -488,6 +488,7 @@
     hintEl.textContent = hintText();
     if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }
     logEl.innerHTML = S.log.slice(0, 8).map(t => `<li>${t}</li>`).join('');
+    { const ll = document.getElementById('logLast'); if (ll) ll.textContent = S.log[0] || '아직 기록이 없습니다'; }
     const lim = BATTLE.maxTurn || BATTLE.limit;
     turnEl.textContent = `제 ${S.turn}${lim ? ' / ' + lim : ''} 턴 · ${S.phase === 'player' ? BATTLE.side.p : BATTLE.side.e}${BATTLE.mode === 'waves' ? ` · 공세 ${S.cleared}/${BATTLE.goalWaves}` : ''}${BATTLE.mode === 'rout' ? ` · 퇴각 ${S.escaped}/${BATTLE.maxEscape}` : ''}`;
     turnEl.className = 'turn ' + (S.phase === 'player' ? 'p' : 'e');
@@ -830,7 +831,7 @@
     curNation = NATIONS.find(n => n.id === BATTLES[snap.id].nation);
     view('vBattle'); loadBattle(snap.id);
     S.units = snap.units.map(u => ({ ...u })); S.turn = snap.turn; S.mor = snap.mor; S.cleared = snap.cleared; S.escaped = snap.escaped;
-    S.log = snap.log || []; S.fired = new Set(snap.fired || []); S.gain = snap.gain || {}; S.pend.length = 0;
+    S.log = (snap.log || []).map(t => String(t).replace(/추모성왕/g, '동명성왕')); S.units.forEach(u => { if (u.name) u.name = u.name.replace(/추모성왕/g, '동명성왕'); }); S.fired = new Set(snap.fired || []); S.gain = snap.gain || {}; S.pend.length = 0;
     snap.map.forEach((row, y) => { MAP[y] = row.split(''); });
     buildTerrain();
     S.busy = false; S.phase = 'player'; S.mode = 'idle'; updateSub(); render();
@@ -861,3 +862,5 @@
 </script>
 
 try { const rc = document.getElementById('rulesCard'); if (rc) rc.open = window.innerWidth >= 900; } catch (_) {}
+
+try { const lc = document.getElementById('logCard'); if (lc) lc.open = window.innerWidth >= 900; } catch (_) {}
