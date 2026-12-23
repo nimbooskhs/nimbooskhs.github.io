@@ -20,6 +20,7 @@
         if (!inb(nx, ny)) continue;
         const cost = costOf(u.cls, nx, ny);
         if (cost >= NO) continue;
+        const bn = clsOf(u).ban; if (bn && bn.includes(MAP[ny][nx])) continue;
         const o = unitAt(nx, ny);
         if (o && o.team !== u.team) continue;
         const nc = c + cost;
@@ -39,6 +40,7 @@
   }
   function targetsFrom(u, x, y) {
     const c = clsOf(u);
+    if (c.still && !(x === u.sx && y === u.sy)) return [];
     return S.units.filter(e => alive(e) && !e.hid && e.team !== u.team && (() => {
       const d = manh(x, y, e.x, e.y);
       return d >= c.min && d <= c.max;
@@ -58,6 +60,7 @@
     if (a.kind !== 'virtue' && S.units.some(w => w.kind === 'virtue' && alive(w) && w.team === a.team)) v += 2;
     if (near(a, ax, ay, 'divine', 3)) v += 2;
     if (near(a, ax, ay, 'cmd', 3)) v += 1;
+    if (a.wk > 0) v -= 2;
     if (S.units.some(w => alive(w) && !w.hid && w.team !== a.team && w.sp && SPEC[w.sp] && SPEC[w.sp].weak && manh(w.x, w.y, ax, ay) <= 3)) v -= 1;
     return v;
   }
@@ -66,6 +69,7 @@
     if (d.kind === 'wall') v += 2;
     if (d.kind === 'grit' && d.hp <= d.maxHp * 0.3) v += 3;
     const hc = clsOf(d); if (hc.hold && 'GKRC'.includes(MAP[dy][dx])) v += hc.hold;
+    if (d.shd > 0) v += 2;
     if (near(d, dx, dy, 'guard', 2)) v += 1;
     if (near(d, dx, dy, 'wall', 3)) v += 1;
     return v;
@@ -94,7 +98,7 @@
     const m = mult(a, d);
     let dm = damage(a, d), crit = false, blk = false;
     const chg = !counter && clsOf(a).charge && Number.isFinite(a.sx) && manh(a.x, a.y, a.sx, a.sy) >= 3;
-    if (chg) dm = Math.round(dm * 1.3);
+    if (chg) { const cmul = clsOf(a).charge; dm = Math.round(dm * (cmul > 1 ? cmul : 1.3)); }
     if (sur) dm = Math.round(dm * (a.kind === 'ambush' ? 1.8 : 1.5));
     if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
@@ -120,19 +124,36 @@
   function spellTargets(u, sp) {
     if (sp.kind === 'heal')
       return S.units.filter(t => alive(t) && t.team === u.team && t.hp < t.maxHp && inRange(u, t, HEAL_RANGE));
+    if (sp.kind === 'shield')
+      return S.units.filter(t => alive(t) && !t.hid && t.team === u.team && !(t.shd > 0) && inRange(u, t, [0, 3]));
     return S.units.filter(t => alive(t) && !t.hid && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
   }
   const spellBonus = (sp, t) => (sp.id === 'fire' && (MAP[t.y][t.x] === 'F' || MAP[t.y][t.x] === 'B')) ? 1.3 : 1;
   function cast(u, sp, t) {
     u.mp -= sp.mp;
+    applySpell(u, sp, t);
+    u.done = true; u.hid = false; u.surp = false;
+    endUnit();
+  }
+  function applySpell(u, sp, t) {
     if (sp.kind === 'heal') {
       const amt = Math.round(u.int * sp.pw), before = t.hp;
       t.hp = Math.min(t.maxHp, t.hp + amt);
       pop(t.x, t.y, '+' + (t.hp - before), 'heal');
       addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
       if (t.hp > before) gainExp(u, 8);
+    } else if (sp.kind === 'weak') {
+      t.wk = 2; t.hurt = true;
+      pop(t.x, t.y, '약화!', 'spl');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}의 공격이 2턴 동안 약해진다`);
+      gainExp(u, 10);
+    } else if (sp.kind === 'shield') {
+      t.shd = 2;
+      pop(t.x, t.y, '방어+2', 'heal');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}의 방어가 2턴 동안 오른다`);
+      gainExp(u, 8);
     } else if (sp.kind === 'conf') {
-      t.conf = (t.leader || H[t.id]) ? 1 : 2; t.hurt = true;
+      t.conf = (t.team === 'p' || t.leader || H[t.id]) ? 1 : 2; t.hurt = true;
       pop(t.x, t.y, '혼란!', 'spl');
       addLog(`${u.name}의 ${sp.n}. ${t.name}이(가) 혼란에 빠져 ${t.conf}턴 동안 움직이지 못한다`);
       gainExp(u, 12);
@@ -147,8 +168,6 @@
       gainExp(u, t.hp <= 0 ? killExp(u, t) : 10);
       if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
     }
-    u.done = true; u.hid = false; u.surp = false;
-    endUnit();
   }
 
   /* ---------- 회복 지점과 복병 ---------- */

@@ -100,7 +100,7 @@
   }
 
   /* =====================  적 턴  ===================== */
-  function distMapTo(units, cls) {
+  function distMapTo(units, cls, ban) {
     const dm = new Map(); const q = [];
     for (const p of units) { dm.set(key(p.x, p.y), 0); q.push([p.x, p.y, 0]); }
     while (q.length) {
@@ -112,6 +112,7 @@
         if (!inb(nx, ny)) continue;
         const cost = costOf(cls, nx, ny);
         if (cost >= NO) continue;
+        if (ban && ban.includes(MAP[ny][nx])) continue;
         const nc = c + cost, k = key(nx, ny);
         if (dm.has(k) && dm.get(k) <= nc) continue;
         dm.set(k, nc); q.push([nx, ny, nc]);
@@ -123,7 +124,7 @@
     const rm = reach(e);
     const exits = [];
     for (let y = BATTLE.exitY; y < H_; y++) for (let x = 0; x < W; x++) exits.push({ x, y });
-    const dmap = distMapTo(exits, e.cls);
+    const dmap = distMapTo(exits, e.cls, clsOf(e).ban);
     let pick = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -139,6 +140,29 @@
     const tg = targetsFrom(e, e.x, e.y);
     if (tg.length) { tg.sort((a, b) => damage(e, b) - damage(e, a)); combat(e, tg[0]); }
   }
+  // 적 도사: 매 턴 책략 한 번(혼란계·약화계)을 쓴다
+  function aiSpell(e, rm, players) {
+    const sps = spellsOf(e).filter(sp => (sp.kind === 'conf' || sp.kind === 'weak') && e.mp >= sp.mp);
+    if (!sps.length) return false;
+    let best = null;
+    for (const k of rm.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      for (const p of players) {
+        const d = manh(x, y, p.x, p.y);
+        if (d < SPELL_RANGE[0] || d > SPELL_RANGE[1]) continue;
+        for (const sp of sps) {
+          if ((sp.kind === 'conf' && p.conf > 0) || (sp.kind === 'weak' && p.wk > 0)) continue;
+          const sc = (sp.kind === 'conf' ? 9 : 6) + p.atk * 0.6 + (p.leader ? 6 : 0) + d * 0.7;
+          if (!best || sc > best.sc) best = { x, y, p, sp, sc };
+        }
+      }
+    }
+    if (!best) return false;
+    e.x = best.x; e.y = best.y; e.mp -= best.sp.mp;
+    applySpell(e, best.sp, best.p);
+    e.hid = false; e.surp = false;
+    return true;
+  }
   function aiAct(e) {
     const players = S.units.filter(u => u.team === 'p' && alive(u) && !u.hid);
     if (!players.length) return;
@@ -147,9 +171,11 @@
     const holding = e.hold && !e.hurt && S.turn < e.holdUntil && !woke;
     const rm = holding ? new Map([[key(e.x, e.y), 0]]) : reach(e);
     const ec = clsOf(e);
+    if (e.sp === 'ds' && !holding && aiSpell(e, rm, players)) return;
     let best = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
+      if (ec.still && (x !== e.sx || y !== e.sy)) continue;
       for (const p of players) {
         const d = manh(x, y, p.x, p.y);
         if (d < ec.min || d > ec.max) continue;
@@ -168,7 +194,7 @@
       return;
     }
     if (holding) return;
-    const dmap = distMapTo(e.dest ? [e.dest] : players, e.cls);
+    const dmap = distMapTo(e.dest ? [e.dest] : players, e.cls, clsOf(e).ban);
     let pick = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -182,7 +208,7 @@
     if (S.over || S.phase !== 'player' || S.busy) return;
     clearSel();
     S.phase = 'enemy'; S.busy = true; S.inspect = null;
-    S.units.forEach(u => { u.sx = u.x; u.sy = u.y; });
+    S.units.forEach(u => { u.sx = u.x; u.sy = u.y; if (u.team === 'p' && u.wk > 0) u.wk--; if (u.team === 'e' && u.shd > 0) u.shd--; });
     revealCheck();
     healAt('e');
     render();
@@ -201,6 +227,7 @@
       if (S.pend.length) { await runPend(); render(); if (S.over) return; }
       await sleep(380);
     }
+    S.units.forEach(u => { if (u.team === 'e' && u.wk > 0) u.wk--; if (u.team === 'p' && u.shd > 0) u.shd--; });
     S.turn++;
     const m = BATTLE.mode;
     if (m === 'survive' || m === 'waves') {
@@ -209,7 +236,10 @@
     spawnReserves(S.turn);
     runEvents(S.turn);
     queueTurn(S.turn);
-    S.units.forEach(u => { u.done = false; u.sx = u.x; u.sy = u.y; });
+    S.units.forEach(u => {
+      u.done = false; u.sx = u.x; u.sy = u.y;
+      if (u.team === 'p' && alive(u) && u.conf > 0) { u.conf--; u.done = true; addLog(`${u.name}은(는) 혼란에 빠져 이번 턴 움직이지 못한다`); }
+    });
     S.phase = 'player'; S.mode = 'idle';
     healAt('p');
     addLog(`제 ${S.turn} 턴`);
@@ -230,11 +260,11 @@
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => (u.sp === 'ac' || u.sp === 'km' || u.sp === 'sr') && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : u.wk > 0 ? '<i class="hidtag">약화</i>' : u.shd > 0 ? '<i class="hidtag">둔갑</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -255,7 +285,7 @@
     if (S.mode === 'spell') {
       if (!S.spell) return '사용할 책략을 고르세요. 책략은 회피와 막기를 무시합니다.';
       const sp = SPELLS.find(s => s.id === S.spell);
-      return `${sp.n}: ${sp.kind === 'heal' ? '초록 칸의 아군을' : '붉은 칸의 적을'} 누르세요.`;
+      return `${sp.n}: ${sp.kind === 'heal' || sp.kind === 'shield' ? '초록 칸의 아군을' : '붉은 칸의 적을'} 누르세요.`;
     }
     if (S.mode === 'selected') return S.targets.length
       ? '푸른 칸으로 이동하거나, 붉게 표시된 적을 눌러 바로 공격하세요.'
@@ -364,7 +394,7 @@
     cellsEl.style.gridTemplateRows = `repeat(${H_},minmax(0,1fr))`;
     $('board').style.aspectRatio = `${W} / ${H_}`;
     const inSpell = S.mode === 'spell' && S.spell;
-    const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';
+    const heal = inSpell && ['heal', 'shield'].includes(SPELLS.find(s => s.id === S.spell).kind);
     for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
       const ch = MAP[y][x], u0 = unitAt(x, y), u = u0 && u0.hid && u0.team === 'e' ? null : u0;
       const cls = ['c', 't' + (ch === '.' ? 'P' : ch)];
@@ -430,7 +460,8 @@
     $('costTable').innerHTML = '<table><tr><th>지형</th>' + cols.map(c => `<th>${CLS[c].n}</th>`).join('') + '</tr>'
       + Object.keys(TERR).filter(k => k !== 'X').map(k => `<tr><th>${TERR[k].n}</th>${cols.map(c => `<td>${TERR[k].cost[c] >= NO ? '불가' : TERR[k].cost[c]}</td>`).join('')}</tr>`).join('') + '</table>'
       + '<p>숲은 방어 +2, 산·성루는 방어 +3, 성문은 +1입니다. 하천과 성벽은 건널 수 없고 여울·성문으로만 지나갑니다.</p>'
-      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸.</p>';
+      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸, 노병 2~3칸(제자리에서만 사격).</p>'
+      + '<p>전차병은 숲·산·여울·대하를 지나지 못하고, 도사는 약화계(적 공격 -2)와 둔갑(아군 방어 +2)을 2턴 동안 겁니다. 적 도사도 책략을 씁니다.</p>';
     $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
       + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
       + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계로 숲을 태우면 황무지가 되고, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';
@@ -500,6 +531,7 @@
   ];
   const ERAS = [
     { id: 'gog', glyph: '麗', name: '고구려', nation: 'gog' },
+    { id: 'gsk', glyph: '天', name: '천계 · 호국천정', nation: 'gsk', color: '#9b7be0' },
     { id: 'bae', glyph: '濟', name: '백제', nation: 'bae' },
     { id: 'sil', glyph: '羅', name: '신라', nation: 'sil' },
     { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
@@ -730,7 +762,7 @@
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
-    loadBattle, spawnReserves, healAt, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
+    loadBattle, spawnReserves, healAt, applySpell, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
     get SAVE() { return SAVE; }, get GAME() { return GAME; }, setGame, enterGame, showCreate, openSlots, showCamp, prepareUnits, gainExp, commitWin, showNation, showBrief, startBattle, showTitle
   };
   fillRules();

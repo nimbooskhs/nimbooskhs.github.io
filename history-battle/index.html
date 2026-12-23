@@ -555,7 +555,7 @@ html{-webkit-text-size-adjust:100%}
 <script>
 (() => {
 /* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
-const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군', mal:'말갈', bir:'비류국', hae:'행인국', buk:'북옥저', pae:'패려', hy:'후연', dbu:'동부여', yr:'영류왕군' };
+const FAC = { hero:'호국', sil:'신라', bae:'백제', gog:'고구려', sui:'수', tang:'당', wa:'왜', bur:'부흥군', mal:'말갈', bir:'비류국', hae:'행인국', buk:'북옥저', pae:'패려', hy:'후연', dbu:'동부여', yr:'영류왕군', wei:'위', wu:'오', shu:'촉', hh:'후한', hg:'황건적', dt:'동탁군', wm:'왕망군', han:'한', xn:'흉노', oc:'오초칠국', ny:'남월', jn:'진(晉)', jy:'전연', jq:'전진', hj:'한·후조', bw:'북위', ln:'양·남조', bz:'북주·북제', tk:'동돌궐', gx:'군웅', ws:'위만조선', hn:'한사군군' };
 const CN = { inf:'보병', arc:'궁병', cav:'기병', sag:'책사', nav:'전함', gm:'호국무사' };
 // 5능력치 [통솔, 무력, 지력, 민첩, 행운]. n 보통, e 정예, w 지친 병사
 const Q = {
@@ -1597,6 +1597,105 @@ const NATIONS = [
   { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
 ];
 
+/* =====================  천계편 「호국천정」 — 고구려 천계 장  ===================== */
+const NB = (fac, x, y, q = 'n', o = {}) => tr('e', fac, 'arc', x, y, q, { sp: 'nb', nm: FAC[fac] + ' 노병', ...o });
+const DS = (fac, x, y, q = 'n', o = {}) => tr('e', fac, 'sag', x, y, q, { sp: 'ds', nm: FAC[fac] + ' 도사', ...o });
+const JJ = (fac, x, y, q = 'n', o = {}) => tr('e', fac, 'inf', x, y, q, { sp: 'jj', nm: FAC[fac] + ' 중장보병', ...o });
+const CJ = (fac, x, y, q = 'n', o = {}) => tr('e', fac, 'cav', x, y, q, { sp: 'cj', nm: FAC[fac] + ' 전차병', ...o });
+const KM = (x, y, q = 'e', o = {}) => tr('p', 'gog', 'cav', x, y, q, { sp: 'km', nm: '고구려 개마무사', ...o });
+
+Object.assign(H, {
+  ygw: { name:'수 양제(양광)', ch:'광', fac:'sui', cls:'cav', sp:'dj', st:[84,66,78,58,55], kind:'cmd' },
+  hgh: { name:'한금호', ch:'호', fac:'sui', cls:'inf', sp:'mj', st:[82,88,58,60,55], kind:'valor' },
+  hyp: { name:'하약필', ch:'필', fac:'sui', cls:'cav', st:[80,72,82,66,60], kind:'scheme' },
+  yso: { name:'양소', ch:'소', fac:'sui', cls:'cav', sp:'cj', st:[88,80,80,60,65], kind:'cmd' }
+});
+PORT_IDS.push('ygw', 'hgh', 'hyp', 'yso');
+
+// 장안성 지도: 수·당편에서 총대장만 바꿔 되풀이해 쓰는 전장
+const MAP_CHANGAN = [
+  "MM..FF......FF.M",
+  "M.XXXXXXXXXXXX..",
+  "..XKR..CC..RKX..",
+  "..X.V......V.X..",
+  "..X..........X..",
+  "..XR........RX..",
+  "..XXXXXGGXXXXX..",
+  "F....F......F...",
+  "..............F.",
+  "M............M..",
+  "MM....F..F....MM",
+  "................",
+  "..F..........F..",
+  "................"
+];
+
+/* ---------- 천계 · 수 1: 건강성 함락 (589) ---------- */
+BATTLES.gsk_sui1 = {
+  id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [40, 46],
+  scale: 0.6, hard: 1.1,
+  map: [
+    "WWWWWWWWWWWWWWWW",
+    "WWWWWwwWWwwWWWWW",
+    "F..XXXXXXXXXX..F",
+    "...XK.RCCR.KX...",
+    "...X........X...",
+    "...X.VV..VV.X...",
+    "...XXXXGGXXXX...",
+    "F......F......F.",
+    "................",
+    "..M..........M..",
+    "M.....F..F....M.",
+    "................",
+    "..F..........F..",
+    "................"
+  ],
+  mode: 'leader', limit: 16,
+  goalWin: '성문 앞의 전차 진을 깨고 건강성에 들어가 수의 진왕 양광을 쓰러뜨리기. 전차는 숲과 산을 못 지나니 지형으로 옭아매자',
+  goalLose: '주인공이 쓰러지거나, 고구려 천계군이 전멸하거나, 16턴이 지나면 패배',
+  units: [
+    P('gog','inf',5,11,'e'), P('gog','inf',8,11,'e'), P('gog','inf',11,11,'e'),
+    P('gog','arc',4,12,'e'), P('gog','arc',7,12,'n'), P('gog','arc',9,12,'n'), P('gog','arc',12,12,'e'),
+    P('gog','cav',6,12,'e'), P('gog','cav',10,12,'e'),
+    KM(7,11), KM(9,11), AP('gog',3,11,'e'), AP('gog',13,11,'e'),
+    hr('e','ygw',8,3,{ leader:true, ...HOLD(0,6) }),
+    hr('e','hgh',6,5,HOLD(4)), hr('e','hyp',9,5,HOLD(4)), hr('e','yso',8,8,HOLD(0,3)),
+    CJ('sui',4,8,'e',HOLD(0,3)), CJ('sui',6,8,'e',HOLD(0,3)), CJ('sui',10,8,'e',HOLD(0,3)), CJ('sui',12,8,'e',HOLD(0,3)),
+    JJ('sui',6,4,'e',HOLD(4)), JJ('sui',9,4,'e',HOLD(4)), JJ('sui',7,5,'n',HOLD(4)), JJ('sui',10,5,'n',HOLD(4)),
+    NB('sui',4,3,'e',HOLD(5)), NB('sui',11,3,'e',HOLD(5)), NB('sui',5,4,'n',HOLD(5)), NB('sui',10,4,'n',HOLD(5)),
+    DS('sui',7,4,'n',HOLD(5)), DS('sui',8,4,'n',HOLD(5)),
+    E('sui','inf',5,7,'n',HOLD(3)), E('sui','inf',11,7,'n',HOLD(3)), E('sui','arc',3,7,'n',HOLD(3)), E('sui','arc',13,7,'n',HOLD(3)),
+    E('sui','inf',2,9,'e',RES(5,2,'장강 나루에 수의 후속 군대가 도착했다!')), E('sui','inf',13,9,'e',RES(5,2)), NB('sui',3,9,'e',RES(5,2)), NB('sui',12,9,'e',RES(5,2)), DS('sui',1,8,'e',RES(5,2))
+  ]
+};
+
+/* ---------- 천계 · 수 2: 장안성 (수 양제) ---------- */
+BATTLES.gsk_sui2 = {
+  id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 수 양제', year: '수 대업 연간 (천계)', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [42, 48],
+  scale: 0.6, hard: 1.15,
+  map: MAP_CHANGAN,
+  mode: 'leader', limit: 18,
+  goalWin: '수의 도읍 장안성의 성문을 뚫고 궁성 성채의 양제를 쓰러뜨리기. 성루의 쇠뇌는 이동한 턴에는 쏘지 못하니 가까이 붙어 치자',
+  goalLose: '주인공이 쓰러지거나, 고구려 천계군이 전멸하거나, 18턴이 지나면 패배',
+  units: [
+    P('gog','inf',5,11,'e'), P('gog','inf',8,11,'e'), P('gog','inf',11,11,'e'), P('gog','inf',7,12,'n'),
+    P('gog','arc',4,12,'e'), P('gog','arc',9,12,'e'), P('gog','arc',12,12,'e'), P('gog','arc',6,13,'n'),
+    P('gog','cav',3,12,'e'), P('gog','cav',13,12,'e'),
+    KM(7,11), KM(9,11), AP('gog',2,11,'e'), AP('gog',14,11,'e'),
+    hr('e','ygw',8,2,{ leader:true, ...HOLD(0,8) }),
+    hr('e','ums',6,4,HOLD(4)), hr('e','ujm',10,4,HOLD(4)), hr('e','hyp',4,5,HOLD(4)), hr('e','yso',8,8,HOLD(0,3)),
+    CJ('sui',5,8,'e',HOLD(0,3)), CJ('sui',11,8,'e',HOLD(0,3)), CJ('sui',3,9,'n',HOLD(0,4)),
+    JJ('sui',4,2,'e',HOLD(5)), JJ('sui',11,2,'e',HOLD(5)), JJ('sui',5,4,'n',HOLD(4)), JJ('sui',9,5,'n',HOLD(4)), JJ('sui',7,5,'n',HOLD(4)),
+    NB('sui',3,2,'e',HOLD(5)), NB('sui',12,2,'e',HOLD(5)), NB('sui',6,3,'e',HOLD(5)), NB('sui',9,3,'e',HOLD(5)), NB('sui',5,5,'n',HOLD(5)),
+    DS('sui',7,3,'e',HOLD(5)), DS('sui',8,3,'e',HOLD(5)), DS('sui',10,5,'n',HOLD(5)),
+    E('sui','inf',6,7,'n',HOLD(3)), E('sui','inf',9,7,'n',HOLD(3)), E('sui','arc',4,7,'n',HOLD(3)), E('sui','arc',12,7,'n',HOLD(3)),
+    E('sui','cav',2,8,'n',HOLD(0,4)), E('sui','cav',13,8,'n',HOLD(0,4)),
+    E('sui','inf',1,9,'e',RES(6,2,'낙양에서 올라온 수의 원군이 도착했다!')), E('sui','inf',14,9,'e',RES(6,2)), E('sui','cav',2,10,'e',RES(6,2)), E('sui','cav',13,10,'e',RES(6,2)), NB('sui',3,10,'e',RES(6,2)), DS('sui',12,10,'e',RES(6,2))
+  ]
+};
+
+NATIONS.push({ id: 'gsk', name: '천계 · 호국천정', color: '#9b7be0', battles: ['gsk_sui1', 'gsk_sui2'] });
+
 /* =====================  시나리오와 대사 (사용자와 함께 고쳐 쓰는 파일)  =====================
    N(글)         : 해설
    D(장수id, 글) : 장수 대사 (사료를 바탕으로 한 창작 대사입니다)
@@ -2427,6 +2526,79 @@ Object.assign(BATTLES.ykm_coup, { hard: 1.6 }); Object.assign(BATTLES.ykm_dangsu
 Object.assign(BATTLES.ykm_jupil, { hard: 1.15 }); Object.assign(BATTLES.gog_ansi, { hard: 1.5 });
 Object.assign(BATTLES.ykm_sasu, { hard: 1.1 }); Object.assign(BATTLES.gog_pyeongyang, { hard: 0.91 });
 
+/* =====================  천계편 이야기  ===================== */
+NATION_STORY.gsk = {
+  tag: '호국의 혼이 하늘의 길을 거슬러, 외세의 뿌리를 치는 장',
+  bg: '고구려의 긴 싸움을 마친 호국의 혼들 앞에 천계의 문이 열립니다. 이 장은 역사에 없는 하늘 위의 이야기입니다. 주인공은 조상들의 혼과 함께 시간의 물길을 거슬러 올라, 우리 땅을 노려 온 외세가 일어서던 때마다 그 뿌리를 칩니다. 수와 당에서 시작해 남북조, 5호16국, 진, 삼국, 후한, 전한 순서로 시대를 거슬러 갑니다.\n\n※ 이 장의 모든 전투는 천계라는 가상의 설정입니다. 적 장수의 이름은 실제 인물이지만 싸움터와 시대, 만남은 게임을 위해 꾸몄습니다. 역사와 다른 부분은 판마다 설명에 밝혀 둡니다.\n\n※ 새 병종: 노병(쇠뇌, 제자리에서만 사격), 도사(혼란계·약화계·둔갑), 중장보병, 전차병(숲·산·여울을 지나지 못함)이 적으로 등장합니다.',
+  intro: [
+    N('평양성에서 고구려의 마지막 싸움이 끝나자, 호국의 혼들 앞에 하늘 높은 곳의 문이 열렸다. 천계, 호국천정이라 불리는 곳이다.'),
+    D('ejm', '하늘의 길은 시간을 거슬러 흐른다. 고구려를 노린 외세의 뿌리를 베려면 먼저 가까운 때부터 거슬러 올라가야 한다. 그 첫 문이 수나라다.'),
+    D('pc', '(같은 땅을 노린 적이라도, 때마다 얼굴이 달랐다. 이제는 그 뿌리까지 가 보는 것이다.)')
+  ],
+  flowBefore: {
+    gsk_sui2: '건강성을 얻은 수나라는 이제 천하를 하나로 묶은 제국의 도읍 장안성에서 하늘의 길을 막아섰습니다. 천계의 장안성에는 수의 마지막 황제 양제가 높은 성채에 앉아 있습니다.'
+  },
+  done: '수나라의 문을 지났습니다. 천계의 길은 더 먼 시대로 이어집니다. (다음 시대는 이어서 만들어집니다.)'
+};
+
+STORY.gsk_sui1 = {
+  summary: '천계에서 589년의 건강성에 닿았다. 전차 진과 쇠뇌, 도사의 방술을 앞세운 수의 대군을 깨고 진왕 양광을 쓰러뜨려라.',
+  intro: '589년 수나라는 진(陳)을 멸하고 남북조의 오랜 분열을 끝냈습니다. 천계에서 그 건강성이 다시 열렸습니다. 성문 앞에는 양소가 이끄는 전차 진이 서 있고, 성벽 위에는 쇠뇌와 도사들이 숨어 있으며, 성 안에서 진왕 양광이 지휘합니다.',
+  history: '수서와 자치통감은 589년 수나라가 진을 멸하며 건강(지금의 난징)을 함락했고, 이 원정의 총사령이 진왕 양광(훗날 양제)이었다고 전합니다. 한금호는 건강으로 먼저 들어간 선봉이고, 하약필은 광릉 쪽에서, 양소는 장강 상류에서 진군했습니다. 이 판은 천계라는 가상의 설정이며, 고구려 천계군과 수군의 싸움, 전차병·노병·도사의 편성, 지형은 게임을 위한 구성입니다.',
+  log: '성문 앞에 전차가 줄지어 섰다. 전차는 숲, 산, 여울을 지나지 못하니 길을 막아 가두고, 성루의 쇠뇌는 가까이 붙어 제압하라. 도사의 혼란계와 약화계를 조심하라.',
+  pre: [
+    D('ejm', '수나라가 천하를 하나로 묶던 때다. 이 기세를 지금 꺾지 않으면 훗날 우리 땅을 향한 대군이 되어 돌아온다.'),
+    D('yso', '이 양소의 전차 진은 평지에서 막을 자가 없다. 누가 오든 수레바퀴 아래에 깔릴 것이다!'),
+    D('ygw', '천계의 군이라 한들 한낱 그림자다. 진을 멸한 우리 앞에서 물러서지 말고 쇠뇌를 당겨라!'),
+    D('pc', '(전차는 숲과 산을 지나지 못한다. 평지의 길목을 막고 쇠뇌의 사정에서 벗어나 옆을 치자.)')
+  ],
+  events: [
+    { spawn: 5, lines: [D('hgh', '후속 부대가 도착했다! 장강을 건너온 우리 군을 보여 주어라!'), D('pc', '(적이 늘었다. 성 안으로 오래 끌 수 없다.)')] },
+    { dead: 'yso', lines: [D('yso', '내 전차 진이… 이 수레가 서다니…')] },
+    { dead: 'ygw', lines: [D('ygw', '짐이… 이 건강성에서…')] }
+  ],
+  win: [
+    N('양광이 쓰러지자 수군은 성문 안팎에서 갈피를 잃었다. 전차 진은 흩어지고 건강성의 깃발이 내려갔다.'),
+    D('ejm', '첫 문을 열었다. 수의 힘이 커지기 전에 그 뿌리를 꺾었다.'),
+    D('pc', '(하늘의 길 저편에 또 다른 성이 보인다. 이번엔 수의 도읍이다.)')
+  ],
+  lose: [N('수의 전차 진이 대열을 짓밟았다. 천계군이 건강성 앞에서 무너졌다.')],
+  after: '건강성을 지나 천계의 길이 장안으로 이어집니다. 수나라의 도읍에는 황제 양제가 직접 기다립니다.'
+};
+
+STORY.gsk_sui2 = {
+  summary: '천계의 장안성. 수 양제가 성채에서 지휘한다. 성문을 뚫고 궁성의 양제를 쓰러뜨려라.',
+  intro: '고구려를 향해 대군을 일으켰던 수 양제의 이름이 천계의 장안성을 덮었습니다. 성루에는 쇠뇌, 성 안에는 도사와 중장보병, 성문 앞에는 양소의 전차가 있고, 우문술과 우중문이 좌우를 지킵니다. 이 장안성은 이 장의 뒤 싸움에서도 총대장만 바꿔 다시 마주하게 됩니다.',
+  history: '장안성(대흥성)은 수와 당의 도읍입니다. 612년 수 양제의 고구려 원정군은 우문술, 우중문 등이 이끌었고 살수에서 크게 패했습니다. 양소는 수서에 북방 돌궐과의 싸움에서 진형을 정비한 기록이 전합니다. 이 판은 천계라는 가상의 설정이며, 양제가 직접 장안성을 지키는 상황과 전차병 편성은 게임을 위한 구성입니다.',
+  log: '장안성은 높고 견고하다. 성루의 노병은 이동한 턴에는 쏘지 못한다. 성문으로 빠르게 붙고, 도사의 방술에 대열이 흩어지지 않게 하라.',
+  pre: [
+    D('ejm', '살수에서 꺾었던 그 이름들이 이 성에도 있다. 이번엔 성채까지 쓸어 버리자.'),
+    D('ygw', '고구려의 그림자가 감히 짐의 도읍에 올라오다니. 우문술, 우중문, 성문을 닫아걸어라!'),
+    D('ums', '살수의 치욕을 잊지 않았다! 오늘은 반드시 갚는다.'),
+    D('ujm', '먼저 성문 앞에서 피를 보게 해 주마. 한 명도 돌려보내지 마라!'),
+    D('pc', '(성문을 열어 안으로 들어가야 한다. 성채의 양제를 쓰러뜨리면 끝난다.)')
+  ],
+  events: [
+    { spawn: 6, lines: [D('hyp', '낙양의 원군이 도착했다! 성벽 밖의 적을 협공하라!'), D('pc', '(원군이다. 서둘러야 한다.)')] },
+    { dead: 'ygw', lines: [D('ygw', '짐의 대업이… 이렇게 끝나다니…')] }
+  ],
+  win: [
+    N('양제가 쓰러지자 장안성의 수군은 성문을 열고 흩어졌다. 수나라의 깃발이 천계의 하늘에서 사라졌다.'),
+    D('ejm', '수나라는 여기까지다. 하늘의 길은 더 먼 시대로 이어진다.'),
+    D('pc', '(이 성에서 다시 만나게 될 것 같다. 다른 대장, 다른 시대에서.)')
+  ],
+  lose: [N('양제의 쇠뇌가 일제히 쏟아졌다. 천계군이 장안성 앞에서 무너졌다.')],
+  after: '장안성의 수나라를 꺾었습니다. 천계의 길은 이어집니다.'
+};
+
+Object.assign(DUEL_L, {
+  hgh: ['한금호다! 건강에 가장 먼저 든 이 칼을 받아라!', '이럴 수가… 선봉이 꺾이다니.', '건강성은 내 것이다!'],
+  yso: ['양소의 전차 진을 뚫고 오다니. 내가 직접 베겠다!', '내 전차가… 수레바퀴가 꺾였다.', '평지에서 나를 이길 자는 없다!'],
+  hyp: ['하약필이 상대한다! 계책도 무예도 만만치 않다.', '내 계책이 통하지 않다니…', '꾀가 얕구나!']
+});
+const GSK_DUELS = { gsk_sui1: ['hgh', 'yso'], gsk_sui2: ['ums', 'ujm', 'hyp'] };
+for (const [id, bs] of Object.entries(GSK_DUELS)) BATTLES[id].triggers = [...(BATTLES[id].triggers || []), ...bs.map(b => DUEL(b))];
+
 /* =====================  규칙 데이터  ===================== */
 const D4 = [[1,0],[-1,0],[0,1],[0,-1]];
 const CLS = {
@@ -2456,6 +2628,10 @@ const SPEC = {
   tc: { n:'천책상장', base:'cav', atkB:3, defB:2, critB:8, ak:'cmd', note:'당 태종의 관직. 공격 +3, 방어 +2, 치명타 +8%, 3칸 안의 아군은 공격 +1.' },
   ms: { n:'모사',     base:'sag', weak:1,                        note:'계략으로 적을 흔드는 책사. 3칸 안의 적은 공격 -1, 혼란계로 적을 멈춰 세울 수 있음.' },
   cm: { n:'참모',     base:'sag', ak:'guard',                    note:'작전을 짜는 참모. 2칸 안의 아군은 방어 +1.' },
+  nb: { n:'노병',     base:'arc', mov:3, atkB:2, critB:6, still:1,   note:'쇠뇌를 쏘는 병사. 공격 +2, 치명타 +6%, 이동 3칸. 제자리에서만 쏠 수 있어 이동한 턴에는 공격하지 못함.' },
+  ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
+  jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
+  cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -2501,7 +2677,9 @@ const SPELLS = [
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
   { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
   { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' },
-  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn'], pw:0, where:'3칸 안의 적(모사·군신 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' }
+  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn','ds'], pw:0, where:'3칸 안의 적(모사·군신·도사 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' },
+  { id:'weak',   n:'약화계', mp:9,  kind:'weak',   terr:null, only:['ds'], pw:0, where:'3칸 안의 적(도사 전용)', fx:'적의 공격이 2턴 동안 2 줄어듭니다.' },
+  { id:'shield', n:'둔갑',   mp:9,  kind:'shield', terr:null, only:['ds'], pw:0, where:'3칸 안의 아군(도사 전용)', fx:'아군의 방어가 2턴 동안 2 오릅니다.' }
 ];
 const SPELL_RANGE = [1, 3], HEAL_RANGE = [0, 2];
 
@@ -2888,6 +3066,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
         if (!inb(nx, ny)) continue;
         const cost = costOf(u.cls, nx, ny);
         if (cost >= NO) continue;
+        const bn = clsOf(u).ban; if (bn && bn.includes(MAP[ny][nx])) continue;
         const o = unitAt(nx, ny);
         if (o && o.team !== u.team) continue;
         const nc = c + cost;
@@ -2907,6 +3086,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   }
   function targetsFrom(u, x, y) {
     const c = clsOf(u);
+    if (c.still && !(x === u.sx && y === u.sy)) return [];
     return S.units.filter(e => alive(e) && !e.hid && e.team !== u.team && (() => {
       const d = manh(x, y, e.x, e.y);
       return d >= c.min && d <= c.max;
@@ -2926,6 +3106,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (a.kind !== 'virtue' && S.units.some(w => w.kind === 'virtue' && alive(w) && w.team === a.team)) v += 2;
     if (near(a, ax, ay, 'divine', 3)) v += 2;
     if (near(a, ax, ay, 'cmd', 3)) v += 1;
+    if (a.wk > 0) v -= 2;
     if (S.units.some(w => alive(w) && !w.hid && w.team !== a.team && w.sp && SPEC[w.sp] && SPEC[w.sp].weak && manh(w.x, w.y, ax, ay) <= 3)) v -= 1;
     return v;
   }
@@ -2934,6 +3115,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (d.kind === 'wall') v += 2;
     if (d.kind === 'grit' && d.hp <= d.maxHp * 0.3) v += 3;
     const hc = clsOf(d); if (hc.hold && 'GKRC'.includes(MAP[dy][dx])) v += hc.hold;
+    if (d.shd > 0) v += 2;
     if (near(d, dx, dy, 'guard', 2)) v += 1;
     if (near(d, dx, dy, 'wall', 3)) v += 1;
     return v;
@@ -2962,7 +3144,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     const m = mult(a, d);
     let dm = damage(a, d), crit = false, blk = false;
     const chg = !counter && clsOf(a).charge && Number.isFinite(a.sx) && manh(a.x, a.y, a.sx, a.sy) >= 3;
-    if (chg) dm = Math.round(dm * 1.3);
+    if (chg) { const cmul = clsOf(a).charge; dm = Math.round(dm * (cmul > 1 ? cmul : 1.3)); }
     if (sur) dm = Math.round(dm * (a.kind === 'ambush' ? 1.8 : 1.5));
     if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
@@ -2988,19 +3170,36 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   function spellTargets(u, sp) {
     if (sp.kind === 'heal')
       return S.units.filter(t => alive(t) && t.team === u.team && t.hp < t.maxHp && inRange(u, t, HEAL_RANGE));
+    if (sp.kind === 'shield')
+      return S.units.filter(t => alive(t) && !t.hid && t.team === u.team && !(t.shd > 0) && inRange(u, t, [0, 3]));
     return S.units.filter(t => alive(t) && !t.hid && t.team !== u.team && inRange(u, t, SPELL_RANGE) && spellOk(sp, t.x, t.y));
   }
   const spellBonus = (sp, t) => (sp.id === 'fire' && (MAP[t.y][t.x] === 'F' || MAP[t.y][t.x] === 'B')) ? 1.3 : 1;
   function cast(u, sp, t) {
     u.mp -= sp.mp;
+    applySpell(u, sp, t);
+    u.done = true; u.hid = false; u.surp = false;
+    endUnit();
+  }
+  function applySpell(u, sp, t) {
     if (sp.kind === 'heal') {
       const amt = Math.round(u.int * sp.pw), before = t.hp;
       t.hp = Math.min(t.maxHp, t.hp + amt);
       pop(t.x, t.y, '+' + (t.hp - before), 'heal');
       addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
       if (t.hp > before) gainExp(u, 8);
+    } else if (sp.kind === 'weak') {
+      t.wk = 2; t.hurt = true;
+      pop(t.x, t.y, '약화!', 'spl');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}의 공격이 2턴 동안 약해진다`);
+      gainExp(u, 10);
+    } else if (sp.kind === 'shield') {
+      t.shd = 2;
+      pop(t.x, t.y, '방어+2', 'heal');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}의 방어가 2턴 동안 오른다`);
+      gainExp(u, 8);
     } else if (sp.kind === 'conf') {
-      t.conf = (t.leader || H[t.id]) ? 1 : 2; t.hurt = true;
+      t.conf = (t.team === 'p' || t.leader || H[t.id]) ? 1 : 2; t.hurt = true;
       pop(t.x, t.y, '혼란!', 'spl');
       addLog(`${u.name}의 ${sp.n}. ${t.name}이(가) 혼란에 빠져 ${t.conf}턴 동안 움직이지 못한다`);
       gainExp(u, 12);
@@ -3015,8 +3214,6 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
       gainExp(u, t.hp <= 0 ? killExp(u, t) : 10);
       if (onForest) { setTile(t.x, t.y, 'D'); addLog('숲이 불타 황무지가 되었다'); }
     }
-    u.done = true; u.hid = false; u.surp = false;
-    endUnit();
   }
 
   /* ---------- 회복 지점과 복병 ---------- */
@@ -3339,7 +3536,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   }
 
   /* =====================  적 턴  ===================== */
-  function distMapTo(units, cls) {
+  function distMapTo(units, cls, ban) {
     const dm = new Map(); const q = [];
     for (const p of units) { dm.set(key(p.x, p.y), 0); q.push([p.x, p.y, 0]); }
     while (q.length) {
@@ -3351,6 +3548,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
         if (!inb(nx, ny)) continue;
         const cost = costOf(cls, nx, ny);
         if (cost >= NO) continue;
+        if (ban && ban.includes(MAP[ny][nx])) continue;
         const nc = c + cost, k = key(nx, ny);
         if (dm.has(k) && dm.get(k) <= nc) continue;
         dm.set(k, nc); q.push([nx, ny, nc]);
@@ -3362,7 +3560,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     const rm = reach(e);
     const exits = [];
     for (let y = BATTLE.exitY; y < H_; y++) for (let x = 0; x < W; x++) exits.push({ x, y });
-    const dmap = distMapTo(exits, e.cls);
+    const dmap = distMapTo(exits, e.cls, clsOf(e).ban);
     let pick = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -3378,6 +3576,29 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     const tg = targetsFrom(e, e.x, e.y);
     if (tg.length) { tg.sort((a, b) => damage(e, b) - damage(e, a)); combat(e, tg[0]); }
   }
+  // 적 도사: 매 턴 책략 한 번(혼란계·약화계)을 쓴다
+  function aiSpell(e, rm, players) {
+    const sps = spellsOf(e).filter(sp => (sp.kind === 'conf' || sp.kind === 'weak') && e.mp >= sp.mp);
+    if (!sps.length) return false;
+    let best = null;
+    for (const k of rm.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      for (const p of players) {
+        const d = manh(x, y, p.x, p.y);
+        if (d < SPELL_RANGE[0] || d > SPELL_RANGE[1]) continue;
+        for (const sp of sps) {
+          if ((sp.kind === 'conf' && p.conf > 0) || (sp.kind === 'weak' && p.wk > 0)) continue;
+          const sc = (sp.kind === 'conf' ? 9 : 6) + p.atk * 0.6 + (p.leader ? 6 : 0) + d * 0.7;
+          if (!best || sc > best.sc) best = { x, y, p, sp, sc };
+        }
+      }
+    }
+    if (!best) return false;
+    e.x = best.x; e.y = best.y; e.mp -= best.sp.mp;
+    applySpell(e, best.sp, best.p);
+    e.hid = false; e.surp = false;
+    return true;
+  }
   function aiAct(e) {
     const players = S.units.filter(u => u.team === 'p' && alive(u) && !u.hid);
     if (!players.length) return;
@@ -3386,9 +3607,11 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     const holding = e.hold && !e.hurt && S.turn < e.holdUntil && !woke;
     const rm = holding ? new Map([[key(e.x, e.y), 0]]) : reach(e);
     const ec = clsOf(e);
+    if (e.sp === 'ds' && !holding && aiSpell(e, rm, players)) return;
     let best = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
+      if (ec.still && (x !== e.sx || y !== e.sy)) continue;
       for (const p of players) {
         const d = manh(x, y, p.x, p.y);
         if (d < ec.min || d > ec.max) continue;
@@ -3407,7 +3630,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
       return;
     }
     if (holding) return;
-    const dmap = distMapTo(e.dest ? [e.dest] : players, e.cls);
+    const dmap = distMapTo(e.dest ? [e.dest] : players, e.cls, clsOf(e).ban);
     let pick = null;
     for (const k of rm.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -3421,7 +3644,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (S.over || S.phase !== 'player' || S.busy) return;
     clearSel();
     S.phase = 'enemy'; S.busy = true; S.inspect = null;
-    S.units.forEach(u => { u.sx = u.x; u.sy = u.y; });
+    S.units.forEach(u => { u.sx = u.x; u.sy = u.y; if (u.team === 'p' && u.wk > 0) u.wk--; if (u.team === 'e' && u.shd > 0) u.shd--; });
     revealCheck();
     healAt('e');
     render();
@@ -3440,6 +3663,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
       if (S.pend.length) { await runPend(); render(); if (S.over) return; }
       await sleep(380);
     }
+    S.units.forEach(u => { if (u.team === 'e' && u.wk > 0) u.wk--; if (u.team === 'p' && u.shd > 0) u.shd--; });
     S.turn++;
     const m = BATTLE.mode;
     if (m === 'survive' || m === 'waves') {
@@ -3448,7 +3672,10 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     spawnReserves(S.turn);
     runEvents(S.turn);
     queueTurn(S.turn);
-    S.units.forEach(u => { u.done = false; u.sx = u.x; u.sy = u.y; });
+    S.units.forEach(u => {
+      u.done = false; u.sx = u.x; u.sy = u.y;
+      if (u.team === 'p' && alive(u) && u.conf > 0) { u.conf--; u.done = true; addLog(`${u.name}은(는) 혼란에 빠져 이번 턴 움직이지 못한다`); }
+    });
     S.phase = 'player'; S.mode = 'idle';
     healAt('p');
     addLog(`제 ${S.turn} 턴`);
@@ -3469,11 +3696,11 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => (u.sp === 'ac' || u.sp === 'km' || u.sp === 'sr') && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : u.wk > 0 ? '<i class="hidtag">약화</i>' : u.shd > 0 ? '<i class="hidtag">둔갑</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -3494,7 +3721,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (S.mode === 'spell') {
       if (!S.spell) return '사용할 책략을 고르세요. 책략은 회피와 막기를 무시합니다.';
       const sp = SPELLS.find(s => s.id === S.spell);
-      return `${sp.n}: ${sp.kind === 'heal' ? '초록 칸의 아군을' : '붉은 칸의 적을'} 누르세요.`;
+      return `${sp.n}: ${sp.kind === 'heal' || sp.kind === 'shield' ? '초록 칸의 아군을' : '붉은 칸의 적을'} 누르세요.`;
     }
     if (S.mode === 'selected') return S.targets.length
       ? '푸른 칸으로 이동하거나, 붉게 표시된 적을 눌러 바로 공격하세요.'
@@ -3603,7 +3830,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     cellsEl.style.gridTemplateRows = `repeat(${H_},minmax(0,1fr))`;
     $('board').style.aspectRatio = `${W} / ${H_}`;
     const inSpell = S.mode === 'spell' && S.spell;
-    const heal = inSpell && SPELLS.find(s => s.id === S.spell).kind === 'heal';
+    const heal = inSpell && ['heal', 'shield'].includes(SPELLS.find(s => s.id === S.spell).kind);
     for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) {
       const ch = MAP[y][x], u0 = unitAt(x, y), u = u0 && u0.hid && u0.team === 'e' ? null : u0;
       const cls = ['c', 't' + (ch === '.' ? 'P' : ch)];
@@ -3669,7 +3896,8 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     $('costTable').innerHTML = '<table><tr><th>지형</th>' + cols.map(c => `<th>${CLS[c].n}</th>`).join('') + '</tr>'
       + Object.keys(TERR).filter(k => k !== 'X').map(k => `<tr><th>${TERR[k].n}</th>${cols.map(c => `<td>${TERR[k].cost[c] >= NO ? '불가' : TERR[k].cost[c]}</td>`).join('')}</tr>`).join('') + '</table>'
       + '<p>숲은 방어 +2, 산·성루는 방어 +3, 성문은 +1입니다. 하천과 성벽은 건널 수 없고 여울·성문으로만 지나갑니다.</p>'
-      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸.</p>';
+      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸, 노병 2~3칸(제자리에서만 사격).</p>'
+      + '<p>전차병은 숲·산·여울·대하를 지나지 못하고, 도사는 약화계(적 공격 -2)와 둔갑(아군 방어 +2)을 2턴 동안 겁니다. 적 도사도 책략을 씁니다.</p>';
     $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
       + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
       + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계로 숲을 태우면 황무지가 되고, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';
@@ -3739,6 +3967,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   ];
   const ERAS = [
     { id: 'gog', glyph: '麗', name: '고구려', nation: 'gog' },
+    { id: 'gsk', glyph: '天', name: '천계 · 호국천정', nation: 'gsk', color: '#9b7be0' },
     { id: 'bae', glyph: '濟', name: '백제', nation: 'bae' },
     { id: 'sil', glyph: '羅', name: '신라', nation: 'sil' },
     { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
@@ -3969,7 +4198,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
-    loadBattle, spawnReserves, healAt, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
+    loadBattle, spawnReserves, healAt, applySpell, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
     get SAVE() { return SAVE; }, get GAME() { return GAME; }, setGame, enterGame, showCreate, openSlots, showCamp, prepareUnits, gainExp, commitWin, showNation, showBrief, startBattle, showTitle
   };
   fillRules();

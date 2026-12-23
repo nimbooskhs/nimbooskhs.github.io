@@ -27,6 +27,10 @@ const SPEC = {
   tc: { n:'천책상장', base:'cav', atkB:3, defB:2, critB:8, ak:'cmd', note:'당 태종의 관직. 공격 +3, 방어 +2, 치명타 +8%, 3칸 안의 아군은 공격 +1.' },
   ms: { n:'모사',     base:'sag', weak:1,                        note:'계략으로 적을 흔드는 책사. 3칸 안의 적은 공격 -1, 혼란계로 적을 멈춰 세울 수 있음.' },
   cm: { n:'참모',     base:'sag', ak:'guard',                    note:'작전을 짜는 참모. 2칸 안의 아군은 방어 +1.' },
+  nb: { n:'노병',     base:'arc', mov:3, atkB:2, critB:6, still:1,   note:'쇠뇌를 쏘는 병사. 공격 +2, 치명타 +6%, 이동 3칸. 제자리에서만 쏠 수 있어 이동한 턴에는 공격하지 못함.' },
+  ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
+  jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
+  cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -72,7 +76,9 @@ const SPELLS = [
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
   { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
   { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' },
-  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn'], pw:0, where:'3칸 안의 적(모사·군신 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' }
+  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn','ds'], pw:0, where:'3칸 안의 적(모사·군신·도사 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' },
+  { id:'weak',   n:'약화계', mp:9,  kind:'weak',   terr:null, only:['ds'], pw:0, where:'3칸 안의 적(도사 전용)', fx:'적의 공격이 2턴 동안 2 줄어듭니다.' },
+  { id:'shield', n:'둔갑',   mp:9,  kind:'shield', terr:null, only:['ds'], pw:0, where:'3칸 안의 아군(도사 전용)', fx:'아군의 방어가 2턴 동안 2 오릅니다.' }
 ];
 const SPELL_RANGE = [1, 3], HEAL_RANGE = [0, 2];
 
