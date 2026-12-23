@@ -176,3 +176,20 @@ for (const c of BGSK_CFG) {
   sg.battles.push(...BGSK_CFG.map(c => c.id));
   NATION_STORY.sg.done = '고구려와 백제의 길, 그리고 두 나라의 천계를 모두 걸었습니다.\n\n현재 버전은 여기까지입니다. 이어지는 이야기(신라, 천계(신라편), 천계(총집합))는 준비 중입니다. 조금만 기다려 주세요.';
 })();
+
+/* ---- 후처리: 나라 고유 병종(개마무사·수사)과 일반 병종 특성·이름 ---- */
+(() => {
+  const NM = { gog: { inf:'고구려 창병', arc:'고구려 맥궁병', cav:'고구려 경기병' }, bae: { inf:'백제 도부수', arc:'백제 장궁병', cav:'백제 경기병' } };
+  const DEF = { inf:'lsp', arc:'lar', cav:'lcv' }, LAB = { inf:'창병', arc:'궁병', cav:'경기병' };
+  for (const b of Object.values(BATTLES)) for (const u of b.units) {
+    if (u.team === 'e' && u.cls === 'cav' && !u.sp && (u.fac === 'gog' || u.fac === 'bae')) {
+      u.sp = u.fac === 'gog' ? 'km' : 'ss';
+      if (u.name === FAC[u.fac] + ' ' + CN.cav) u.name = u.fac === 'gog' ? '고구려 개마무사' : '백제 수사';
+    }
+    if (!H[u.id] && !u.sp && DEF[u.cls]) {
+      const dn = u.name === FAC[u.fac] + ' ' + CN[u.cls];
+      u.sp = DEF[u.cls];
+      if (dn) u.name = (NM[u.fac] && NM[u.fac][u.cls]) || FAC[u.fac] + ' ' + LAB[u.cls];
+    }
+  }
+})();

@@ -41,6 +41,9 @@ const SPEC = {
   gsd: { n:'결사대장', base:'inf', atkB:1, defB:2, gritB:3, note:'죽음을 각오한 결사대. 공격 +1, 방어 +1, 병력이 30% 이하가 되면 방어 +3.' },
   hm: { n:'호국무사', base:'gm', atkB:1, defB:1, note:'나라를 지키는 무사. 공격 +1, 방어 +1, 회복계와 화계를 쓸 수 있음.' },
   ks: { n:'기마책사', base:'gm', min:1, max:2, intAtk:1, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
+  lsp: { n:'창병', base:'inf', antiCav:.2, note:'창을 세워 기병을 막는 보병. 기병이 바로 붙어 공격할 때 피해 20% 감소.' },
+  lar: { n:'궁병', base:'arc', forestDef:1, note:'숲과 산을 끼고 쏘는 궁수. 숲·산 위에서는 방어 +1.' },
+  lcv: { n:'경기병', base:'cav', movB:1, defB:-1, note:'가볍게 달리는 기병. 이동 +1, 방어 -1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);

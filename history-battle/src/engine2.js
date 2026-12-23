@@ -88,7 +88,10 @@
     return v;
   }
   function damage(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
-    return Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+    let v = Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+    const ac = clsOf(d).antiCav;
+    if (ac && a.cls === 'cav' && manh(ax, ay, dx, dy) <= 1) v = Math.max(1, Math.round(v * (1 - ac)));
+    return v;
   }
   function afterDamage(u) {
     if (u.hp > 0) return;

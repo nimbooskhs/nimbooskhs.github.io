@@ -142,7 +142,7 @@ const GSK_CFG = [
    goalWin:'흉노의 묵돌선우를 쓰러뜨리기. 궁기병이 사방에서 쏘아대니 산과 숲에 의지하며 한 부대씩 꺾자', duels:['xzhw','xyhw'] }
 ];
 GSK_CFG.forEach((c, i) => {
-  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3'].includes(c.id) ? 0.1 : 0)).toFixed(3);
+  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3','gsk_ohg2'].includes(c.id) ? 0.1 : 0)).toFixed(3);
   c.goalWin = c.goalWin;
   BATTLES[c.id] = gskBattle(c);
 });

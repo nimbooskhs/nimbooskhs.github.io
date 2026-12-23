@@ -1858,7 +1858,7 @@ const GSK_CFG = [
    goalWin:'흉노의 묵돌선우를 쓰러뜨리기. 궁기병이 사방에서 쏘아대니 산과 숲에 의지하며 한 부대씩 꺾자', duels:['xzhw','xyhw'] }
 ];
 GSK_CFG.forEach((c, i) => {
-  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3'].includes(c.id) ? 0.1 : 0)).toFixed(3);
+  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3','gsk_ohg2'].includes(c.id) ? 0.1 : 0)).toFixed(3);
   c.goalWin = c.goalWin;
   BATTLES[c.id] = gskBattle(c);
 });
@@ -1906,7 +1906,7 @@ Object.assign(H.sy,  { sp:'nb' });
 Object.assign(H.ogn, { sp:'mj' });
 Object.assign(H.ejw, { sp:'ss' });
 Object.assign(H.hsd, { sp:'my', kind:'cmd' });
-Object.assign(H.ggw, { sp:'cg', kind:'cmd' });
+Object.assign(H.ggw, { sp:'km', kind:'cmd' });
 Object.assign(H.ys,  { sp:'dj' });
 Object.assign(H.mjh, { kind:'valor' });
 Object.assign(H.nkt, { sp:'cg' });
@@ -3578,6 +3578,23 @@ for (const c of BGSK_CFG) {
   NATION_STORY.sg.done = '고구려와 백제의 길, 그리고 두 나라의 천계를 모두 걸었습니다.\n\n현재 버전은 여기까지입니다. 이어지는 이야기(신라, 천계(신라편), 천계(총집합))는 준비 중입니다. 조금만 기다려 주세요.';
 })();
 
+/* ---- 후처리: 나라 고유 병종(개마무사·수사)과 일반 병종 특성·이름 ---- */
+(() => {
+  const NM = { gog: { inf:'고구려 창병', arc:'고구려 맥궁병', cav:'고구려 경기병' }, bae: { inf:'백제 도부수', arc:'백제 장궁병', cav:'백제 경기병' } };
+  const DEF = { inf:'lsp', arc:'lar', cav:'lcv' }, LAB = { inf:'창병', arc:'궁병', cav:'경기병' };
+  for (const b of Object.values(BATTLES)) for (const u of b.units) {
+    if (u.team === 'e' && u.cls === 'cav' && !u.sp && (u.fac === 'gog' || u.fac === 'bae')) {
+      u.sp = u.fac === 'gog' ? 'km' : 'ss';
+      if (u.name === FAC[u.fac] + ' ' + CN.cav) u.name = u.fac === 'gog' ? '고구려 개마무사' : '백제 수사';
+    }
+    if (!H[u.id] && !u.sp && DEF[u.cls]) {
+      const dn = u.name === FAC[u.fac] + ' ' + CN[u.cls];
+      u.sp = DEF[u.cls];
+      if (dn) u.name = (NM[u.fac] && NM[u.fac][u.cls]) || FAC[u.fac] + ' ' + LAB[u.cls];
+    }
+  }
+})();
+
 /* =====================  규칙 데이터  ===================== */
 const D4 = [[1,0],[-1,0],[0,1],[0,-1]];
 const CLS = {
@@ -3621,6 +3638,9 @@ const SPEC = {
   gsd: { n:'결사대장', base:'inf', atkB:1, defB:2, gritB:3, note:'죽음을 각오한 결사대. 공격 +1, 방어 +1, 병력이 30% 이하가 되면 방어 +3.' },
   hm: { n:'호국무사', base:'gm', atkB:1, defB:1, note:'나라를 지키는 무사. 공격 +1, 방어 +1, 회복계와 화계를 쓸 수 있음.' },
   ks: { n:'기마책사', base:'gm', min:1, max:2, intAtk:1, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
+  lsp: { n:'창병', base:'inf', antiCav:.2, note:'창을 세워 기병을 막는 보병. 기병이 바로 붙어 공격할 때 피해 20% 감소.' },
+  lar: { n:'궁병', base:'arc', forestDef:1, note:'숲과 산을 끼고 쏘는 궁수. 숲·산 위에서는 방어 +1.' },
+  lcv: { n:'경기병', base:'cav', movB:1, defB:-1, note:'가볍게 달리는 기병. 이동 +1, 방어 -1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -4132,7 +4152,10 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     return v;
   }
   function damage(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
-    return Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+    let v = Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+    const ac = clsOf(d).antiCav;
+    if (ac && a.cls === 'cav' && manh(ax, ay, dx, dy) <= 1) v = Math.max(1, Math.round(v * (1 - ac)));
+    return v;
   }
   function afterDamage(u) {
     if (u.hp > 0) return;

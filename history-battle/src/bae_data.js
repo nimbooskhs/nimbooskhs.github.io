@@ -40,7 +40,7 @@ Object.assign(H.sy,  { sp:'nb' });
 Object.assign(H.ogn, { sp:'mj' });
 Object.assign(H.ejw, { sp:'ss' });
 Object.assign(H.hsd, { sp:'my', kind:'cmd' });
-Object.assign(H.ggw, { sp:'cg', kind:'cmd' });
+Object.assign(H.ggw, { sp:'km', kind:'cmd' });
 Object.assign(H.ys,  { sp:'dj' });
 Object.assign(H.mjh, { kind:'valor' });
 Object.assign(H.nkt, { sp:'cg' });
