@@ -131,6 +131,11 @@
       pop(t.x, t.y, '+' + (t.hp - before), 'heal');
       addLog(`${u.name}의 ${sp.n}. ${t.name}의 병력 ${t.hp - before} 회복`);
       if (t.hp > before) gainExp(u, 8);
+    } else if (sp.kind === 'conf') {
+      t.conf = (t.leader || H[t.id]) ? 1 : 2; t.hurt = true;
+      pop(t.x, t.y, '혼란!', 'spl');
+      addLog(`${u.name}의 ${sp.n}. ${t.name}이(가) 혼란에 빠져 ${t.conf}턴 동안 움직이지 못한다`);
+      gainExp(u, 12);
     } else {
       const onForest = sp.id === 'fire' && MAP[t.y][t.x] === 'F';
       let dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) * (u.kind === 'scheme' ? 1.3 : 1) - t.def * 0.4));

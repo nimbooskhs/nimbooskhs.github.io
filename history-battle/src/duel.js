@@ -119,8 +119,8 @@
       const A = mk(d.a, 180, 1), B = mk(d.b, 460, -1);
       const Wn = d.win === 'a' ? A : B, Ls = Wn === A ? B : A;
       const dL = d.win === 'a' ? d.b.hp0 - d.b.hp1 : d.a.hp0 - d.a.hp1, dW = d.win === 'a' ? d.a.hp0 - d.a.hp1 : d.b.hp0 - d.b.hp1;
-      const T0 = 1200, RD = 780;
-      const rounds = [{ att: Wn, hit: 1, to: Ls, dmg: Math.round(dL * 0.45) }, { att: Ls, hit: dW > 0 ? 1 : 0, to: Wn, dmg: dW }, { att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 1, to: Ls, dmg: dL - Math.round(dL * 0.45) }];
+      const T0 = 1200, RD = 650;
+      const rounds = [{ att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 1, to: Ls, dmg: Math.round(dL * 0.5) }, { att: Wn, hit: 1, to: Ls, dmg: dL - Math.round(dL * 0.5) }];
       const TF = T0 + rounds.length * RD, TEND = TF + 2600;
       const parts = [], pops = []; let shake = 0, flash = 0, done = false, raf = 0, t0 = 0;
       const fired = new Set();
@@ -149,7 +149,7 @@
             fired.add(key);
             const hx = (f.x + f.off + r.to.x + r.to.off) / 2, hy = f.y - 80;
             if (r.hit) { spark(r.to.x + r.to.off, hy, 22, '#ffdf7a'); shake = 12; flash = 1; r.to.hit0 = t; r.to.hp = Math.max(r.to.hp - r.dmg, 0); pops.push({ x: r.to.x + r.to.off, y: hy - 30, txt: '-' + r.dmg, t0: t, col: '#ff8472' }); }
-            else { spark(hx, hy, 16, '#fff'); shake = 6; r.to.hit0 = t; pops.push({ x: hx, y: hy - 30, txt: '막기!', t0: t, col: '#cfe3ff' }); }
+            else { spark(hx, hy, 16, '#fff'); shake = 6; r.to.hit0 = t; }
           }
           // 맞은 쪽 반동
           const o = r.to; if (o.hit0 && t - o.hit0 < 260) { const q = 1 - (t - o.hit0) / 260; o.off += -o.dir * 22 * q * (r.hit ? 1 : 0.4); }
