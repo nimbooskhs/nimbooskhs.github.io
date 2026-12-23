@@ -31,7 +31,7 @@ const SPEC = {
   ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
   jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
-  ks: { n:'기마책사', base:'gm', min:1, max:2, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화계·혼란계·약화계·둔갑을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
+  ks: { n:'기마책사', base:'gm', min:1, max:2, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
