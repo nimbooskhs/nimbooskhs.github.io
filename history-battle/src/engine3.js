@@ -639,13 +639,12 @@
   $('toStart').addEventListener('click', showStart);
 
   /* ---------- 새 게임: 주인공 만들기 ---------- */
-  const LOK_W = LOOK_SCH - 1;
-  let cr = { look: 1, alloc: [0, 0, 0, 0, 0] };
-  function showCreate() { cr = { look: 1, alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
+  let cr = { look: LOOK_MU[0], alloc: [0, 0, 0, 0, 0] };
+  function showCreate() { cr = { look: LOOK_MU[0], alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
   function renderCreate() {
     const left = PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0);
     const lk = i => `<button type="button" class="look ${cr.look === i ? 'on' : ''}" data-l="${i}"><img src="${looksSrc(i)}" alt="모습 ${i}"></button>`;
-    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${Array.from({ length: LOK_W }, (_, i) => lk(i + 1)).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${Array.from({ length: LOOKS - LOK_W }, (_, i) => lk(LOK_W + i + 1)).join('')}</div><p class="lkn"><b>병종 · ${SPEC[pcSp(cr.look)].n}</b>: ${SPEC[pcSp(cr.look)].note}<br><b>인물 · ${KIND[pcKind(cr.look)].n}</b>: ${KIND[pcKind(cr.look)].note}</p>`;
+    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${LOOK_MU.map(lk).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${LOOK_MUN.map(lk).join('')}</div><p class="lkn"><b>병종 · ${SPEC[pcSp(cr.look)].n}</b>: ${SPEC[pcSp(cr.look)].note}<br><b>인물 · ${KIND[pcKind(cr.look)].n}</b>: ${KIND[pcKind(cr.look)].note}</p>`;
     $('crStats').innerHTML = STAT_NAMES.map((n, i) => `<div class="strow"><span>${n}</span><button type="button" data-s="${i}" data-d="-5">−5</button><button type="button" data-s="${i}" data-d="-1">−</button><b>${PC_BASE + cr.alloc[i]}</b><button type="button" data-s="${i}" data-d="1">+</button><button type="button" data-s="${i}" data-d="5">+5</button></div>`).join('');
     $('crLeft').textContent = left;
     const u = { cls: 'gm', sp: pcSp(cr.look), kind: pcKind(cr.look), st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);

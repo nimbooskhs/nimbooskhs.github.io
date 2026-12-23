@@ -326,7 +326,7 @@ html{-webkit-text-size-adjust:100%}
 .crl input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid #5a5f70;background:#0e1016;color:var(--text);font-size:16px}
 .crl .left{margin-left:auto;color:#f0d37a;font-weight:400}
 .looks{display:block}
-.lkrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lkh{margin:10px 0 6px;color:#e6c26a;font-size:13px}
 .lkn{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#cfc7ae}
 .look{padding:0;border:2px solid transparent;border-radius:10px;background:#1b1e27;overflow:hidden;aspect-ratio:1}
@@ -3245,8 +3245,9 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
 
 /* =====================  주인공·레벨·저장  ===================== */
 const SLOT_N = 3, SLOT_K = 'krhist.v2.slot', META_K = 'krhist.v2.meta';
-const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 10, LOOK_SCH = 7;  // 1~6 무관(호국무사), 7~10 문관(기마책사)
-const pcSp = look => look >= LOOK_SCH ? 'ks' : 'hm', pcKind = look => look >= LOOK_SCH ? 'scheme' : 'cmd';
+const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 18;  // 선택 가능: 무관 11~14, 문관 15~18 / 예전 저장 파일용: 1~6 무관, 7~10 문관
+const LOOK_MU = [11, 12, 13, 14], LOOK_MUN = [15, 16, 17, 18], isMun = look => (look >= 7 && look <= 10) || look >= 15;
+const pcSp = look => isMun(look) ? 'ks' : 'hm', pcKind = look => isMun(look) ? 'scheme' : 'cmd';
 const CLEAR_BONUS = [1, 1, 1, 1, 1], WIN_XP = 40;
 const STAT_NAMES = ['통솔', '무력', '지력', '민첩', '행운'];
 let GAME = null;
@@ -4416,13 +4417,12 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   $('toStart').addEventListener('click', showStart);
 
   /* ---------- 새 게임: 주인공 만들기 ---------- */
-  const LOK_W = LOOK_SCH - 1;
-  let cr = { look: 1, alloc: [0, 0, 0, 0, 0] };
-  function showCreate() { cr = { look: 1, alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
+  let cr = { look: LOOK_MU[0], alloc: [0, 0, 0, 0, 0] };
+  function showCreate() { cr = { look: LOOK_MU[0], alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
   function renderCreate() {
     const left = PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0);
     const lk = i => `<button type="button" class="look ${cr.look === i ? 'on' : ''}" data-l="${i}"><img src="${looksSrc(i)}" alt="모습 ${i}"></button>`;
-    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${Array.from({ length: LOK_W }, (_, i) => lk(i + 1)).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${Array.from({ length: LOOKS - LOK_W }, (_, i) => lk(LOK_W + i + 1)).join('')}</div><p class="lkn"><b>병종 · ${SPEC[pcSp(cr.look)].n}</b>: ${SPEC[pcSp(cr.look)].note}<br><b>인물 · ${KIND[pcKind(cr.look)].n}</b>: ${KIND[pcKind(cr.look)].note}</p>`;
+    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${LOOK_MU.map(lk).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${LOOK_MUN.map(lk).join('')}</div><p class="lkn"><b>병종 · ${SPEC[pcSp(cr.look)].n}</b>: ${SPEC[pcSp(cr.look)].note}<br><b>인물 · ${KIND[pcKind(cr.look)].n}</b>: ${KIND[pcKind(cr.look)].note}</p>`;
     $('crStats').innerHTML = STAT_NAMES.map((n, i) => `<div class="strow"><span>${n}</span><button type="button" data-s="${i}" data-d="-5">−5</button><button type="button" data-s="${i}" data-d="-1">−</button><b>${PC_BASE + cr.alloc[i]}</b><button type="button" data-s="${i}" data-d="1">+</button><button type="button" data-s="${i}" data-d="5">+5</button></div>`).join('');
     $('crLeft').textContent = left;
     const u = { cls: 'gm', sp: pcSp(cr.look), kind: pcKind(cr.look), st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);

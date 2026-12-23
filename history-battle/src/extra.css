@@ -179,7 +179,7 @@ html{-webkit-text-size-adjust:100%}
 .crl input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid #5a5f70;background:#0e1016;color:var(--text);font-size:16px}
 .crl .left{margin-left:auto;color:#f0d37a;font-weight:400}
 .looks{display:block}
-.lkrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lkh{margin:10px 0 6px;color:#e6c26a;font-size:13px}
 .lkn{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#cfc7ae}
 .look{padding:0;border:2px solid transparent;border-radius:10px;background:#1b1e27;overflow:hidden;aspect-ratio:1}

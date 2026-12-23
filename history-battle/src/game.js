@@ -1,7 +1,8 @@
 /* =====================  주인공·레벨·저장  ===================== */
 const SLOT_N = 3, SLOT_K = 'krhist.v2.slot', META_K = 'krhist.v2.meta';
-const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 10, LOOK_SCH = 7;  // 1~6 무관(호국무사), 7~10 문관(기마책사)
-const pcSp = look => look >= LOOK_SCH ? 'ks' : 'hm', pcKind = look => look >= LOOK_SCH ? 'scheme' : 'cmd';
+const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 18;  // 선택 가능: 무관 11~14, 문관 15~18 / 예전 저장 파일용: 1~6 무관, 7~10 문관
+const LOOK_MU = [11, 12, 13, 14], LOOK_MUN = [15, 16, 17, 18], isMun = look => (look >= 7 && look <= 10) || look >= 15;
+const pcSp = look => isMun(look) ? 'ks' : 'hm', pcKind = look => isMun(look) ? 'scheme' : 'cmd';
 const CLEAR_BONUS = [1, 1, 1, 1, 1], WIN_XP = 40;
 const STAT_NAMES = ['통솔', '무력', '지력', '민첩', '행운'];
 let GAME = null;
