@@ -439,7 +439,7 @@ const JM_FRONT = (x0 = 0) => [
 
 /* ---------- 동명성왕 1: 말갈 격퇴 ---------- */
 BATTLES.jm_malgal = {
-  id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
+  paint: true, id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
   map: [
     "MM..F.....MM",
     "M..F...F..FM",

@@ -279,9 +279,12 @@ function buildTerrainPx() {
       const fc = sstep(FA[i], .47, .53), mc = sstep(MA[i], .47, .53);
       if (mc > 0) {
         const sl = (at(MA, x + 3, y + 3) - at(MA, x - 3, y - 3)) * 3 + (nm[i] - .5) * 1.5 + (n2[i] - .5) * .8 + (cn[i] - .5) * .5;
-        const k = sl > .5 ? 0 : sl > .12 ? 1 : sl > -.3 ? 2 : 3;
-        let r = RKp[k].slice(); const low = sstep(1.3 - MA[i], .1, .6);
-        r = mix(r, mix(MOSS, CAN[2], .35), low * .8);
+        const core = sstep(MA[i], .95, 1.3);                          // 산 한가운데일수록 바위가 드러남
+        let r;
+        if (sl > .45 + (1 - core) * .5) r = RKp[0].slice();           // 햇빛 받는 바위 면
+        else if (sl > .1 + (1 - core) * .4) r = mix(RKp[1], CAN[2], .3 * (1 - core));
+        else r = mix(CAN[sl > -.25 ? 1 : 0], RKp[3], core * .35);     // 그늘진 숲 덮인 사면
+        r = mix(r, CAN[3], sstep(cn[i], .62, .8) * .25 * (1 - core));
         if (th.snow && sl > .1) r = [236, 242, 248];
         c = mix(c, r, mc);
       }
