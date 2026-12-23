@@ -268,6 +268,7 @@ function buildTerrainPx() {
     const at = (A, x, y) => A[Math.max(0, Math.min(NH - 1, y)) * NW + Math.max(0, Math.min(NW - 1, x))];
     const CAN = [[30, 54, 32], [44, 76, 40], [64, 102, 50], [96, 134, 66], [128, 160, 88]];
     const RKp = [[168, 158, 138], [136, 126, 110], [102, 96, 86], [72, 68, 64]], MOSS = [74, 94, 52];
+    window.__FA = FA; window.__MA = MA;
     const sstep = (v, e0, e1) => Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
     const mix = (a, b, k) => a.map((v, q) => v * (1 - k) + b[q] * k);
     for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
@@ -288,18 +289,19 @@ function buildTerrainPx() {
         if (th.snow && sl > .1) r = [236, 242, 248];
         c = mix(c, r, mc);
       }
-      if (fc > 0) {
-        const lit = (at(FA, x + 3, y + 3) - at(FA, x - 3, y - 3)) * 3 + (cn[i] - .5) * 1.6 + (n2[i] - .5) * .5;
-        const k = lit > .5 ? 4 : lit > .22 ? 3 : lit > -.05 ? 2 : lit > -.4 ? 1 : 0;
-        let r = CAN[k].slice(); if (FA[i] < .56) r = r.map(v => v * .7);
-        if (th.snow) r = r.map((v, q) => v * .55 + [232, 240, 244][q] * .45 * (lit > 0 ? 1 : .4));
-        c = mix(c, r, fc);
-      }
+      if (fc > 0 && mc < .5) c = mix(c, c.map(v => v * .5), fc * .9);   // 숲 바닥을 어둡게
       if (c !== c0) put(x, y, c);
     }
   }
-  // 숲: 나무
+  // 숲: 나무 (덩어리 안쪽에 촘촘히 심어 칸 사이가 이어지게 한다)
   const trees = [];
+  if (PAINT) {
+    const FA2 = window.__FA;
+    for (let gy = 4; gy < NH - 2; gy += 10) for (let gx = 4; gx < NW - 2; gx += 10) {
+      const x = gx + (R() - .5) * 8, y = gy + (R() - .5) * 8, i = (Math.max(0, Math.min(NH - 1, y | 0))) * NW + Math.max(0, Math.min(NW - 1, x | 0));
+      if (FA2[i] > .56 && !(window.__MA[i] > .5)) trees.push([x, y, 5 + R() * 2.2]);
+    }
+  }
   for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (!PAINT && MAP[ty][tx] === 'F') for (let k = 0; k < 5; k++) trees.push([tx * P + 3 + R() * 26, ty * P + 7 + R() * 22, 6.5 + R() * 2.6]);
   trees.sort((a, b) => a[1] - b[1]);
   const TCS = th.trees.map(p => p.map(hex));

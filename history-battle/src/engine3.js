@@ -265,7 +265,7 @@
   const PXFAC = new Set(Object.keys(PXD).filter(k => k.startsWith('sw-')).map(k => k.slice(3)));
   function pxKind(u) {
     const hero = !!(u.id && H[u.id]);
-    if (u.cls === 'cav' || u.cls === 'gm') return hero || u.cls === 'gm' ? 'cL' : (['hcv','km','ss','cg','jcg','cj','dj','tc','ht','dm'].includes(u.sp) ? 'ch' : 'cl');
+    if (u.cls === 'cav' || u.cls === 'gm') return hero || u.cls === 'gm' ? 'cL' : u.sp === 'gs' ? 'cb' : (['hcv','km','ss','cg','jcg','cj','dj','tc','ht','dm'].includes(u.sp) ? 'ch' : 'cl');
     if (u.cls === 'inf') return hero ? 'ld' : (['jj','mj','sj','gsd','gsc'].includes(u.sp) ? 'hv' : u.sp === 'lsp' ? 'sp' : 'sw');
     if (u.cls === 'arc') return 'bw';
     if (u.cls === 'sag') return 'sg';
@@ -422,6 +422,25 @@
       else d.animate([{ transform: 'translate(0,0)', filter: 'none' }, { transform: `translate(${sx * 14}%,${sy * 14}%)`, filter: 'brightness(2.4) saturate(.2)', offset: .2 }, { transform: `translate(${sx * -6}%,${sy * -6}%)`, offset: .5 }, { transform: `translate(${sx * 4}%,${sy * 4}%)`, offset: .75 }, { transform: 'translate(0,0)', filter: 'none' }], { duration: m.k ? 460 : 340, delay: t0 });
     });
   }
+  // 아군을 고르면 그 부대가 정보창에 가려지지 않게 화면을 옮긴다
+  let lastFocus = null;
+  function focusSel() {
+    const u = S.sel;
+    if (!u) { lastFocus = null; return; }
+    const id = u.id || u.name + u.x + u.y;
+    if (lastFocus === id + ':' + u.x + ',' + u.y) return;
+    lastFocus = id + ':' + u.x + ',' + u.y;
+    setTimeout(() => {
+      try {
+        ensureVisible(u.x, u.y, true);
+        const el = cellsEl.querySelector(`.c[data-x="${u.x}"][data-y="${u.y}"]`), dk = $('dock');
+        if (!el || !dk || getComputedStyle(dk).position !== 'fixed') return;
+        const r = el.getBoundingClientRect(), top = dk.getBoundingClientRect().top;
+        const vis = top - 4, want = vis * .42;
+        if (r.bottom > vis - r.height * .6 || r.top < r.height) window.scrollBy({ top: r.top + r.height / 2 - want, behavior: 'smooth' });
+      } catch (e) {}
+    }, 90);
+  }
   function render() {
     revealLoyal();
     sizeBoard();
@@ -442,7 +461,9 @@
     cellsEl.innerHTML = h;
     drawMini();
     playMotions();
+    focusSel();
     infoEl.innerHTML = infoHtml(S.sel || S.inspect);
+    if (!infoEl.__tg) { infoEl.__tg = 1; infoEl.addEventListener('click', () => infoEl.classList.toggle('open')); }
     hintEl.textContent = hintText();
     if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }
     logEl.innerHTML = S.log.slice(0, 8).map(t => `<li>${t}</li>`).join('');
