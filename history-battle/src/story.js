@@ -778,3 +778,15 @@ BATTLES.gog_ansi.triggers = [{ type: 'shot', from: 'asj', to: 'tt', range: 7, pc
   msg: '안시성주의 화살이 당 태종의 눈에 명중했다! (야사에 따른 설정)',
   lines: [D('asj', '저 붉은 갑옷이 당의 황제다. 시위를 당겨라!'), D('tt', '으악! 내 눈이…! 의원을 불러라!')] }];
 
+
+/* 고구려 일반 기병 일부를 개마무사(중장기병)로 */
+(function () {
+  const N = { gwt_sukgun: 1, gwt_daebang: 1, gwt_dongbuyeo: 1, ejm_yodong: 1, ejm_yuin: 1, ykm_coup: 2, ykm_dangsung: 2, ykm_jupil: 2, gog_ansi: 1, ykm_sasu: 2, gog_pyeongyang: 2 };
+  for (const id in N) {
+    let n = N[id];
+    for (const u of BATTLES[id].units) {
+      if (n <= 0) break;
+      if (u.team === 'p' && u.fac === 'gog' && u.cls === 'cav' && !u.sp && !u.amb && /^t\d+$/.test(u.id || '')) { u.sp = 'km'; u.nm = '고구려 개마무사'; n--; }
+    }
+  }
+})();
