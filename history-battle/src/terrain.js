@@ -172,7 +172,7 @@
   }
   function buildTerrain() {
     const on = pxOn();
-    $('board').classList.toggle('px', !!on); document.body.classList.toggle('pxui', !!on);
+    $('board').classList.toggle('px', !!on); document.body.classList.toggle('pxui', !!on); $('board').classList.toggle('paint', !!on && pxPaint());
     if (on) { try { return buildTerrainPx(); } catch (e) { console.error(e); } }
     return buildTerrainSvg();
   }
@@ -226,14 +226,17 @@ function buildTerrainPx() {
   };
   const th = THEMES[(/[?&]theme=(\w+)/.exec(location.search) || [])[1]] || THEMES[(BATTLE && BATTLE.theme) || 'spring'] || THEMES.spring;
   const GR0 = hex(th.g0), GR1 = hex(th.g1), DT0 = hex(th.d0), DT1 = hex(th.d1);
+  const PAINT = pxPaint();
+  const n3 = PAINT ? vn(NW, NH, 120, 3) : null, cn = PAINT ? vn(NW, NH, 5, 2) : null;
   const wf = field('WwB', 7), dpf = field('WB', 7), df = field('D', 6), ff = field('F', 7), mf = field('M', 6);
   // 땅
   for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
     const i = y * NW + x, t = Math.max(0, Math.min(1, (n1[i] * .6 + n2[i] * .4 - .3) * 2.6));
     let c = [GR0[0] + (GR1[0] - GR0[0]) * t, GR0[1] + (GR1[1] - GR0[1]) * t, GR0[2] + (GR1[2] - GR0[2]) * t];
-    const dd = Math.min(1, df[i] * 1.6);
+    const dd = PAINT ? Math.max(0, Math.min(1, (df[i] + (n1[i] - .5) * .5 - .36) * 5)) : Math.min(1, df[i] * 1.6);
     if (dd > 0) c = c.map((v, k) => v * (1 - dd) + (DT0[k] + (DT1[k] - DT0[k]) * n2[i]) * dd);
-    const j = (R() - .5) * 7; put(x, y, c.map(v => v + j));
+    if (PAINT) { const u = (n3[i] - .5) * 2.6, tg = u > 0 ? [124, 118, 62] : [48, 78, 36], k = Math.min(.55, Math.abs(u) * .6); c = c.map((v, q) => v * (1 - k) + tg[q] * k); c = c.map((v, q) => v * .68 + [100, 106, 60][q] * .32); }
+    const j = (R() - .5) * (PAINT ? 9 : 7); put(x, y, c.map(v => v + j));
   }
   // 풀 잎과 꽃
   for (let n = 0; n < W * H_ * 9; n++) {
@@ -242,7 +245,7 @@ function buildTerrainPx() {
   }
   for (let n = 0; n < (th.flow ? W * H_ * .7 : 0); n++) put(R() * NW, R() * NH, [[240, 236, 200], [236, 214, 90], [224, 130, 150]][(R() * 3) | 0]);
   // 숲 바닥(어둡게)
-  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const a = ff[y * NW + x]; if (a > .35) { const c = get(x, y), k = Math.min(1, (a - .35) * 2.4); put(x, y, c.map((v, q) => v * (1 - k) + th.fb[q] * k)); } }
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const a = ff[y * NW + x]; if (!PAINT && a > .35) { const c = get(x, y), k = Math.min(1, (a - .35) * 2.4); put(x, y, c.map((v, q) => v * (1 - k) + th.fb[q] * k)); } }
   // 물
   const WA = [hex('#2a6a92'), hex('#3a86b0'), hex('#5aa6c8')], SAND = hex('#c4ae7a');
   for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
@@ -253,9 +256,43 @@ function buildTerrainPx() {
   // 여울의 돌과 거품
   for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'w') for (let k = 0; k < 7; k++) { const x = tx * P + 3 + R() * 26, y = ty * P + 4 + R() * 24; disc(x, y, 1.6 + R(), [150, 156, 150]); put(x - 1, y - 1, [200, 206, 198]); }
   // 길(마을·요새·성채 앞은 흙길 점)
+  if (PAINT) {
+    // 숲·산을 칸이 아닌 덩어리로: 가장자리를 잡음으로 일그러뜨린 뒤 질감과 빛을 입힌다
+    const bl = (A, r) => { const t = new Float32Array(NW * NH), o = new Float32Array(NW * NH), k = 2 * r + 1;
+      for (let y = 0; y < NH; y++) { let a = 0; for (let x = -r; x <= r; x++) a += A[y * NW + Math.min(NW - 1, Math.max(0, x))]; for (let x = 0; x < NW; x++) { t[y * NW + x] = a / k; a += A[y * NW + Math.min(NW - 1, x + r + 1)] - A[y * NW + Math.max(0, x - r)]; } }
+      for (let x = 0; x < NW; x++) { let a = 0; for (let y = -r; y <= r; y++) a += t[Math.min(NH - 1, Math.max(0, y)) * NW + x]; for (let y = 0; y < NH; y++) { o[y * NW + x] = a / k; a += t[Math.min(NH - 1, y + r + 1) * NW + x] - t[Math.max(0, y - r) * NW + x]; } }
+      return o; };
+    const nm = vn(NW, NH, 26, 2), ffs = bl(ff, 6), mfs = bl(mf, 6);
+    const FA = new Float32Array(NW * NH), MA = new Float32Array(NW * NH);
+    for (let i = 0; i < NW * NH; i++) { FA[i] = ffs[i] * 1.25 + (n1[i] - .5) * .55 + (nm[i] - .5) * .75 + (n2[i] - .5) * .2 - .1; MA[i] = mfs[i] * 1.25 + (n1[i] - .5) * .5 + (nm[i] - .5) * .7 + (n2[i] - .5) * .22 - .1; }
+    const at = (A, x, y) => A[Math.max(0, Math.min(NH - 1, y)) * NW + Math.max(0, Math.min(NW - 1, x))];
+    const CAN = [[30, 54, 32], [44, 76, 40], [64, 102, 50], [96, 134, 66], [128, 160, 88]];
+    const RKp = [[168, 158, 138], [136, 126, 110], [102, 96, 86], [72, 68, 64]], MOSS = [74, 94, 52];
+    for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+      const i = y * NW + x, c0 = get(x, y);
+      const fs = at(FA, x - 5, y - 4);
+      if (fs > .5 && FA[i] <= .5) put(x, y, c0.map(v => v * .72));                 // 숲 그림자(오른쪽 아래)
+      const ms = at(MA, x - 4, y - 3);
+      if (ms > .5 && MA[i] <= .5) put(x, y, c0.map(v => v * .7));
+      if (FA[i] > .5) {
+        const lit = (at(FA, x - 3, y - 3) - at(FA, x + 3, y + 3)) * 3 + (cn[i] - .5) * 1.6 + (n2[i] - .5) * .5;
+        let k = lit > .5 ? 4 : lit > .22 ? 3 : lit > -.05 ? 2 : lit > -.4 ? 1 : 0;
+        let c = CAN[k].slice(); if (FA[i] < .55) c = c.map(v => v * .62);
+        if (th.snow) c = c.map((v, q) => v * .55 + [232, 240, 244][q] * .45 * (lit > 0 ? 1 : .4));
+        put(x, y, c);
+      } else if (MA[i] > .5) {
+        const sl = (at(MA, x - 3, y - 3) - at(MA, x + 3, y + 3)) * 3.2 + (nm[i] - .5) * 1.6 + (n2[i] - .5) * .9 + (cn[i] - .5) * .5;
+        const k = sl > .45 ? 0 : sl > .05 ? 1 : sl > -.4 ? 2 : 3;
+        let c = RKp[k].slice(); const low = Math.max(0, Math.min(1, (1.16 - MA[i]) * 3.4));
+        c = c.map((v, q) => v * (1 - low * .78) + MOSS[q] * low * .78);
+        if (th.snow && sl > .1) c = [236, 242, 248];
+        put(x, y, c);
+      }
+    }
+  }
   // 숲: 나무
   const trees = [];
-  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'F') for (let k = 0; k < 5; k++) trees.push([tx * P + 3 + R() * 26, ty * P + 7 + R() * 22, 6.5 + R() * 2.6]);
+  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (!PAINT && MAP[ty][tx] === 'F') for (let k = 0; k < 5; k++) trees.push([tx * P + 3 + R() * 26, ty * P + 7 + R() * 22, 6.5 + R() * 2.6]);
   trees.sort((a, b) => a[1] - b[1]);
   const TCS = th.trees.map(p => p.map(hex));
   for (const [x, y, r] of trees) {
@@ -269,12 +306,12 @@ function buildTerrainPx() {
     const RK = th.rk.map(hex), snow = th.snow;
     // 기슭: 산 칸 주변을 바위+풀 섞은 둔덕으로 깔아 한 덩어리로 보이게 한다
     for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
-      const a = mf[y * NW + x]; if (a < .28) continue;
+      const a = mf[y * NW + x]; if (PAINT || a < .28) continue;
       const k = Math.min(1, (a - .28) * 2.2), c = get(x, y);
       put(x, y, c.map((v, q) => v * (1 - k * .75) + (RK[2][q] * .5 + [58, 78, 50][q] * .5) * k * .75 + (n2[y * NW + x] - .5) * 10));
     }
     const peaks = [];
-    for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'M') {
+    for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (!PAINT && MAP[ty][tx] === 'M') {
       const cx = tx * P + 16, by = ty * P + 29, up = isCh(tx, ty - 1, 'M'), side = isCh(tx - 1, ty, 'M') || isCh(tx + 1, ty, 'M');
       const big = 26 + R() * 10 + (up ? 4 : 0);
       peaks.push([cx + R() * 6 - 3, by - 3, big, 15 + R() * 3]);

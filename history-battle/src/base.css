@@ -165,3 +165,10 @@ body.pxui .c.mv::after{background:rgba(255,214,64,.30);outline:2px solid rgba(25
 body.pxui .c.tg::after{background:rgba(230,60,50,.30);outline:2px solid #ff7260;outline-offset:-2px}
 body.pxui .c.hl::after{background:rgba(80,220,140,.28);outline:2px solid #8fe0a8;outline-offset:-2px}
 body.pxui img.s,body.pxui .uleg img{image-rendering:pixelated}
+/* 페인터리 모드: 칸 선 숨김, 유닛 소형화, 장수는 조금 크게, 범위는 청색/적색 */
+.board.paint .c{box-shadow:none}
+.board.paint .tok{width:74%}
+.board.paint .tok.hero{width:86%}
+.board.paint .tok.hero::before{border-width:1.5px}
+.board.paint .c.mv::after{background:rgba(70,200,235,.32);outline:1px solid rgba(170,240,255,.75);outline-offset:-1px}
+.board.paint .c.tg::after{background:rgba(236,64,52,.32);outline:1px solid rgba(255,150,130,.9);outline-offset:-1px}

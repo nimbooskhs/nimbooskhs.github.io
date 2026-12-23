@@ -275,6 +275,7 @@
   const spr = u => {
     if (pxOn()) {
       if (u.pc && u.look && PXD['pc' + u.look]) return PXD['pc' + u.look];
+      if (!u.pc && u.id && PXD['h-' + u.id]) return PXD['h-' + u.id];
       if (!u.pc) { const k = pxKind(u), f = PXFAC.has(u.fac) ? u.fac : null; if (k && f && PXD[k + '-' + f]) return PXD[k + '-' + f]; }
     }
     return sprOld(u);

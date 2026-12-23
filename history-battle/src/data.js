@@ -497,7 +497,7 @@ BATTLES.jm_biryu = {
 
 /* ---------- 추모성왕 3: 행인국 정벌 (오이·부분노) ---------- */
 BATTLES.jm_haeng = {
-  id: 'jm_haeng', nation: 'gog', title: '행인국 정벌', year: '기원전 32년', side: { p: '고구려', e: '행인국' }, time: 'day', lvRange: [3, 9],
+  paint: true, id: 'jm_haeng', nation: 'gog', title: '행인국 정벌', year: '기원전 32년', side: { p: '고구려', e: '행인국' }, time: 'day', lvRange: [3, 9],
   map: [
     "MMMM.MM.MMMM",
     "MM.F.MM.F.MM",
@@ -566,7 +566,7 @@ const GW = (dx = 0, yb = 10) => [
 
 /* ---------- 광개토태왕 1: 관미성 공략 (392) ---------- */
 BATTLES.gwt_gwanmi = {
-  theme: 'autumn', id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
+  theme: 'autumn', paint: true, id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
   map: [
     "BBBBBBBBBBBBBBBB",
     "BBBBBBBBBBBBBBBB",
