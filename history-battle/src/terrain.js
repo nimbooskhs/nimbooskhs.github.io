@@ -10,7 +10,7 @@
   }
   // 지형 색: 기본은 밝은 낮 색이다. 밤·저녁은 이 위에 CSS 필터를 씌워 어둡게 한다.
   const PAL = { ground: '#8aa860', blot: '#759650', grass: '#a6c676', wasteA: '#d2bd84', wasteB: '#c3ab70', shore: '#9fbd90', shallow: '#74c4da', sea1: '#4296c6', sea2: '#3282b4', deep: '#2b6f9a', forest: '#2f6b36', t1: '#3b7d40', t2: '#4b9552', mtG1: '#8f8776', mtG2: '#7e7767', m1: '#a39b8b', m2: '#726b5b' };
-  function buildTerrain() {
+  function buildTerrainSvg() {
     const C = 100, NW = W * C, NH = H_ * C;
     const cells = (...chs) => {
       const a = [];
@@ -170,4 +170,141 @@
     el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
     el.innerHTML = o;
   }
+  function buildTerrain() {
+    const on = (BATTLE && BATTLE.px) || /[?&]px=1/.test(location.search);
+    $('board').classList.toggle('px', !!on);
+    if (on) { try { return buildTerrainPx(); } catch (e) { console.error(e); } }
+    return buildTerrainSvg();
+  }
   function setTile(x, y, ch) { MAP[y][x] = ch; buildTerrain(); }
+
+/* ---------- 레트로 도트 지형(시험판): 한 칸 32픽셀로 그려 이미지 한 장으로 붙인다 ---------- */
+function buildTerrainPx() {
+  const P = 32, NW = W * P, NH = H_ * P;
+  const cv = document.createElement('canvas'); cv.width = NW; cv.height = NH;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(NW, NH), D = img.data;
+  const R = rng(W * 7919 + H_ * 104729 + ((BATTLE && BATTLE.id) || '').length * 31);
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const put = (x, y, c, a = 255) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= NW || y >= NH) return; const i = (y * NW + x) * 4; if (a === 255) { D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; } else { const k = a / 255; D[i] = D[i] * (1 - k) + c[0] * k; D[i + 1] = D[i + 1] * (1 - k) + c[1] * k; D[i + 2] = D[i + 2] * (1 - k) + c[2] * k; } };
+  const get = (x, y) => { const i = (y * NW + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+  const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); };
+  const disc = (cx, cy, r, c) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) put(x, y, c); };
+  const sh = (c, k) => c.map(v => Math.max(0, Math.min(255, v * k)));
+  // 값 잡음(여러 겹)
+  const vn = (w, h, sc, oct) => {
+    const out = new Float32Array(w * h); let amp = 1, tot = 0;
+    for (let o = 0; o < oct; o++) {
+      const s = Math.max(2, sc >> o), gw = Math.ceil(w / s) + 2, gh = Math.ceil(h / s) + 2, g = new Float32Array(gw * gh);
+      for (let i = 0; i < g.length; i++) g[i] = R();
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const fx = x / s, fy = y / s, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+        const a = g[iy * gw + ix], b = g[iy * gw + ix + 1], c = g[(iy + 1) * gw + ix], d = g[(iy + 1) * gw + ix + 1];
+        out[y * w + x] += (a + (b - a) * sx + (c - a + (a - b - c + d) * sx) * sy) * amp;
+      }
+      tot += amp; amp *= .5;
+    }
+    for (let i = 0; i < out.length; i++) out[i] /= tot;
+    return out;
+  };
+  const n1 = vn(NW, NH, 48, 3), n2 = vn(NW, NH, 10, 2);
+  const isCh = (x, y, s) => inb(x, y) && s.includes(MAP[y][x]);
+  // 칸 종류 마스크를 부드러운 장(field)로: 칸 단위 마스크를 확대해 상자 흐림
+  const field = (s, rad) => {
+    const m = new Float32Array(NW * NH);
+    for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) m[y * NW + x] = isCh(x >> 5, y >> 5, s) ? 1 : 0;
+    const t = new Float32Array(NW * NH), o = new Float32Array(NW * NH), k = 2 * rad + 1;
+    for (let y = 0; y < NH; y++) { let a = 0; for (let x = -rad; x <= rad; x++) a += m[y * NW + Math.min(NW - 1, Math.max(0, x))]; for (let x = 0; x < NW; x++) { t[y * NW + x] = a / k; a += m[y * NW + Math.min(NW - 1, x + rad + 1)] - m[y * NW + Math.max(0, x - rad)]; } }
+    for (let x = 0; x < NW; x++) { let a = 0; for (let y = -rad; y <= rad; y++) a += t[Math.min(NH - 1, Math.max(0, y)) * NW + x]; for (let y = 0; y < NH; y++) { o[y * NW + x] = a / k; a += t[Math.min(NH - 1, y + rad + 1) * NW + x] - t[Math.max(0, y - rad) * NW + x]; } }
+    return o;
+  };
+  const GR0 = hex('#4a6e36'), GR1 = hex('#86a65a'), DT0 = hex('#8e7650'), DT1 = hex('#b49a6c');
+  const wf = field('WwB', 7), dpf = field('WB', 7), df = field('D', 6), ff = field('F', 7), mf = field('M', 6);
+  // 땅
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+    const i = y * NW + x, t = Math.max(0, Math.min(1, (n1[i] * .6 + n2[i] * .4 - .3) * 2.6));
+    let c = [GR0[0] + (GR1[0] - GR0[0]) * t, GR0[1] + (GR1[1] - GR0[1]) * t, GR0[2] + (GR1[2] - GR0[2]) * t];
+    const dd = Math.min(1, df[i] * 1.6);
+    if (dd > 0) c = c.map((v, k) => v * (1 - dd) + (DT0[k] + (DT1[k] - DT0[k]) * n2[i]) * dd);
+    const j = (R() - .5) * 7; put(x, y, c.map(v => v + j));
+  }
+  // 풀 잎과 꽃
+  for (let n = 0; n < W * H_ * 9; n++) {
+    const x = (R() * NW) | 0, y = (R() * NH) | 0, b = get(x, y), up = 8 + R() * 14, hh = 2 + (R() * 2 | 0);
+    for (let k = 0; k < hh; k++) put(x, y - k, b.map(v => v + up));
+  }
+  for (let n = 0; n < W * H_ * .7; n++) put(R() * NW, R() * NH, [[240, 236, 200], [236, 214, 90], [224, 130, 150]][(R() * 3) | 0]);
+  // 숲 바닥(어둡게)
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const a = ff[y * NW + x]; if (a > .35) { const c = get(x, y), k = Math.min(1, (a - .35) * 2.4); put(x, y, c.map((v, q) => v * (1 - k) + [34, 62, 36][q] * k)); } }
+  // 물
+  const WA = [hex('#2a6a92'), hex('#3a86b0'), hex('#5aa6c8')], SAND = hex('#c4ae7a');
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+    const a = wf[y * NW + x], i = y * NW + x;
+    if (a > .62) { const dp = dpf[i] > .55; let c = dp ? WA[0] : WA[1]; if (a < .72) c = SAND; if (n2[i] > .8) c = WA[2]; if (((x * 3 + y * 5 + ((x >> 3) * 7)) % 31 === 0) && n1[i] > .5) c = [196, 228, 240]; put(x, y, c); }
+    else if (a > .5) put(x, y, SAND.map(v => v * (.86 + n2[i] * .2)));
+  }
+  // 여울의 돌과 거품
+  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'w') for (let k = 0; k < 7; k++) { const x = tx * P + 3 + R() * 26, y = ty * P + 4 + R() * 24; disc(x, y, 1.6 + R(), [150, 156, 150]); put(x - 1, y - 1, [200, 206, 198]); }
+  // 길(마을·요새·성채 앞은 흙길 점)
+  // 숲: 나무
+  const trees = [];
+  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'F') for (let k = 0; k < 5; k++) trees.push([tx * P + 3 + R() * 26, ty * P + 7 + R() * 22, 6.5 + R() * 2.6]);
+  trees.sort((a, b) => a[1] - b[1]);
+  const TC = [hex('#1c3f27'), hex('#2d6234'), hex('#437c42'), hex('#6aa05a'), hex('#8bc070')];
+  for (const [x, y, r] of trees) {
+    for (let k = -r; k <= r; k++) put(x + k * .8, y + r + 1, [20, 36, 22], 150);
+    rect((x | 0) - 1, (y + r - 2) | 0, (x | 0), (y + r + 1) | 0, [70, 48, 30]);
+    disc(x, y, r + 1, [18, 34, 24]); disc(x, y, r, TC[1]); disc(x + r * .25, y + r * .3, r * .7, TC[0]); disc(x - r * .3, y - r * .3, r * .62, TC[2]); disc(x - r * .4, y - r * .45, r * .3, TC[3]); put(x - r * .5, y - r * .6, TC[4]);
+  }
+  // 산: 바위 봉우리
+  const peaks = [];
+  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'M') { const cx = tx * P + 16, by = ty * P + 28; peaks.push([cx - 7 + R() * 4, by - 2, 24 + R() * 8, 13]); peaks.push([cx + 7 + R() * 4, by, 20 + R() * 6, 11]); peaks.push([cx + R() * 6 - 3, by - 5, 32 + R() * 8, 15]); }
+  peaks.sort((a, b) => a[1] - b[1]);
+  const RK = [hex('#b3a890'), hex('#8c8372'), hex('#5e5850')];
+  for (const [bx, by, h, hw] of peaks) {
+    for (let x = -hw - 4; x <= hw + 4; x++) put(bx + x, by + 1, [24, 34, 22], 90);
+    for (let y = 0; y < h; y++) {
+      const f = y / h, half = hw * f;
+      for (let x = -half; x <= half; x++) {
+        const gx = Math.round(bx + x), gy = Math.round(by - h + y);
+        const side = x < -half * .12 ? 0 : x > half * .25 ? 2 : 1;
+        let c = RK[side].map(v => v + (R() - .5) * 16 + (side === 0 ? -f * 8 : 0));
+        if (y < h * .22) c = side === 2 ? [190, 202, 214] : [238, 242, 246];
+        if (x <= -half + 1 || x >= half - 1) c = [34, 30, 34];
+        put(gx, gy, c);
+      }
+    }
+    put(bx, by - h, [34, 30, 34]);
+  }
+  // 성벽·성루·성문
+  const isW = (x, y) => isCh(x, y, 'XKG');
+  const ST = [hex('#b4af9c'), hex('#8f8a78'), hex('#5f5b4e')];
+  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) {
+    const ch = MAP[ty][tx]; if (!'XKG'.includes(ch)) continue;
+    const X0 = tx * P, Y0 = ty * P;
+    rect(X0, Y0, X0 + 31, Y0 + 31, ST[1]);
+    for (let r = 0; r < 4; r++) { const yy = Y0 + r * 8; rect(X0, yy, X0 + 31, yy, ST[2]); for (let x = X0 + (r & 1) * 8; x < X0 + 32; x += 16) rect(x, yy, x, yy + 7, ST[2]); rect(X0, yy + 1, X0 + 31, yy + 1, ST[0]); }
+    rect(X0, Y0 + 26, X0 + 31, Y0 + 31, ST[2]);
+    if (!isW(tx, ty - 1)) { rect(X0, Y0, X0 + 31, Y0 + 3, ST[0]); for (let i = 0; i < 4; i++) { rect(X0 + 2 + i * 8, Y0 - 4, X0 + 6 + i * 8, Y0 + 1, ST[0]); rect(X0 + 6 + i * 8, Y0 - 4, X0 + 6 + i * 8, Y0 + 1, ST[2]); } }
+    if (ch === 'K') { rect(X0 + 4, Y0 + 4, X0 + 27, Y0 + 27, [118, 70, 46]); rect(X0 + 6, Y0 + 6, X0 + 25, Y0 + 25, [150, 92, 60]); rect(X0 + 13, Y0 + 14, X0 + 18, Y0 + 27, [30, 22, 22]); for (let x = X0 + 2; x < X0 + 30; x += 3) rect(x, Y0 + 2, x + 1, Y0 + 4, [70, 100, 150]); }
+    if (ch === 'G') { rect(X0 + 4, Y0 + 6, X0 + 27, Y0 + 31, [66, 44, 28]); rect(X0 + 7, Y0 + 9, X0 + 24, Y0 + 31, [30, 20, 16]); for (let x = X0 + 9; x < X0 + 24; x += 5) rect(x, Y0 + 9, x, Y0 + 31, [92, 64, 40]); rect(X0 + 15, Y0 + 20, X0 + 16, Y0 + 22, GO_);
+    }
+  }
+  // 마을·요새·성채
+  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) {
+    const ch = MAP[ty][tx]; if (!'VRC'.includes(ch)) continue;
+    const X0 = tx * P, Y0 = ty * P;
+    disc(X0 + 16, Y0 + 24, 14, [80, 74, 54]);
+    if (ch === 'V') for (const [hx, hy] of [[5, 11], [17, 8], [11, 19]]) { rect(X0 + hx, Y0 + hy + 5, X0 + hx + 9, Y0 + hy + 12, [196, 170, 120]); rect(X0 + hx, Y0 + hy + 5, X0 + hx + 1, Y0 + hy + 12, [226, 200, 150]); rect(X0 + hx + 4, Y0 + hy + 8, X0 + hx + 6, Y0 + hy + 12, [70, 48, 32]); for (let r = 0; r < 5; r++) rect(X0 + hx - 1 + r, Y0 + hy + r, X0 + hx + 10 - r, Y0 + hy + r, r < 2 ? [150, 70, 48] : [120, 52, 36]); }
+    if (ch === 'R') { for (let i = 0; i < 8; i++) { const px = X0 + 3 + i * 3.5; rect(px | 0, Y0 + 12, (px | 0) + 2, Y0 + 28, [126, 92, 52]); rect(px | 0, Y0 + 12, px | 0, Y0 + 28, [164, 124, 72]); put(px + 1, Y0 + 11, [126, 92, 52]); } rect(X0 + 2, Y0 + 18, X0 + 30, Y0 + 19, [66, 46, 28]); rect(X0 + 15, Y0 + 2, X0 + 15, Y0 + 13, [60, 42, 28]); rect(X0 + 16, Y0 + 3, X0 + 24, Y0 + 7, [190, 66, 58]); }
+    if (ch === 'C') { rect(X0 + 3, Y0 + 12, X0 + 28, Y0 + 28, ST[1]); rect(X0 + 3, Y0 + 12, X0 + 28, Y0 + 13, ST[0]); rect(X0 + 3, Y0 + 25, X0 + 28, Y0 + 28, ST[2]); for (const cx of [2, 24]) { rect(X0 + cx, Y0 + 6, X0 + cx + 5, Y0 + 28, ST[1]); rect(X0 + cx, Y0 + 5, X0 + cx + 5, Y0 + 7, ST[0]); } rect(X0 + 10, Y0 + 2, X0 + 21, Y0 + 20, [160, 156, 136]); for (let r = 0; r < 5; r++) rect(X0 + 8 + r * 2, Y0 + r, X0 + 23 - r * 2, Y0 + r, [58, 90, 140]); rect(X0 + 14, Y0 + 12, X0 + 17, Y0 + 20, [30, 22, 22]); }
+    // 회복 표시
+    disc(X0 + 26, Y0 + 6, 5, [20, 50, 34]); rect(X0 + 24, Y0 + 5, X0 + 28, Y0 + 7, [150, 232, 170]); rect(X0 + 25, Y0 + 4, X0 + 27, Y0 + 8, [150, 232, 170]);
+  }
+  ctx.putImageData(img, 0, 0);
+  const el = $('terrain');
+  el.setAttribute('class', 'terrain ' + ((BATTLE && BATTLE.time) || 'day'));
+  $('board').style.background = '#4a6e36';
+  el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
+  el.innerHTML = `<image href="${cv.toDataURL('image/png')}" width="${NW}" height="${NH}" style="image-rendering:pixelated"/>`;
+}
+const GO_ = [226, 178, 64];

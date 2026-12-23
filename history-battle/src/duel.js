@@ -151,7 +151,7 @@
       const sk = document.createElement('button'); sk.type = 'button'; sk.textContent = '건너뛰기 ▶▶';
       sk.style.cssText = 'padding:8px 18px;border-radius:20px;border:1px solid #e3b341;background:#2a2316;color:#f0d37a;font-size:15px;cursor:pointer';
       ov.appendChild(cv); ov.appendChild(sk); document.body.appendChild(ov);
-      const imgs = {}; for (const s of [d.a, d.b]) { const im = new Image(); im.src = `assets/portraits/${s.id}.svg`; imgs[s.id] = im; }
+      const imgs = {}; for (const s of [d.a, d.b]) { const im = new Image(); im.src = pSrc(s.id); imgs[s.id] = im; }
       const mk = (s, x, dir) => ({ s, x, dir, y: 262, off: 0, sink: 0, fall: 0, swing: 0, draw: 0, glow: 0, shot: false, moving: false, type: duelType(s), col: DUEL_COL[s.fac] || DUEL_COL.hero, hp: s.hp0 });
       const A = mk(d.a, 180, 1), B = mk(d.b, 460, -1);
       const Wn = d.win === 'a' ? A : B, Ls = Wn === A ? B : A;

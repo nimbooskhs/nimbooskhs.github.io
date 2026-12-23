@@ -439,7 +439,7 @@ const JM_FRONT = (x0 = 0) => [
 
 /* ---------- 추모성왕 1: 말갈 격퇴 ---------- */
 BATTLES.jm_malgal = {
-  id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
+  px: true, id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
   map: [
     "MM..F.....MM",
     "M..F...F..FM",
@@ -566,7 +566,7 @@ const GW = (dx = 0, yb = 10) => [
 
 /* ---------- 광개토태왕 1: 관미성 공략 (392) ---------- */
 BATTLES.gwt_gwanmi = {
-  id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
+  px: true, id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
   map: [
     "BBBBBBBBBBBBBBBB",
     "BBBBBBBBBBBBBBBB",

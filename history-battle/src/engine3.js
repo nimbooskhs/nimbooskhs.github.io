@@ -260,7 +260,24 @@
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj', 'ss'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const sprOld = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj', 'ss'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  // 레트로 도트 병사(시험판): 전투에 px 표시가 있을 때만 쓴다
+  const PXSET = new Set(['gog','bae','sil','sui','tang','wa','bur','mal','bir','hae','buk','pae','hy','dbu','yr','wei','wu','shu','hh','hg','dt','wm','han','xn','oc','ny','jn','jy','jq','hj','bw','ln','bz','tk','gx','ws','hn','mh','mjk','gyebaek']);
+  function pxKind(u) {
+    const hero = !!(u.id && H[u.id]);
+    if (u.cls === 'cav') return hero ? 'cL' : (['hcv','km','ss','cg','jcg','cj','dj','tc','ht','dm'].includes(u.sp) ? 'ch' : 'cl');
+    if (u.cls === 'inf') return hero ? 'ld' : (['jj','mj','sj','gsd','gsc'].includes(u.sp) ? 'hv' : u.sp === 'lsp' ? 'sp' : 'sw');
+    if (u.cls === 'arc') return 'bw';
+    if (u.cls === 'sag') return 'sg';
+    return null;
+  }
+  const spr = u => {
+    if (BATTLE && BATTLE.px && !u.pc) {
+      const k = pxKind(u), f = PXSET.has(u.fac) ? u.fac : null;
+      if (k && f) return `assets/px/${k}-${f}.png`;
+    }
+    return sprOld(u);
+  };
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
@@ -272,7 +289,7 @@
     const kind = u.kind ? KIND[u.kind] : null;
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
-    const portrait = u.pc ? `<img class="p" src="assets/portraits/pc${u.look}.svg" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="assets/portraits/${u.id}.svg" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
+    const portrait = u.pc ? `<img class="p" src="assets/portraits/pc${u.look}.svg" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="${pSrc(u.id)}" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
     return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><b>${u.name}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${u.lv ? 'Lv ' + u.lv + (u.xp !== undefined && u.team === 'p' ? ' (' + u.xp + '/' + XP_PER_LV + ')' : '') + ' · ' : ''}${FAC[u.fac]} · ${kind ? kind.n + '(' + c.n + ')' : c.n}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${effSt(u)[0]}</dd></div><div><dt>무력</dt><dd>${effSt(u)[1]}</dd></div><div><dt>지력</dt><dd>${effSt(u)[2]}</dd></div><div><dt>민첩</dt><dd>${effSt(u)[3]}</dd></div><div><dt>행운</dt><dd>${effSt(u)[4]}</dd></div></dl>
@@ -735,7 +752,7 @@
     h += `<p class="sub">병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax}</p>`;
     h += '<h3>동료 위인</h3>';
     const ids = Object.keys(g.party);
-    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="assets/portraits/${id}.svg" alt=""><span><b>${H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${clsOf(H[id]).n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
+    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="${pSrc(id)}" alt=""><span><b>${H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${clsOf(H[id]).n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
     $('campBody').innerHTML = h; $('camp').hidden = false;
   }
   $('hCamp').addEventListener('click', showCamp);
