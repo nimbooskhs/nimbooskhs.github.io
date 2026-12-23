@@ -177,14 +177,10 @@
         // 위쪽 표시줄: 초상화, 이름, 체력바
         for (const f of [A, B]) {
           const left = f === A, x0 = left ? 8 : 640 - 8 - 270, y0 = 8, im = imgs[f.s.id];
-          c.fillStyle = 'rgba(12,10,16,.82)'; c.fillRect(x0, y0, 270, 52); c.strokeStyle = '#e3b341'; c.lineWidth = 2; c.strokeRect(x0, y0, 270, 52);
-          const px = left ? x0 + 4 : x0 + 270 - 48; if (im && im.complete && im.naturalWidth) c.drawImage(im, px, y0 + 4, 44, 44);
-          const tx = left ? x0 + 54 : x0 + 6; c.textAlign = 'left'; c.fillStyle = '#f4ecd2'; c.font = '900 15px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText(f.s.name, tx, y0 + 20);
-          c.font = '12px sans-serif'; c.fillStyle = '#e3b341'; c.fillText(f.s.cn, tx + 100 > 150 ? tx + 112 : tx + 112, y0 + 20);
-          const bw = 210, r = Math.max(0, f.hp / f.s.max), shown = f.shown === undefined ? f.s.hp0 : f.shown; f.shown = shown + (f.hp - shown) * 0.18;
-          const rs = Math.max(0, f.shown / f.s.max);
-          c.fillStyle = '#26212c'; c.fillRect(tx, y0 + 28, bw, 11); c.fillStyle = '#e5604d'; c.fillRect(tx, y0 + 28, bw * rs, 11); c.fillStyle = r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; c.fillRect(tx, y0 + 28, bw * r, 11);
-          c.fillStyle = '#fff'; c.font = '11px sans-serif'; c.fillText(Math.round(f.hp) + ' / ' + f.s.max, tx, y0 + 49);
+          c.fillStyle = 'rgba(12,10,16,.82)'; c.fillRect(x0, y0, 270, 40); c.strokeStyle = '#e3b341'; c.lineWidth = 2; c.strokeRect(x0, y0, 270, 40);
+          const px = left ? x0 + 4 : x0 + 270 - 36; if (im && im.complete && im.naturalWidth) c.drawImage(im, px, y0 + 4, 32, 32);
+          const tx = left ? x0 + 44 : x0 + 8; c.textAlign = 'left'; c.fillStyle = '#f4ecd2'; c.font = '900 15px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText(f.s.name, tx, y0 + 25);
+          c.font = '12px sans-serif'; c.fillStyle = '#e3b341'; c.fillText(f.s.cn, tx + 112, y0 + 25);
         }
         c.textAlign = 'center'; c.fillStyle = '#e3b341'; c.font = '900 18px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText('일 기 토', 320, 28);
         if (t < 900) { c.globalAlpha = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 650) / 250); c.fillStyle = '#000a'; c.fillRect(0, 150, 640, 60); c.fillStyle = '#ffd86a'; c.font = '900 40px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText('일기토!', 320 + (1 - Math.min(1, t / 250)) * 80, 195); c.globalAlpha = 1; }
