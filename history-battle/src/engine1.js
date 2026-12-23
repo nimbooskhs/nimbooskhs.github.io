@@ -6,7 +6,7 @@ const CLS = {
   cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
   sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
   nav: { n:'전함', min:1, max:2, mov:5, defB:1 },
-  gm:  { n:'호국무사', min:1, max:2, mov:4, defB:0, spells:['heal','fire'], mpK:.3 }
+  gm:  { n:'호국무사', min:1, max:2, mov:5, defB:0, spells:['heal','fire'], mpK:.3 }
 };
 const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
 // 특수병종: 기본 병종(상성·지형·그림)은 그대로 두고 사거리·이동·방어 같은 수치만 바꾼다
@@ -34,7 +34,7 @@ const TERR = {
   'R': { n:'요새',   def:2, heal:.15, cost:{ inf:1, arc:1, cav:1, sag:1, nav:NO } },
   'C': { n:'성채',   def:3, heal:.20, cost:{ inf:1, arc:1, cav:2, sag:1, nav:NO } }
 };
-for (const k of Object.keys(TERR)) TERR[k].cost.gm = TERR[k].cost.inf;
+for (const k of Object.keys(TERR)) TERR[k].cost.gm = TERR[k].cost.cav;
 const HIDE_T = ['F', 'M'];
 const GROW = 0.35, LV_MAX = 99, XP_PER_LV = 100;
 const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));

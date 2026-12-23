@@ -441,6 +441,15 @@
   function loadBattle(id) {
     BATTLE = BATTLES[id];
     if (!GAME) { GAME = defaultGame(); SAVE = GAME; }
+    if (SAVE.asjName) H.asj.name = SAVE.asjName;
+    if (id === 'gog_ansi' && !SAVE.asjAsked && typeof window.prompt === 'function') {
+      try {
+        const v = (window.prompt('안시성주의 이름을 정해 주세요.\n(사료에는 이름이 없고, 야사에서는 양만춘이라 부릅니다)', SAVE.asjName || '양만춘') || '').trim();
+        SAVE.asjName = (v || '양만춘').slice(0, 8);
+      } catch (e) { SAVE.asjName = SAVE.asjName || '양만춘'; }
+      SAVE.asjAsked = true; H.asj.name = SAVE.asjName || '양만춘';
+      try { autosave(); } catch (e) {}
+    }
     H_ = BATTLE.map.length; W = BATTLE.map[0].length;
     for (let y = 0; y < H_; y++) MAP[y] = BATTLE.map[y].split('');
     MAP.length = H_;
