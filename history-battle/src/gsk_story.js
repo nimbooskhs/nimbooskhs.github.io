@@ -71,4 +71,3 @@ Object.assign(DUEL_L, {
 const GSK_DUELS = { gsk_sui1: ['hgh', 'yso'], gsk_sui2: ['ums', 'ujm', 'hyp'] };
 for (const [id, bs] of Object.entries(GSK_DUELS)) BATTLES[id].triggers = [...(BATTLES[id].triggers || []), ...bs.map(b => DUEL(b))];
 
-for (const id of ['gskb', 'gsks', 'gska']) NATION_STORY[id] = { tag: '준비 중', bg: '', intro: [], flowBefore: {}, done: '' };

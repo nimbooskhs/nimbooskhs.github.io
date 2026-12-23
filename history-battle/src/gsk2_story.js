@@ -158,3 +158,15 @@ for (const c of GSK_CFG) {
   for (const id of c.duels) if (!DUEL_L[id]) DUEL_L[id] = [H[id].name + '이(가) 상대한다! 덤벼라!', '내가 졌다… 천계의 군이 이토록 강하다니.', '약하다! 물러서라!'];
   BATTLES[c.id].triggers = [...(BATTLES[c.id].triggers || []), ...c.duels.map(b => DUEL(b))];
 }
+
+// 삼국시대 장: 고구려와 천계(고구려편)를 구분 없이 하나의 전투 목록으로 잇는다
+(() => {
+  const g = NATIONS.find(n => n.id === 'gog'), k = NATIONS.find(n => n.id === 'gsk');
+  const sg = { id: 'sg', name: '삼국시대', color: g.color, battles: [...g.battles, ...k.battles] };
+  NATIONS.splice(NATIONS.indexOf(g), 1); NATIONS.splice(NATIONS.indexOf(k), 1); NATIONS.unshift(sg);
+  for (const id of sg.battles) BATTLES[id].nation = 'sg';
+  const gs = NATION_STORY.gog, ks = NATION_STORY.gsk;
+  NATION_STORY.sg = { ...gs, flowBefore: { ...gs.flowBefore, ...ks.flowBefore, gsk_sui1: '평양성의 싸움이 끝나자 호국의 혼들 앞에 하늘 높은 곳의 문이 열렸습니다. 이곳은 역사에 없는 천계이며, 시간을 거슬러 우리 땅을 노려 온 외세의 뿌리를 치는 이야기가 시작됩니다. 수와 당부터 전한까지 거슬러 올라갑니다.' },
+    done: '고구려의 길과 천계의 길을 모두 걸었습니다.\n\n현재 버전은 여기까지입니다. 이어지는 이야기(백제, 신라, 천계)는 준비 중입니다. 조금만 기다려 주세요.' };
+  STORY.gsk_sui1.pre = [...ks.intro, ...STORY.gsk_sui1.pre];
+})();

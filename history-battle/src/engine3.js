@@ -529,14 +529,12 @@
     { id: 'as', glyph: '亞', name: '아시아', desc: '추후 세분화', ready: false },
     { id: 'eu', glyph: '歐', name: '유럽', desc: '추후 세분화', ready: false }
   ];
-  // 시대(장) 목록: 삼국시대는 고구려 → 천계(고구려편) → 백제 → 천계(백제편) → 신라 → 천계(신라편) → 천계(총집합) 순서
   const ERAS = [
-    { id: 'sg', glyph: '三', name: '삼국시대', desc: '고구려 · 백제 · 신라 · 천계', chapter: ['gog', 'gsk', 'bae', 'gskb', 'sil', 'gsks', 'gska'], color: '#d8b25a' },
+    { id: 'sg', glyph: '三', name: '삼국시대', desc: '고구려에서 시작해 천계로 이어집니다', nation: 'sg', color: '#d8b25a' },
     { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
     { id: 'gr', glyph: '高', name: '고려', color: '#8a8f9c' },
     { id: 'js', glyph: '朝', name: '조선', color: '#8a8f9c' }
   ];
-  const GLYPH = { gog: '麗', gsk: '天', bae: '濟', gskb: '天', sil: '羅', gsks: '天', gska: '合' };
   const cardsHtml = items => items.map((it, i) => `<button type="button" class="mcard ${it.ready ? '' : 'off'}" data-i="${i}" ${it.ready ? '' : 'disabled'} style="--c:${it.color || '#8a8f9c'}"><span class="gl">${it.glyph}</span><span><b>${it.name}</b>${it.desc ? `<small>${it.desc}</small>` : ''}${it.pr ? `<em class="pr">${it.pr}</em>` : ''}</span>${it.ready ? (it.badge ? `<span class="rdy">${it.badge}</span>` : '') : '<span class="soonb">준비 중</span>'}</button>`).join('');
   let menuItems = [], menuPick = null, menuBack = null;
   function showMenu(o) {
@@ -546,8 +544,7 @@
     $('mGrid').innerHTML = cardsHtml(o.items);
   }
   const looksSrc = n => `assets/portraits/pc${n}.svg`;
-  const natDone = id => { const n = NATIONS.find(x => x.id === id); return n.battles.length > 0 && n.battles.every(b => SAVE.cleared[b]); };
-  function showStart() {
+    function showStart() {
     view('vStart');
     const any = [1, 2, 3].some(i => readSlot(i));
     $('stLoad').disabled = !any;
@@ -561,23 +558,11 @@
   function showKorea() {
     showMenu({ title: '한국사', sub: '시대를 골라 그 역사 속 전투를 치릅니다.', crumb: '전쟁의 달인 › 한국사',
       items: ERAS.map(e => {
-        if (!e.chapter) return { glyph: e.glyph, name: e.name, desc: (e.desc ? e.desc + ' · ' : '') + '준비 중', ready: false, color: e.color };
-        const ids = e.chapter, tot = ids.reduce((a, id) => a + NATIONS.find(x => x.id === id).battles.length, 0), dn = ids.reduce((a, id) => a + NATIONS.find(x => x.id === id).battles.filter(b => SAVE.cleared[b]).length, 0);
-        return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${dn} / ${tot}` };
+        if (!e.nation) return { glyph: e.glyph, name: e.name, desc: (e.desc ? e.desc + ' · ' : '') + '준비 중', ready: false, color: e.color };
+        const n = NATIONS.find(x => x.id === e.nation);
+        return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
       }),
-      pick: (it, i) => { if (ERAS[i].chapter) showChapter(ERAS[i].id); }, back: showTitle });
-  }
-  let curChapter = null;
-  function showChapter(id) {
-    const e = ERAS.find(x => x.id === id); curChapter = e;
-    showMenu({ title: e.name, sub: '앞의 장을 모두 클리어하면 다음 장이 열립니다. 천계는 호국의 혼이 시간을 거슬러 외세를 치는 이야기입니다.', crumb: '전쟁의 달인 › 한국사 › ' + e.name,
-      items: e.chapter.map((nid, i) => {
-        const n = NATIONS.find(x => x.id === nid), ns = NATION_STORY[nid] || {}, cnt = n.battles.length;
-        if (!cnt) return { glyph: GLYPH[nid] || '天', name: n.name, desc: '준비 중', ready: false, color: n.color };
-        const open = i === 0 || natDone(e.chapter[i - 1]);
-        return { glyph: GLYPH[nid] || '天', name: n.name, desc: open ? ns.tag : '앞 장을 클리어하면 열립니다', ready: open, color: n.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${cnt}` };
-      }),
-      pick: (it, i) => { const nid = e.chapter[i]; if (NATIONS.find(x => x.id === nid).battles.length) showNation(nid, true); }, back: showKorea });
+      pick: (it, i) => { if (ERAS[i].nation) showNation(ERAS[i].nation, true); }, back: showTitle });
   }
   let curNation = null;
   async function showNation(id, withIntro) {
@@ -643,7 +628,7 @@
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
-  $('nBack').addEventListener('click', () => { const ch = ERAS.find(e => e.chapter && e.chapter.includes(curNation && curNation.id)); if (ch) showChapter(ch.id); else showKorea(); });
+  $('nBack').addEventListener('click', showKorea);
   $('brGo').addEventListener('click', () => startBattle($('brGo').dataset.id));
   $('brBack').addEventListener('click', () => { $('brief').hidden = true; });
   const toList = () => { resultEl.hidden = true; dlgEl.hidden = true; if (GAME) GAME.battle = null; showNation(curNation ? curNation.id : 'gog', false); };
