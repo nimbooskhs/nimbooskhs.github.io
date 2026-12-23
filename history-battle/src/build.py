@@ -12,6 +12,12 @@ html=f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d1a16">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>전쟁의 달인 (2차 테스트판)</title>
 <meta name="claude:search" content="전쟁의 달인 2차 테스트판. 호국무사를 만들어 한국사의 위인들과 함께 전투를 치르고 레벨을 올린다. 한국사 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
@@ -22,6 +28,7 @@ html=f'''<!DOCTYPE html>
 {body}
 <script>
 {script}</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&location.hostname.endsWith('github.io'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{{}}));</script>
 </body>
 </html>
 '''
