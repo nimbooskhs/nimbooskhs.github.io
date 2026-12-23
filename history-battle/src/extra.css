@@ -131,8 +131,13 @@ html{-webkit-text-size-adjust:100%}
   .dock .hint{font-size:12.5px;min-height:0;line-height:1.4;padding:0 2px}
   .dock .btns{gap:6px}
   .dock .btns button{min-height:40px;font-size:14px;border-radius:8px}
-  .dock .spells{max-height:26vh;overflow:auto}
-  .dock .spells button{min-height:38px}
+  .dock .spells{max-height:none;overflow:visible;grid-template-columns:1fr 1fr;gap:5px}
+  .dock .spells button{min-height:44px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:5px 9px}
+  .dock .spells button span{line-height:1.25}
+  .dock .spells button small{font-size:11px;line-height:1.25}
+  /* 책략을 고르는 중에는 정보창을 줄여서 지도가 가려지지 않게 한다 */
+  .dock:has(.spells:not([hidden])) #info .note,.dock:has(.spells:not([hidden])) #info .sub,.dock:has(.spells:not([hidden])) #info .st{display:none}
+  .dock:has(.spells:not([hidden])) .hint{display:none}
   #info:has(.nm){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 10px;align-items:center}
   #info .nm{gap:8px;min-width:0}
   #info .nm>div:last-child{min-width:0}

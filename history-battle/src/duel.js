@@ -17,7 +17,8 @@
     const [main, acc] = f.col, mounted = f.type === 'cav' || f.type === 'ac' || f.type === 'km', bow = f.type === 'arc' || f.type === 'ac';
     c.save();
     c.translate(f.x + f.off, f.y + f.sink);
-    c.scale(f.dir, 1);
+    c.scale(f.dir * 1.22, 1.22);
+    const HH = [...String(f.s.id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), hv = HH % 3, bd = (HH >> 3) % 4, skin = ['#f1cfa6', '#e6b98a', '#d9a173', '#f4d9b8'][(HH >> 5) % 4], oldh = (HH >> 7) % 4 === 0;
     c.rotate(-f.fall * 1.35);
     c.lineJoin = c.lineCap = 'round';
     const ln = (x1, y1, x2, y2, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
@@ -54,12 +55,24 @@
     c.closePath(); fl(main);
     if (f.type === 'km' || f.type === 'arc' || f.type === 'inf') { c.beginPath(); c.rect(-14, ty - 38, 28, 12); c.fillStyle = 'rgba(255,255,255,.18)'; c.fill(); }
     c.beginPath(); c.rect(-14, ty - 4, 28, 5); fl(acc, 1.5);
-    c.beginPath(); c.arc(2, ty - 52, 11, 0, 7); fl(SKIN);
+    c.beginPath(); c.arc(2, ty - 52, 12.5, 0, 7); fl(skin);
     c.beginPath();
     if (f.type === 'sag') { c.moveTo(-11, ty - 55); c.lineTo(-9, ty - 72); c.lineTo(13, ty - 72); c.lineTo(13, ty - 55); c.lineTo(2, ty - 60); } else { c.moveTo(-10, ty - 53); c.quadraticCurveTo(-10, ty - 70, 2, ty - 70); c.quadraticCurveTo(14, ty - 70, 14, ty - 53); c.quadraticCurveTo(6, ty - 58, -10, ty - 53); }
     c.closePath(); fl(f.type === 'km' ? '#b7bfcc' : f.type === 'sag' ? '#27304f' : acc, 2);
     if (f.type !== 'sag') { c.beginPath(); c.moveTo(2, ty - 70); c.lineTo(5, ty - 82); c.lineTo(-1, ty - 70); fl('#c8392f', 1.5); }
     c.beginPath(); c.arc(8, ty - 52, 1.6, 0, 7); c.fillStyle = DK; c.fill();
+    // 장수 개성: 눈썹·수염·투구 장식·어깨 갑옷
+    ln(5, ty - 57.5, 13, ty - 56, 2.4, DK);
+    if (!oldh) {} else { ln(5, ty - 57.5, 13, ty - 56, 2.4, '#d8d8d8'); }
+    const bc = oldh ? '#d8d8d8' : '#2a2220';
+    if (bd === 1 || bd === 3) { c.beginPath(); c.moveTo(3, ty - 47); c.quadraticCurveTo(10, ty - 50, 15, ty - 46); c.quadraticCurveTo(10, ty - 45, 3, ty - 45); c.closePath(); c.fillStyle = bc; c.fill(); }
+    if (bd === 2 || bd === 3) { c.beginPath(); c.moveTo(-6, ty - 46); c.quadraticCurveTo(-4, ty - 28 - (bd === 2 ? 8 : 0), 6, ty - 30); c.quadraticCurveTo(14, ty - 34, 14, ty - 46); c.quadraticCurveTo(4, ty - 38, -6, ty - 46); c.closePath(); fl(bc, 1.6); }
+    if (f.type !== 'sag') {
+      if (hv === 1) { c.beginPath(); c.arc(-3, ty - 70, 6, 0, 7); fl('#2a2220', 1.6); ln(-9, ty - 60, 15, ty - 62, 4, acc); }
+      if (hv === 2) { c.beginPath(); c.moveTo(-14, ty - 56); c.lineTo(-22, ty - 48); c.lineTo(-8, ty - 50); c.closePath(); fl(acc, 1.6); c.beginPath(); c.moveTo(14, ty - 60); c.lineTo(24, ty - 54); c.lineTo(14, ty - 54); c.closePath(); fl(acc, 1.6); }
+      c.beginPath(); c.ellipse(-12, ty - 36, 10, 7, -0.3, 0, 7); fl(acc, 1.8);
+    }
+
     // 무기와 팔
     const sw = f.swing, sx = 6, sy = ty - 34;
     if (bow) {
@@ -82,6 +95,8 @@
       const hx = sx + Math.cos(a) * reach * (mounted ? 1 : 0.9), hy2 = sy + Math.sin(a) * reach * (mounted ? 1 : 0.9) + (mounted ? 4 : 0);
       ln(sx, sy, hx, hy2, 6, SKIN);
       if (mounted) { ln(hx - 30, hy2 + 3, hx + 60, hy2 - 3, 3.2, '#5b4630'); c.beginPath(); c.moveTo(hx + 60, hy2 - 3); c.lineTo(hx + 78, hy2 - 6); c.lineTo(hx + 60, hy2 - 9); fl('#dfe3ea', 1.4); ln(hx + 50, hy2 - 2, hx + 56, hy2 + 9, 3, '#c8392f'); }
+      else if (hv === 1) { const ex = hx + Math.cos(a + 0.2) * 70, ey = hy2 + Math.sin(a + 0.2) * 70; ln(hx - 10, hy2 + 4, ex, ey, 3.6, '#5b4630'); c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex + Math.cos(a + 0.2) * 20 - Math.sin(a + 0.2) * 5, ey + Math.sin(a + 0.2) * 20 + Math.cos(a + 0.2) * 5); c.lineTo(ex + Math.cos(a + 0.2) * 20 + Math.sin(a + 0.2) * 5, ey + Math.sin(a + 0.2) * 20 - Math.cos(a + 0.2) * 5); c.closePath(); fl('#dfe3ea', 1.4); c.beginPath(); c.arc(-16, ty - 26, 13, 0, 7); fl(acc, 2); c.beginPath(); c.arc(-16, ty - 26, 4, 0, 7); fl('#e3b341', 1); }
+      else if (hv === 2) { const ex = hx + Math.cos(a + 0.1) * 66, ey = hy2 + Math.sin(a + 0.1) * 66; ln(hx - 14, hy2 + 6, ex, ey, 4, '#5b4630'); c.beginPath(); c.moveTo(ex, ey); c.quadraticCurveTo(ex + 16, ey - 18, ex + 2, ey - 34); c.quadraticCurveTo(ex + 28, ey - 14, ex + 12, ey + 4); c.closePath(); fl('#dfe3ea', 1.6); ln(-4, ty - 26, hx, hy2, 5, SKIN); }
       else { ln(hx, hy2, hx + Math.cos(a + 0.2) * 48, hy2 + Math.sin(a + 0.2) * 48, 4.5, DK); ln(hx, hy2, hx + Math.cos(a + 0.2) * 48, hy2 + Math.sin(a + 0.2) * 48, 2.6, '#dfe3ea'); c.beginPath(); c.arc(-16, ty - 26, 14, 0, 7); fl(acc, 2); c.beginPath(); c.arc(-16, ty - 26, 4, 0, 7); fl('#e3b341', 1); }
     }
     c.restore();
