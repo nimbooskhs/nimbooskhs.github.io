@@ -989,6 +989,15 @@ BATTLES.ykm_sasu = {
   ]
 };
 
+grow('gog_pyeongyang', {
+  pl: ['..','..','..','..','..','..','..','..','..','..','..','..'],
+  pr: ['..','..','..','..','..','..','..','..','..','..','..','..'],
+  set: { goalWin: '12턴 동안 평양성을 지켜내기. 8턴에 성안의 배신으로 남문이 열린다. 호국의 혼들과 함께 막아내면 시간선이 갈라진다',
+         goalLose: '연남건이 쓰러지거나, 고구려군이 전멸하면 패배' },
+  add: [E('tang','cav',2,2,'e',RES(8,5,'당군이 열린 남문으로 총공격을 시작했다!')), E('tang','cav',13,2,'e',RES(8,5)), E('tang','inf',3,0,'e',RES(8,5)), E('tang','arc',12,0,'e',RES(8,5)),
+        E('sil','cav',9,11,'e',RES(8,5)), E('sil','inf',6,11,'e',RES(8,5))]
+});
+
 const NATIONS = [
   { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_dongbuyeo', 'ejm_yodong', 'ejm_yuin', 'gog_salsu', 'ykm_coup', 'ykm_dangsung', 'ykm_jupil', 'gog_ansi', 'ykm_sasu', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
