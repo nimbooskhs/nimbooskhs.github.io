@@ -23,7 +23,7 @@ Object.assign(H, {
   zgn:  { name:'감녕', ch:'녕', fac:'wu', cls:'cav', sp:'yj', st:[80,92,52,82,55], kind:'valor' },
   zjb:  { name:'정보', ch:'보', fac:'wu', cls:'cav', sp:'cg', st:[82,78,66,58,60], kind:'guard' },
   zsq:  { name:'손권', ch:'권', fac:'wu', cls:'inf', sp:'mj', st:[86,70,86,60,75], kind:'cmd' },
-  zts:  { name:'태사자', ch:'자', fac:'wu', cls:'cav', sp:'ac', st:[74,92,50,82,55], kind:'archer' },
+  zts:  { name:'태사자', ch:'자', fac:'wu', cls:'cav', sp:'gs', st:[74,92,50,82,55], kind:'archer' },
   znt:  { name:'능통', ch:'통', fac:'wu', cls:'cav', sp:'pg', st:[74,84,54,74,50], kind:'grit' },
   zlx:  { name:'육손', ch:'손', fac:'wu', cls:'sag', sp:'ms', st:[90,58,94,62,70], kind:'scheme' },
   zjt:  { name:'주태', ch:'태', fac:'wu', cls:'inf', sp:'mj', st:[72,88,44,60,50], kind:'last' },

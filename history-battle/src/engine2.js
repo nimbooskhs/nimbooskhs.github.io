@@ -65,6 +65,7 @@
   function rawAtk(a, ax = a.x, ay = a.y) {
     let v = a.atk * (a.atkMul || 1);
     if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
+    { const rg = clsOf(a).rage; if (rg && a.hp <= a.maxHp * 0.5) v += rg; }
     v += S.mor[a.team] * 2;
     if (a.kind !== 'virtue' && S.units.some(w => w.kind === 'virtue' && alive(w) && !w.flee && w.team === a.team)) v += 2;
     if (foeNear(a, ax, ay, 'majesty', 5)) v -= 1;
