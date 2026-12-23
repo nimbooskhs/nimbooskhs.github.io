@@ -8,7 +8,7 @@ const KM = (x, y, q = 'e', o = {}) => tr('p', 'gog', 'cav', x, y, q, { sp: 'km',
 Object.assign(H, {
   ygw: { name:'수 양제(양광)', ch:'광', fac:'sui', cls:'cav', sp:'dj', st:[84,66,78,58,55], kind:'cmd' },
   hgh: { name:'한금호', ch:'호', fac:'sui', cls:'inf', sp:'mj', st:[82,88,58,60,55], kind:'valor' },
-  hyp: { name:'하약필', ch:'필', fac:'sui', cls:'cav', st:[80,72,82,66,60], kind:'scheme' },
+  hyp: { name:'하약필', ch:'필', fac:'sui', cls:'cav', sp:'cg', st:[80,72,82,66,60], kind:'scheme' },
   yso: { name:'양소', ch:'소', fac:'sui', cls:'cav', sp:'cj', st:[88,80,80,60,65], kind:'cmd' }
 });
 Object.assign(H, {
@@ -37,7 +37,7 @@ const MAP_CHANGAN = [
 
 /* ---------- 천계 · 수 1: 건강성 함락 (589) ---------- */
 BATTLES.gsk_sui1 = {
-  id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [40, 46],
+  id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [42, 48],
   scale: 0.6, hard: 1.1,
   map: [
     "WWWWWWWWWWWWWWWW",
@@ -76,7 +76,7 @@ BATTLES.gsk_sui1 = {
 
 /* ---------- 천계 · 수 2: 장안성 (수 양제) ---------- */
 BATTLES.gsk_sui2 = {
-  id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 당 태종', year: '당 정관 연간 (천계)', side: { p: '고구려 천계군', e: '당' }, time: 'day', lvRange: [42, 48],
+  id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 당 태종', year: '당 정관 연간 (천계)', side: { p: '고구려 천계군', e: '당' }, time: 'day', lvRange: [40, 46],
   scale: 0.6, hard: 1.15,
   map: MAP_CHANGAN,
   mode: 'leader', limit: 18,
@@ -99,4 +99,4 @@ BATTLES.gsk_sui2 = {
   ]
 };
 
-NATIONS.push({ id: 'gsk', name: '천계 (고구려편)', color: '#9b7be0', battles: ['gsk_sui1', 'gsk_sui2'] });
+NATIONS.push({ id: 'gsk', name: '천계 (고구려편)', color: '#9b7be0', battles: ['gsk_sui2', 'gsk_sui1'] });

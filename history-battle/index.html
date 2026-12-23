@@ -1621,7 +1621,7 @@ const KM = (x, y, q = 'e', o = {}) => tr('p', 'gog', 'cav', x, y, q, { sp: 'km',
 Object.assign(H, {
   ygw: { name:'수 양제(양광)', ch:'광', fac:'sui', cls:'cav', sp:'dj', st:[84,66,78,58,55], kind:'cmd' },
   hgh: { name:'한금호', ch:'호', fac:'sui', cls:'inf', sp:'mj', st:[82,88,58,60,55], kind:'valor' },
-  hyp: { name:'하약필', ch:'필', fac:'sui', cls:'cav', st:[80,72,82,66,60], kind:'scheme' },
+  hyp: { name:'하약필', ch:'필', fac:'sui', cls:'cav', sp:'cg', st:[80,72,82,66,60], kind:'scheme' },
   yso: { name:'양소', ch:'소', fac:'sui', cls:'cav', sp:'cj', st:[88,80,80,60,65], kind:'cmd' }
 });
 Object.assign(H, {
@@ -1650,7 +1650,7 @@ const MAP_CHANGAN = [
 
 /* ---------- 천계 · 수 1: 건강성 함락 (589) ---------- */
 BATTLES.gsk_sui1 = {
-  id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [40, 46],
+  id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [42, 48],
   scale: 0.6, hard: 1.1,
   map: [
     "WWWWWWWWWWWWWWWW",
@@ -1689,7 +1689,7 @@ BATTLES.gsk_sui1 = {
 
 /* ---------- 천계 · 수 2: 장안성 (수 양제) ---------- */
 BATTLES.gsk_sui2 = {
-  id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 당 태종', year: '당 정관 연간 (천계)', side: { p: '고구려 천계군', e: '당' }, time: 'day', lvRange: [42, 48],
+  id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 당 태종', year: '당 정관 연간 (천계)', side: { p: '고구려 천계군', e: '당' }, time: 'day', lvRange: [40, 46],
   scale: 0.6, hard: 1.15,
   map: MAP_CHANGAN,
   mode: 'leader', limit: 18,
@@ -1712,7 +1712,7 @@ BATTLES.gsk_sui2 = {
   ]
 };
 
-NATIONS.push({ id: 'gsk', name: '천계 (고구려편)', color: '#9b7be0', battles: ['gsk_sui1', 'gsk_sui2'] });
+NATIONS.push({ id: 'gsk', name: '천계 (고구려편)', color: '#9b7be0', battles: ['gsk_sui2', 'gsk_sui1'] });
 
 /* =====================  천계편 2: 남북조 ~ 전한 (고구려 천계 장)  ===================== */
 Object.assign(H, {
@@ -1721,7 +1721,7 @@ Object.assign(H, {
   xwyg: { name:'원영', ch:'영', fac:'bw', cls:'cav', st:[82,78,76,64,60], kind:'guard' },
   xpbl: { name:'파륙한발릉', ch:'릉', fac:'bw', cls:'inf', sp:'mj', st:[70,84,48,60,50], kind:'grit' },
   xmhw: { name:'모용황', ch:'황', fac:'jy', cls:'cav', sp:'dg', st:[82,86,76,66,60], kind:'valor' },
-  xmgk: { name:'모용각', ch:'각', fac:'jy', cls:'cav', sp:'km', st:[86,84,80,70,60], kind:'cmd' },
+  xmgk: { name:'모용각', ch:'각', fac:'jy', cls:'cav', sp:'cg', st:[86,84,80,70,60], kind:'cmd' },
   xmss: { name:'모용수', ch:'수', fac:'jy', cls:'cav', sp:'ac', st:[84,80,86,66,60], kind:'scheme' },
   xmpy: { name:'모용평', ch:'평', fac:'jy', cls:'inf', st:[60,50,56,50,40] },
   xsmy: { name:'서진 무제(사마염)', ch:'염', fac:'jn', cls:'cav', sp:'dj', st:[80,62,72,58,60], kind:'cmd' },
@@ -1817,45 +1817,45 @@ function gskBattle(c) {
 }
 
 const GSK_CFG = [
- { id:'gsk_nbj1', title:'종리 전투 · 북위', year:'507년 (천계)', sideE:'북위', fac:'bw', map:'river', leader:'xwgn', heroes:[['xwyg','front'],['xydy','flank']],
-   mix:{ jj:4, inf:2, km:4, arc:4, nb:2, ds:1 }, res:{ at:5, mix:{ km:2, jj:2, arc:2 }, msg:'북위의 후속 기병이 강 건너에 나타났다!' },
-   goalWin:'회수의 여울을 사이에 두고 북위의 원굉(효문제)을 쓰러뜨리기. 개마 기병은 여울에서 느려지니 건너오는 순간을 노리자', duels:['xydy','xwyg'] },
  { id:'gsk_nbj2', title:'육진의 난 · 북위', year:'523년 (천계)', sideE:'북위', fac:'bw', map:'field', leader:'xwgn', heroes:[['xpbl','front'],['xydy','flank'],['xwyg','front']],
-   mix:{ jj:3, inf:4, km:4, ac:2, arc:3, nb:2, ds:2 }, res:{ at:5, mix:{ inf:3, km:2, arc:2 }, msg:'북쪽 변경에서 반란군과 북위의 기병이 한꺼번에 몰려왔다!' },
+   mix:{ jj:3, inf:4, cg:4, ac:2, arc:3, nb:2, ds:2 }, res:{ at:5, mix:{ inf:3, cg:2, arc:2 }, msg:'북쪽 변경에서 반란군과 북위의 기병이 한꺼번에 몰려왔다!' },
    goalWin:'북위의 원굉을 쓰러뜨려 북방의 큰 불길을 끄기. 중장기병과 도사의 약화계를 조심하자', duels:['xpbl','xydy'] },
- { id:'gsk_ohg1', title:'방두 전투 · 전연', year:'369년 (천계)', sideE:'전연', fac:'jy', map:'field', leader:'xmhw', heroes:[['xmgk','flank'],['xmss','flank']],
-   mix:{ km:4, ac:4, dg:2, inf:4, arc:4, nb:2, ds:1 }, res:{ at:5, mix:{ km:2, ac:2, inf:2 }, msg:'전연의 후속 철기가 들판 저편에서 나타났다!' },
-   goalWin:'전연의 철기를 막아내며 모용황을 쓰러뜨리기. 돌격기병은 멀리서 달려오면 피해가 크니 앞을 막아 거리를 좁히자', duels:['xmgk','xmss'] },
+ { id:'gsk_nbj1', title:'종리 전투 · 북위', year:'507년 (천계)', sideE:'북위', fac:'bw', map:'river', leader:'xwgn', heroes:[['xwyg','front'],['xydy','flank']],
+   mix:{ jj:4, inf:2, cg:4, arc:4, nb:2, ds:1 }, res:{ at:5, mix:{ cg:2, jj:2, arc:2 }, msg:'북위의 후속 기병이 강 건너에 나타났다!' },
+   goalWin:'회수의 여울을 사이에 두고 북위의 원굉(효문제)을 쓰러뜨리기. 철기는 여울에서 발이 묶이니 건너오는 순간을 노리자', duels:['xydy','xwyg'] },
  { id:'gsk_ohg2', title:'업성 전투 · 전연', year:'370년 (천계)', sideE:'전연', fac:'jy', map:'city', leader:'xmhw', heroes:[['xmpy','front'],['xmgk','flank'],['xmss','back']],
-   mix:{ jj:4, jjo:4, inf:2, km:2, arc:3, nb:4, ds:2, ac:2 }, res:{ at:6, mix:{ km:2, ac:2, nb:2 }, msg:'전연의 정예가 성문 밖에 몰려왔다!' },
+   mix:{ jj:4, jjo:4, inf:2, cg:2, arc:3, nb:4, ds:2, ac:2 }, res:{ at:6, mix:{ cg:2, ac:2, nb:2 }, msg:'전연의 정예가 성문 밖에 몰려왔다!' },
    goalWin:'업성에 들어가 전연의 모용황을 쓰러뜨리기. 성루의 쇠뇌는 제자리에서만 쏘니 가까이 붙어 제압하자', duels:['xmpy','xmgk'] },
- { id:'gsk_jin1', title:'장강 도하 · 서진', year:'279년 (천계)', sideE:'서진', fac:'jn', map:'river', leader:'xsmy', heroes:[['xdye','back'],['xwjn','front']],
-   mix:{ jj:4, inf:2, cav:2, arc:4, nb:4, ds:1 }, res:{ at:5, mix:{ inf:3, arc:2, nb:2 }, msg:'서진의 후속 부대가 강나루에 도착했다!' },
-   goalWin:'서진의 무제 사마염을 쓰러뜨리기. 강노의 사정에서 벗어나 여울목을 장악하자', duels:['xwjn'] },
+ { id:'gsk_ohg1', title:'방두 전투 · 전연', year:'369년 (천계)', sideE:'전연', fac:'jy', map:'field', leader:'xmhw', heroes:[['xmgk','flank'],['xmss','flank']],
+   mix:{ cg:4, ac:4, dg:2, inf:4, arc:4, nb:2, ds:1 }, res:{ at:5, mix:{ cg:2, ac:2, inf:2 }, msg:'전연의 후속 철기가 들판 저편에서 나타났다!' },
+   goalWin:'전연의 철기를 막아내며 모용황을 쓰러뜨리기. 돌격기병은 멀리서 달려오면 피해가 크니 앞을 막아 거리를 좁히자', duels:['xmgk','xmss'] },
  { id:'gsk_jin2', title:'석두성 전투 · 서진', year:'280년 (천계)', sideE:'서진', fac:'jn', map:'city', leader:'xsmy', heroes:[['xwjn','front'],['xdye','back'],['xgjc','back']],
    mix:{ jj:4, jjo:3, inf:3, cav:2, arc:3, nb:4, ds:2 }, res:{ at:6, mix:{ jj:2, nb:2, arc:2 }, msg:'서진의 수군이 성 밖 강가에 상륙했다!' },
    goalWin:'석두성을 깨고 서진의 무제 사마염을 쓰러뜨리기. 도사의 방술에 대열이 흩어지지 않게 하자', duels:['xwjn','xdye'] },
- { id:'gsk_wei1', title:'관도 전투 · 위', year:'200년 (천계)', sideE:'위', fac:'wei', map:'field', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xhj','front']], names:{ cj:'벽력거' },
-   mix:{ inf:4, cj:3, nb:4, arc:3, cg:3, ms:2 }, res:{ at:5, mix:{ inf:2, cg:2, nb:2 }, msg:'조조의 후속 부대가 들판 저편에 모습을 드러냈다!' },
-   goalWin:'위의 조조를 쓰러뜨리기. 벽력거와 쇠뇌의 대열은 이동한 턴에는 쏘지 못하는 쇠뇌를 노려 가까이 붙자', duels:['xhhd','xhj'] },
- { id:'gsk_wei2', title:'적벽 전투 · 위', year:'208년 (천계)', sideE:'위', fac:'wei', map:'river', leader:'xjjo', heroes:[['xjin','front'],['xsh','flank'],['xhhd','flank']],
-   mix:{ inf:4, jj:2, nb:4, arc:3, cg:3, ms:2, ds:1 }, res:{ at:5, mix:{ inf:3, nb:2, arc:2 }, msg:'조조의 후방 부대가 강가에 도착했다!' },
-   goalWin:'위의 조조를 쓰러뜨리기. 후방을 지키던 조인도 나와 있으니 서두르지 말고 여울목을 막자', duels:['xjin','xsh'] },
+ { id:'gsk_jin1', title:'장강 도하 · 서진', year:'279년 (천계)', sideE:'서진', fac:'jn', map:'river', leader:'xsmy', heroes:[['xdye','back'],['xwjn','front']],
+   mix:{ jj:4, inf:2, cav:2, arc:4, nb:4, ds:1 }, res:{ at:5, mix:{ inf:3, arc:2, nb:2 }, msg:'서진의 후속 부대가 강나루에 도착했다!' },
+   goalWin:'서진의 무제 사마염을 쓰러뜨리기. 강노의 사정에서 벗어나 여울목을 장악하자', duels:['xwjn'] },
  { id:'gsk_wei3', title:'사곡 전투 · 위', year:'219년 (천계)', sideE:'위', fac:'wei', map:'pass', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xjh','flank'],['xjhg','front']],
    mix:{ jj:3, inf:3, nb:5, arc:3, cg:2, ms:2, ds:1 }, res:{ at:6, mix:{ jj:2, nb:2, arc:2 }, msg:'한중의 위군 후속 부대가 산길로 내려왔다!' },
    goalWin:'산길 위의 요새를 넘어 위의 조조를 쓰러뜨리기. 좁은 길목의 쇠뇌를 조심하자', duels:['xjh','xjhg'] },
+ { id:'gsk_wei2', title:'적벽 전투 · 위', year:'208년 (천계)', sideE:'위', fac:'wei', map:'river', leader:'xjjo', heroes:[['xjin','front'],['xsh','flank'],['xhhd','flank']],
+   mix:{ inf:4, jj:2, nb:4, arc:3, cg:3, ms:2, ds:1 }, res:{ at:5, mix:{ inf:3, nb:2, arc:2 }, msg:'조조의 후방 부대가 강가에 도착했다!' },
+   goalWin:'위의 조조를 쓰러뜨리기. 후방을 지키던 조인도 나와 있으니 서두르지 말고 여울목을 막자', duels:['xjin','xsh'] },
+ { id:'gsk_wei1', title:'관도 전투 · 위', year:'200년 (천계)', sideE:'위', fac:'wei', map:'field', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xhj','front']], names:{ cj:'벽력거' },
+   mix:{ inf:4, cj:3, nb:4, arc:3, cg:3, ms:2 }, res:{ at:5, mix:{ inf:2, cg:2, nb:2 }, msg:'조조의 후속 부대가 들판 저편에 모습을 드러냈다!' },
+   goalWin:'위의 조조를 쓰러뜨리기. 벽력거와 쇠뇌의 대열은 이동한 턴에는 쏘지 못하는 쇠뇌를 노려 가까이 붙자', duels:['xhhd','xhj'] },
  { id:'gsk_hh2', title:'장안 점대 · 왕망', year:'서기 23년 (천계)', sideE:'신·후한', fac:'wm', map:'changan', leader:'xwmg', heroes:[['xlsu','flank'],['xwy','front'],['xwsh','front']],
    mix:{ jj:3, jjo:4, inf:4, cav:2, arc:3, nb:3, ds:3 }, res:{ at:6, mix:{ inf:3, nb:2, arc:2 }, msg:'신의 마지막 친위대가 궁성 문밖에 도착했다!' },
    goalWin:'장안성 점대에 오른 신의 왕망을 쓰러뜨리기. 도사의 방술이 많으니 군사들을 한 곳에 몰지 말자', duels:['xwy','xwsh'] },
  { id:'gsk_hh1', title:'곤양 전투 · 후한', year:'서기 23년 (천계)', sideE:'후한·신', fac:'hh', map:'field', leader:'xlsu', heroes:[['xdu','back'],['xow','flank'],['xwp','front']],
    mix:{ inf:5, cav:3, pg:2, arc:4, nb:3, ds:1 }, res:{ at:5, fac:'wm', mix:{ inf:3, cav:2, arc:2 }, heroes:['xwy','xwsh'], msg:'왕읍과 왕심이 이끄는 신의 대군이 몰려왔다!' },
    goalWin:'유수를 쓰러뜨리기. 신의 왕읍·왕심 군이 도착하면 양쪽에서 조여오니, 그 전에 승부를 보자', duels:['xow','xwp'] },
- { id:'gsk_han1', title:'백등산 전투 · 흉노', year:'기원전 200년 (천계)', sideE:'흉노', fac:'xn', map:'pass', leader:'xmd', heroes:[['xzhw','flank'],['xyhw','flank']],
-   mix:{ ac:6, cav:4, pg:2, arc:3, inf:3, jjo:3 }, res:{ at:5, mix:{ ac:3, cav:2 }, msg:'흉노의 정예 기마대가 산 뒤에서 몰려나왔다!' },
-   goalWin:'흉노의 묵돌선우를 쓰러뜨리기. 궁기병이 사방에서 쏘아대니 산과 숲에 의지하며 한 부대씩 꺾자', duels:['xzhw','xyhw'] },
  { id:'gsk_han2', title:'막북 전투 · 한 위청', year:'기원전 119년 (천계)', sideE:'한', fac:'han', map:'field', leader:'xwc', heroes:[['xgo','front'],['xsj','flank']], names:{ cj:'무강거' },
    mix:{ cj:4, ac:3, pg:2, cav:2, nb:4, arc:3, inf:3 }, res:{ at:6, mix:{ cj:2, ac:2, pg:2 }, msg:'한군의 후속 부대가 사막 저편에서 달려왔다!' },
-   goalWin:'한의 대장군 위청을 쓰러뜨리기. 무강거는 숲과 산을 못 지나니 길을 막고, 쇠뇌에는 바짝 붙어 제압하자', duels:['xgo','xsj'] }
+   goalWin:'한의 대장군 위청을 쓰러뜨리기. 무강거는 숲과 산을 못 지나니 길을 막고, 쇠뇌에는 바짝 붙어 제압하자', duels:['xgo','xsj'] },
+ { id:'gsk_han1', title:'백등산 전투 · 흉노', year:'기원전 200년 (천계)', sideE:'흉노', fac:'xn', map:'pass', leader:'xmd', heroes:[['xzhw','flank'],['xyhw','flank']],
+   mix:{ ac:6, cav:4, pg:2, arc:3, inf:3, jjo:3 }, res:{ at:5, mix:{ ac:3, cav:2 }, msg:'흉노의 정예 기마대가 산 뒤에서 몰려나왔다!' },
+   goalWin:'흉노의 묵돌선우를 쓰러뜨리기. 궁기병이 사방에서 쏘아대니 산과 숲에 의지하며 한 부대씩 꺾자', duels:['xzhw','xyhw'] }
 ];
 GSK_CFG.forEach((c, i) => {
   c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3'].includes(c.id) ? 0.1 : 0)).toFixed(3);
@@ -1906,7 +1906,7 @@ Object.assign(H.sy,  { sp:'nb' });
 Object.assign(H.ogn, { sp:'mj' });
 Object.assign(H.ejw, { sp:'ss' });
 Object.assign(H.hsd, { sp:'my', kind:'cmd' });
-Object.assign(H.ggw, { sp:'km', kind:'cmd' });
+Object.assign(H.ggw, { sp:'cg', kind:'cmd' });
 Object.assign(H.ys,  { sp:'dj' });
 Object.assign(H.mjh, { kind:'valor' });
 Object.assign(H.nkt, { sp:'cg' });
@@ -2023,7 +2023,7 @@ for (const id of ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'])
 
 /* =====================  천계(백제편) 15전: 수·당 ~ 전한 막북  ===================== */
 Object.assign(H, {
-  zdjd: { name:'두건덕', ch:'덕', fac:'gx', cls:'cav', sp:'dj', st:[86,82,70,64,60], kind:'cmd' },
+  zdjd: { name:'두건덕', ch:'덕', fac:'gx', cls:'cav', sp:'cg', st:[86,82,70,64,60], kind:'cmd' },
   zdd:  { name:'단달', ch:'달', fac:'gx', cls:'inf', sp:'mj', st:[72,80,46,58,45], kind:'grit' },
   zwsc: { name:'왕세충', ch:'충', fac:'gx', cls:'cav', sp:'cg', st:[76,72,70,56,45], kind:'guard' },
   zsy:  { name:'소연(양 무제)', ch:'연', fac:'ln', cls:'cav', sp:'dj', st:[78,60,86,50,60], kind:'cmd' },
@@ -2031,88 +2031,112 @@ Object.assign(H, {
   zwsb: { name:'왕승변', ch:'변', fac:'ln', cls:'inf', sp:'mj', st:[84,80,62,58,55], kind:'valor' },
   zcbx: { name:'진패선', ch:'선', fac:'ln', cls:'cav', sp:'cg', st:[86,82,74,64,65], kind:'scheme' },
   zcjj: { name:'진경지', ch:'지', fac:'ln', cls:'cav', sp:'pg', st:[78,86,56,76,60], kind:'valor' },
-  zbg:  { name:'부견', ch:'견', fac:'jq', cls:'cav', sp:'dj', st:[90,82,80,62,60], kind:'cmd' },
+  zbg:  { name:'부견', ch:'견', fac:'jq', cls:'cav', sp:'dg', st:[90,82,80,62,60], kind:'cmd' },
   zby:  { name:'부융', ch:'융', fac:'jq', cls:'cav', sp:'pg', st:[76,84,56,74,50], kind:'valor' },
   zgj:  { name:'구장', ch:'장', fac:'jq', cls:'inf', sp:'mj', st:[76,80,52,58,50], kind:'grit' },
-  zyh:  { name:'양희', ch:'희', fac:'jq', cls:'cav', sp:'cg', st:[74,76,62,60,50] },
+  zyh:  { name:'양희', ch:'희', fac:'jq', cls:'cav', sp:'cg', st:[74,76,62,60,50], kind:'guard' },
   zyj:  { name:'요장', ch:'장', fac:'jq', cls:'cav', sp:'dg', st:[78,84,60,70,55], kind:'valor' },
   zgg:  { name:'여광', ch:'광', fac:'jq', cls:'cav', sp:'ac', st:[78,78,64,68,50], kind:'archer' },
-  zhw2: { name:'환온', ch:'온', fac:'jn', cls:'cav', sp:'dj', st:[88,80,84,64,60], kind:'cmd' },
-  zyy:  { name:'유유', ch:'유', fac:'jn', cls:'cav', sp:'dj', st:[92,86,82,68,75], kind:'cmd' },
+  zhw2: { name:'환온', ch:'온', fac:'jn', cls:'cav', sp:'cg', st:[88,80,84,64,60], kind:'cmd' },
+  zyy:  { name:'유유', ch:'유', fac:'jn', cls:'cav', sp:'cg', st:[92,86,82,68,75], kind:'cmd' },
   zsa:  { name:'사안', ch:'안', fac:'jn', cls:'sag', sp:'ms', st:[78,40,92,50,70], kind:'scheme' },
   zsh:  { name:'사현', ch:'현', fac:'jn', cls:'cav', sp:'cg', st:[84,80,76,64,60], kind:'guard' },
   zzy:  { name:'주유', ch:'주', fac:'wu', cls:'sag', sp:'ms', st:[92,66,96,72,70], kind:'scheme' },
   zhg2: { name:'황개', ch:'황', fac:'wu', cls:'inf', sp:'mj', st:[74,86,60,58,55], kind:'last' },
   zgn:  { name:'감녕', ch:'녕', fac:'wu', cls:'cav', sp:'pg', st:[80,92,52,82,55], kind:'valor' },
   zjb:  { name:'정보', ch:'보', fac:'wu', cls:'cav', sp:'cg', st:[82,78,66,58,60], kind:'guard' },
-  zsq:  { name:'손권', ch:'권', fac:'wu', cls:'cav', sp:'dj', st:[86,70,86,60,75], kind:'cmd' },
+  zsq:  { name:'손권', ch:'권', fac:'wu', cls:'inf', sp:'mj', st:[86,70,86,60,75], kind:'cmd' },
   zts:  { name:'태사자', ch:'자', fac:'wu', cls:'cav', sp:'ac', st:[74,92,50,82,55], kind:'archer' },
   znt:  { name:'능통', ch:'통', fac:'wu', cls:'cav', sp:'pg', st:[74,84,54,74,50], kind:'grit' },
   zlx:  { name:'육손', ch:'손', fac:'wu', cls:'sag', sp:'ms', st:[90,58,94,62,70], kind:'scheme' },
   zjt:  { name:'주태', ch:'태', fac:'wu', cls:'inf', sp:'mj', st:[72,88,44,60,50], kind:'last' },
-  zhd:  { name:'한당', ch:'당', fac:'wu', cls:'cav', sp:'cg', st:[74,78,56,60,50] },
-  zdz:  { name:'동탁', ch:'탁', fac:'dt', cls:'cav', sp:'dj', st:[84,88,60,56,45], kind:'cmd' },
+  zhd:  { name:'한당', ch:'당', fac:'wu', cls:'cav', sp:'cg', st:[74,78,56,60,50], kind:'guard' },
+  zdz:  { name:'동탁', ch:'탁', fac:'dt', cls:'cav', sp:'cg', st:[84,88,60,56,45], kind:'valor' },
   zlb:  { name:'여포', ch:'포', fac:'dt', cls:'cav', sp:'pg', st:[82,100,40,88,45], kind:'valor' },
   zhw3: { name:'화웅', ch:'웅', fac:'dt', cls:'inf', sp:'mj', st:[70,90,40,58,40], kind:'valor' },
   zly:  { name:'이유', ch:'이', fac:'dt', cls:'sag', sp:'ds', st:[66,34,90,50,50], kind:'scheme' },
   zlg:  { name:'이각', ch:'각', fac:'dt', cls:'cav', sp:'cg', st:[72,76,50,60,45], kind:'grit' },
   zgs:  { name:'곽사', ch:'사', fac:'dt', cls:'inf', sp:'mj', st:[66,72,46,54,40], kind:'guard' },
-  zjc:  { name:'장제', ch:'제', fac:'dt', cls:'cav', sp:'pg', st:[68,72,48,66,40] },
+  zjc:  { name:'장제', ch:'제', fac:'dt', cls:'cav', sp:'pg', st:[68,72,48,66,40], kind:'grit' },
   zwb:  { name:'오왕 유비(劉濞)', ch:'비', fac:'oc', cls:'cav', sp:'dj', st:[78,66,66,52,40], kind:'cmd' },
   zcw:  { name:'초왕 유무', ch:'무', fac:'oc', cls:'cav', sp:'cg', st:[66,64,44,52,35], kind:'guard' },
-  zjw:  { name:'조왕 유수', ch:'수', fac:'oc', cls:'inf', st:[60,58,50,50,35] },
-  zgq:  { name:'곽거병', ch:'병', fac:'han', cls:'cav', sp:'dj', st:[96,94,74,90,80], kind:'valor' },
+  zjw:  { name:'조왕 유수', ch:'수', fac:'oc', cls:'inf', sp:'jj', st:[60,58,50,50,35], kind:'guard' },
+  zgq:  { name:'곽거병', ch:'병', fac:'han', cls:'cav', sp:'pg', st:[96,94,74,90,80], kind:'valor' },
   zpr:  { name:'조파노', ch:'노', fac:'han', cls:'cav', sp:'pg', st:[74,78,54,72,50], kind:'grit' },
   zlga: { name:'이감', ch:'감', fac:'han', cls:'inf', sp:'mj', st:[72,80,44,60,45], kind:'valor' }
 });
 PORT_IDS.push('zdjd','zdd','zwsc','zsy','zhg','zwsb','zcbx','zcjj','zbg','zby','zgj','zyh','zyj','zgg','zhw2','zyy','zsa','zsh','zzy','zhg2','zgn','zjb','zsq','zts','znt','zlx','zjt','zhd','zdz','zlb','zhw3','zly','zlg','zgs','zjc','zwb','zcw','zjw','zgq','zpr','zlga');
 
+Object.assign(H, {
+  zhgh: { name:'한금호', ch:'호', fac:'sui', cls:'cav', sp:'cg', st:[80,84,62,66,55], kind:'valor' },
+  znhe: { name:'내호아', ch:'아', fac:'sui', cls:'cav', sp:'cg', st:[78,82,66,62,55], kind:'guard' },
+  zzst: { name:'장수타', ch:'타', fac:'sui', cls:'inf', sp:'mj', st:[76,82,60,60,50], kind:'grit' },
+  zxsx: { name:'설세웅', ch:'웅', fac:'sui', cls:'cav', sp:'pg', st:[74,78,58,72,50], kind:'grit' },
+  zywh: { name:'우문화급', ch:'급', fac:'sui', cls:'inf', sp:'jj', st:[60,62,50,50,40], kind:'guard' },
+  zlwz: { name:'유무주', ch:'주', fac:'gx', cls:'cav', sp:'cg', st:[76,80,60,66,50], kind:'valor' },
+  zsjg: { name:'송금강', ch:'강', fac:'gx', cls:'inf', sp:'mj', st:[74,82,56,60,50], kind:'grit' },
+  zlm:  { name:'이밀', ch:'밀', fac:'gx', cls:'sag', sp:'ms', st:[80,66,86,56,60], kind:'scheme' },
+  zxj:  { name:'설거', ch:'거', fac:'gx', cls:'cav', sp:'dg', st:[76,88,50,72,50], kind:'valor' },
+  zwm:  { name:'왕맹', ch:'맹', fac:'jq', cls:'sag', sp:'ms', st:[90,50,94,52,66], kind:'scheme' },
+  zdg:  { name:'등강', ch:'강', fac:'jq', cls:'cav', sp:'cg', st:[80,94,46,76,50], kind:'valor' },
+  zms:  { name:'모성', ch:'성', fac:'jq', cls:'cav', sp:'pg', st:[72,78,50,70,45], kind:'grit' },
+  zzt:  { name:'조적', ch:'적', fac:'jn', cls:'inf', sp:'mj', st:[80,76,70,62,60], kind:'grit' },
+  zwd:  { name:'왕돈', ch:'돈', fac:'jn', cls:'cav', sp:'cg', st:[78,70,72,58,55], kind:'cmd' },
+  zsjn: { name:'소준', ch:'준', fac:'jn', cls:'cav', sp:'dg', st:[74,80,56,68,50], kind:'valor' },
+  zsc:  { name:'손책', ch:'책', fac:'wu', cls:'cav', sp:'pg', st:[86,94,70,84,75], kind:'valor' },
+  zsgy: { name:'손견', ch:'견', fac:'wu', cls:'cav', sp:'cg', st:[86,92,66,74,70], kind:'cmd' },
+  zlmg: { name:'여몽', ch:'몽', fac:'wu', cls:'inf', sp:'mj', st:[80,78,82,64,60], kind:'ambush' },
+  zlsu: { name:'노숙', ch:'숙', fac:'wu', cls:'sag', sp:'cm', st:[76,50,88,50,70], kind:'guard' },
+  zjn:  { name:'제남왕', ch:'남', fac:'oc', cls:'inf', sp:'jj', st:[64,66,50,52,40], kind:'guard' }
+});
+PORT_IDS.push('zhgh','znhe','zzst','zxsx','zywh','zlwz','zsjg','zlm','zxj','zwm','zdg','zms','zzt','zwd','zsjn','zsc','zsgy','zlmg','zlsu','zjn');
+
 const BGSK_CFG = [
- { id:'bgsk_dang1', title:'호뢰관 전투 · 두건덕', year:'621년 (천계)', sideE:'군웅', fac:'gx', map:'pass', leader:'zdjd', heroes:[['zdd','front'],['zwsc','flank']],
+ { id:'bgsk_dang1', title:'호뢰관 전투 · 두건덕', year:'621년 (천계)', sideE:'군웅', fac:'gx', map:'pass', leader:'zdjd', heroes:[['zdd','front'],['zsjg','front'],['zwsc','flank'],['zlwz','flank'],['zxj','flank'],['zlm','back']],
    mix:{ jj:3, inf:4, cav:3, arc:4, nb:3, ds:1 }, res:{ at:5, mix:{ inf:2, cav:2, arc:2 }, msg:'두건덕의 후속 부대가 관문 밖에서 달려왔다!' },
-   goalWin:'호뢰관 앞에서 두건덕을 쓰러뜨리기. 좁은 관문의 요새와 산지를 끼고 한 부대씩 꺾자', duels:['zdd','zwsc'] },
- { id:'bgsk_dang2', title:'장안성 전투 · 수 양제', year:'수 대업 연간 (천계)', sideE:'수', fac:'sui', map:'changan', leader:'ygw', heroes:[['ums','front'],['ujm','front'],['hyp','flank'],['yso','out']],
+   goalWin:'호뢰관 앞에서 두건덕을 쓰러뜨리기. 좁은 관문의 요새와 산지를 끼고 한 부대씩 꺾자', duels:['zdd','zwsc','zxj'] },
+ { id:'bgsk_dang2', title:'장안성 전투 · 수 양제', year:'수 대업 연간 (천계)', sideE:'수', fac:'sui', map:'changan', leader:'ygw', heroes:[['ums','front'],['ujm','front'],['zhgh','front'],['zzst','front'],['hyp','flank'],['znhe','flank'],['zxsx','flank'],['zywh','back'],['yso','out']],
    mix:{ jj:3, jjo:3, inf:3, cj:3, nb:5, arc:2, ds:3 }, res:{ at:6, mix:{ inf:2, cav:2, nb:2 }, msg:'낙양에서 올라온 수의 원군이 도착했다!' },
-   goalWin:'수의 도읍 장안성의 성문을 뚫고 궁성 성채의 양제를 쓰러뜨리기. 성루의 쇠뇌는 이동한 턴에는 쏘지 못하니 가까이 붙어 치자', limit:18, duels:['ums','ujm','hyp'] },
- { id:'bgsk_nbj1', title:'대성 공방 · 양', year:'548년 (천계)', sideE:'양·남조', fac:'ln', map:'city', leader:'zsy', heroes:[['zhg','flank'],['zwsb','front']],
-   mix:{ jj:3, jjo:3, inf:3, arc:3, nb:4, cav:2, ds:2 }, res:{ at:6, mix:{ inf:3, arc:2, cav:2 }, msg:'건강의 구원군이 성 밖에 도착했다!' },
-   goalWin:'대성(건강 궁성)을 깨고 양 무제 소연을 쓰러뜨리기. 성루의 쇠뇌와 도사를 조심하며 성문을 열자', duels:['zhg','zwsb'] },
+   goalWin:'수의 도읍 장안성의 성문을 뚫고 궁성 성채의 양제를 쓰러뜨리기. 성루의 쇠뇌는 이동한 턴에는 쏘지 못하니 가까이 붙어 치자', limit:18, duels:['ums','ujm','hyp','zhgh'] },
  { id:'bgsk_nbj2', title:'건강 전투 · 양·진', year:'555년 (천계)', sideE:'양·남조', fac:'ln', map:'river', leader:'zsy', heroes:[['zcbx','front'],['zcjj','flank']],
    mix:{ jj:3, inf:4, nb:4, arc:3, cav:3, ds:2 }, res:{ at:5, mix:{ inf:3, nb:2, arc:2 }, msg:'장강을 거슬러 올라온 수군이 상륙했다!' },
    goalWin:'장강을 사이에 두고 양 무제 소연을 쓰러뜨리기. 강을 건너오는 순간을 노려 한 부대씩 꺾자', duels:['zcbx','zcjj'] },
- { id:'bgsk_ohg1', title:'전량 정복 · 전진', year:'376년 (천계)', sideE:'전진', fac:'jq', map:'field', leader:'zbg', heroes:[['zgj','front'],['zyh','flank']],
+ { id:'bgsk_nbj1', title:'대성 공방 · 양', year:'548년 (천계)', sideE:'양·남조', fac:'ln', map:'city', leader:'zsy', heroes:[['zhg','flank'],['zwsb','front'],['zyy','front']],
+   mix:{ jj:3, jjo:3, inf:3, arc:3, nb:4, cav:2, ds:2 }, res:{ at:6, mix:{ inf:3, arc:2, cav:2 }, msg:'건강의 구원군이 성 밖에 도착했다!' },
+   goalWin:'대성(건강 궁성)을 깨고 양 무제 소연을 쓰러뜨리기. 성루의 쇠뇌와 도사를 조심하며 성문을 열자', duels:['zhg','zwsb'] },
+ { id:'bgsk_ohg2', title:'비수 전투 · 전진', year:'383년 (천계)', sideE:'전진', fac:'jq', map:'river', leader:'zbg', heroes:[['zby','flank'],['zyj','flank'],['zdg','front'],['zgg','mid'],['zwm','mid']],
+   mix:{ inf:5, jj:2, ac:2, cav:3, arc:4, nb:2, ds:2 }, res:{ at:5, mix:{ inf:3, ac:2, cav:2 }, msg:'전진의 대군이 후방에서 강을 건넜다!' },
+   goalWin:'비수(강)를 사이에 두고 전진의 부견을 쓰러뜨리기. 강을 건너오는 대군을 여울에서 막자', duels:['zby','zyj','zdg'] },
+ { id:'bgsk_ohg1', title:'전량 정복 · 전진', year:'376년 (천계)', sideE:'전진', fac:'jq', map:'field', leader:'zbg', heroes:[['zgj','front'],['zyh','flank'],['zms','flank'],['zyj','flank']],
    mix:{ inf:4, jj:2, ac:3, cav:3, arc:3, nb:2, ds:2 }, res:{ at:5, mix:{ inf:2, ac:2, cav:2 }, msg:'전진의 후속 기병이 서쪽에서 몰려왔다!' },
    goalWin:'들판 한가운데서 전진의 부견을 쓰러뜨리기. 도사의 약화계에 걸린 부대는 물러서 회복하자', duels:['zgj','zyh'] },
- { id:'bgsk_ohg2', title:'비수 전투 · 전진', year:'383년 (천계)', sideE:'전진', fac:'jq', map:'river', leader:'zbg', heroes:[['zby','flank'],['zyj','flank'],['zgg','mid']],
-   mix:{ inf:5, jj:2, ac:2, cav:3, arc:4, nb:2, ds:2 }, res:{ at:5, mix:{ inf:3, ac:2, cav:2 }, msg:'전진의 대군이 후방에서 강을 건넜다!' },
-   goalWin:'비수(강)를 사이에 두고 전진의 부견을 쓰러뜨리기. 강을 건너오는 대군을 여울에서 막자', duels:['zby','zyj'] },
- { id:'bgsk_jin1', title:'낙양 수복전 · 동진', year:'356년 (천계)', sideE:'동진', fac:'jn', map:'city', leader:'zhw2', heroes:[['zsh','front'],['zsa','back']],
-   mix:{ jj:3, jjo:3, inf:3, arc:3, nb:4, cav:2, ds:2 }, res:{ at:6, mix:{ jj:2, nb:2, arc:2 }, msg:'동진의 수군과 보병이 성 밖에 도착했다!' },
-   goalWin:'낙양성에 들어가 동진의 환온을 쓰러뜨리기. 성루의 쇠뇌는 가까이 붙어 제압하자', duels:['zsh'] },
- { id:'bgsk_jin2', title:'장안 점령전 · 동진 유유', year:'417년 (천계)', sideE:'동진', fac:'jn', map:'changan', leader:'zyy', heroes:[['zhw2','front'],['zsa','back']],
+ { id:'bgsk_jin2', title:'장안 점령전 · 동진 유유', year:'417년 (천계)', sideE:'동진', fac:'jn', map:'changan', leader:'zyy', heroes:[['zhw2','front'],['zwd','front'],['zsjn','flank'],['zsa','back']],
    mix:{ jj:3, jjo:3, inf:3, nb:5, arc:2, cav:2, ds:3 }, res:{ at:6, mix:{ inf:3, nb:2, arc:2 }, msg:'동진의 후속 수군이 위수 나루에 도착했다!' },
    goalWin:'장안성을 깨고 동진의 유유를 쓰러뜨리기. 도사의 방술에 대열이 흩어지지 않게 하자', limit:18, duels:['zhw2'] },
- { id:'bgsk_wu1', title:'적벽 전투 · 오', year:'208년 (천계)', sideE:'오', fac:'wu', map:'river', leader:'zzy', heroes:[['zhg2','front'],['zjb','front'],['zgn','flank']],
-   mix:{ inf:4, jj:2, arc:4, nb:3, cav:3, ds:2 }, res:{ at:5, mix:{ inf:3, arc:2, cav:2 }, msg:'오의 수군이 강가에 상륙했다!' },
-   goalWin:'오의 도독 주유를 쓰러뜨리기. 황개의 화공과 도사의 방술을 조심하며 여울목을 막자', duels:['zhg2','zgn'] },
- { id:'bgsk_wu2', title:'합비 소요진 · 오', year:'215년 (천계)', sideE:'오', fac:'wu', map:'pass', leader:'zsq', heroes:[['zts','flank'],['zgn','flank'],['znt','front']],
-   mix:{ inf:4, jj:2, ac:3, cav:3, arc:3, nb:2, ds:1 }, res:{ at:5, mix:{ cav:2, ac:2, inf:2 }, msg:'오의 정예 기병이 소요진 나루에서 달려왔다!' },
-   goalWin:'소요진의 다리 앞에서 오의 손권을 쓰러뜨리기. 좁은 길목의 요새를 끼고 질풍기병을 하나씩 꺾자', duels:['zts','znt'] },
- { id:'bgsk_wu3', title:'이릉대전 · 오', year:'222년 (천계)', sideE:'오', fac:'wu', map:'pass', leader:'zlx', heroes:[['zjt','front'],['zhd','flank'],['zgn','flank']],
+ { id:'bgsk_jin1', title:'낙양 수복전 · 동진', year:'356년 (천계)', sideE:'동진', fac:'jn', map:'city', leader:'zhw2', heroes:[['zsh','front'],['zzt','front'],['zsa','back']],
+   mix:{ jj:3, jjo:3, inf:3, arc:3, nb:4, cav:2, ds:2 }, res:{ at:6, mix:{ jj:2, nb:2, arc:2 }, msg:'동진의 수군과 보병이 성 밖에 도착했다!' },
+   goalWin:'낙양성에 들어가 동진의 환온을 쓰러뜨리기. 성루의 쇠뇌는 가까이 붙어 제압하자', duels:['zsh'] },
+ { id:'bgsk_wu3', title:'이릉대전 · 오', year:'222년 (천계)', sideE:'오', fac:'wu', map:'pass', leader:'zlx', heroes:[['zjt','front'],['zhd','flank'],['zgn','flank'],['zlmg','mid']],
    mix:{ inf:4, jj:2, nb:3, arc:4, cav:3, ds:3 }, res:{ at:6, mix:{ inf:3, arc:2, nb:2 }, msg:'오의 후속 부대가 산길 뒤에서 나타났다!' },
    goalWin:'산길 사이에서 오의 육손을 쓰러뜨리기. 도사의 방술에 맞서 숲과 요새에 의지해 싸우자', duels:['zjt','zhd'] },
- { id:'bgsk_hh1', title:'호뢰관 전투 · 동탁', year:'190년 (천계)', sideE:'동탁군', fac:'dt', map:'pass', leader:'zdz', heroes:[['zlb','flank'],['zhw3','front'],['zly','back']],
-   mix:{ inf:4, jj:3, cav:3, pg:2, arc:3, nb:2, ds:1 }, res:{ at:5, mix:{ inf:3, cav:2, pg:2 }, msg:'동탁군의 서량 기병이 관문 너머에서 몰려왔다!' },
-   goalWin:'호뢰관을 넘어 동탁을 쓰러뜨리기. 여포의 질풍기병이 관문 앞을 휩쓸기 전에 요새를 점령하자', duels:['zlb','zhw3'] },
+ { id:'bgsk_wu2', title:'합비 소요진 · 오', year:'215년 (천계)', sideE:'오', fac:'wu', map:'pass', leader:'zsq', heroes:[['zlmg','front'],['znt','front'],['zgn','flank'],['zhd','flank']],
+   mix:{ inf:4, jj:2, ac:3, cav:3, arc:3, nb:2, ds:1 }, res:{ at:5, mix:{ cav:2, ac:2, inf:2 }, msg:'오의 정예 기병이 소요진 나루에서 달려왔다!' },
+   goalWin:'소요진의 다리 앞에서 오의 손권을 쓰러뜨리기. 좁은 길목의 요새를 끼고 질풍기병을 하나씩 꺾자', duels:['zlmg','znt'] },
+ { id:'bgsk_wu1', title:'적벽 전투 · 오', year:'208년 (천계)', sideE:'오', fac:'wu', map:'river', leader:'zzy', heroes:[['zhg2','front'],['zjb','front'],['zsgy','front'],['zhd','front'],['zgn','flank'],['zts','flank'],['zsc','flank'],['zlsu','mid']],
+   mix:{ inf:4, jj:2, arc:4, nb:3, cav:3, ds:2 }, res:{ at:5, mix:{ inf:3, arc:2, cav:2 }, msg:'오의 수군이 강가에 상륙했다!' },
+   goalWin:'오의 도독 주유를 쓰러뜨리기. 황개의 화공과 도사의 방술을 조심하며 여울목을 막자', duels:['zhg2','zgn','zsc'] },
  { id:'bgsk_hh2', title:'장안 전투 · 동탁군', year:'192년 (천계)', sideE:'동탁군', fac:'dt', map:'changan', leader:'zdz', heroes:[['zlg','front'],['zgs','front'],['zjc','flank'],['zly','back']],
    mix:{ jj:3, jjo:3, inf:4, cav:2, arc:3, nb:3, ds:3 }, res:{ at:6, mix:{ inf:3, cav:2, arc:2 }, msg:'동탁군의 잔당이 궁성 밖에서 몰려왔다!' },
    goalWin:'장안성에 들어가 동탁을 쓰러뜨리기. 이각·곽사의 군을 따로 떼어 놓고 궁성의 도사를 먼저 제압하자', limit:18, duels:['zlg','zgs'] },
- { id:'bgsk_han1', title:'수양 방어전 · 오초칠국', year:'기원전 154년 (천계)', sideE:'오초칠국', fac:'oc', map:'city', leader:'zwb', heroes:[['zcw','front'],['zjw','back']],
-   mix:{ jj:3, jjo:3, inf:4, cj:3, arc:3, nb:3, cav:2 }, names:{ cj:'경거' }, res:{ at:6, mix:{ inf:3, cav:2, arc:2 }, msg:'제후국 연합군의 후속 부대가 성 밖에 도착했다!' },
-   goalWin:'수양성을 깨고 오왕 유비를 쓰러뜨리기. 전차는 성안에서는 힘을 못 쓰니 성문 앞에서 끊고 성안에 들어서자', duels:['zcw'] },
+ { id:'bgsk_hh1', title:'호뢰관 전투 · 동탁', year:'190년 (천계)', sideE:'동탁군', fac:'dt', map:'pass', leader:'zdz', heroes:[['zlb','flank'],['zhw3','front'],['zly','back']],
+   mix:{ inf:4, jj:3, cav:3, pg:2, arc:3, nb:2, ds:1 }, res:{ at:5, mix:{ inf:3, cav:2, pg:2 }, msg:'동탁군의 서량 기병이 관문 너머에서 몰려왔다!' },
+   goalWin:'호뢰관을 넘어 동탁을 쓰러뜨리기. 여포의 질풍기병이 관문 앞을 휩쓸기 전에 요새를 점령하자', duels:['zlb','zhw3'] },
  { id:'bgsk_han2', title:'막북 전투 · 한 곽거병', year:'기원전 119년 (천계)', sideE:'한', fac:'han', map:'field', leader:'zgq', heroes:[['zpr','flank'],['zlga','front']], names:{ cj:'무강거' },
    mix:{ cj:3, ac:3, pg:3, cav:2, nb:3, arc:3, inf:3 }, res:{ at:6, mix:{ cj:2, ac:2, pg:2 }, msg:'한군의 후속 부대가 사막 저편에서 달려왔다!' },
-   goalWin:'한의 표기장군 곽거병을 쓰러뜨리기. 무강거는 숲과 산을 못 지나니 길을 막고, 질풍기병이 옆을 치는 것에 대비하자', duels:['zpr','zlga'] }
+   goalWin:'한의 표기장군 곽거병을 쓰러뜨리기. 무강거는 숲과 산을 못 지나니 길을 막고, 질풍기병이 옆을 치는 것에 대비하자', duels:['zpr','zlga'] },
+ { id:'bgsk_han1', title:'수양 방어전 · 오초칠국', year:'기원전 154년 (천계)', sideE:'오초칠국', fac:'oc', map:'city', leader:'zwb', heroes:[['zcw','front'],['zjn','front'],['zjw','back']],
+   mix:{ jj:3, jjo:3, inf:4, cj:3, arc:3, nb:3, cav:2 }, names:{ cj:'경거' }, res:{ at:6, mix:{ inf:3, cav:2, arc:2 }, msg:'제후국 연합군의 후속 부대가 성 밖에 도착했다!' },
+   goalWin:'수양성을 깨고 오왕 유비를 쓰러뜨리기. 전차는 성안에서는 힘을 못 쓰니 성문 앞에서 끊고 성안에 들어서자', duels:['zcw'] }
 ];
 BGSK_CFG.forEach((c, i) => {
   c.ally = 'bae'; c.lv = [68 + i, 76 + i]; c.scale = 0.4; c.hard = +(0.95 + i * 0.006).toFixed(3);
@@ -2961,7 +2985,7 @@ NATION_STORY.gsk = {
     D('pc', '(같은 땅을 노린 적이라도, 때마다 얼굴이 달랐다. 이제는 그 뿌리까지 가 보는 것이다.)')
   ],
   flowBefore: {
-    gsk_sui2: '건강성을 얻은 수나라의 뒤를 이어, 천하를 하나로 묶은 당나라가 도읍 장안성에서 하늘의 길을 막아섰습니다. 천계의 장안성에는 당 태종 이세민이 높은 성채에 앉아 있습니다.'
+    gsk_sui1: '당 태종의 장안성을 넘어 시간을 거슬러 오르면 수나라가 천하를 통일하던 때입니다. 천계의 건강성에서 수 양광의 전차 진이 길을 막아섭니다.'
   },
   done: '수나라의 문을 지났습니다. 천계의 길은 더 먼 시대로 이어집니다. (다음 시대는 이어서 만들어집니다.)'
 };
@@ -2984,11 +3008,11 @@ STORY.gsk_sui1 = {
   ],
   win: [
     N('양광이 쓰러지자 수군은 성문 안팎에서 갈피를 잃었다. 전차 진은 흩어지고 건강성의 깃발이 내려갔다.'),
-    D('ejm', '첫 문을 열었다. 수의 힘이 커지기 전에 그 뿌리를 꺾었다.'),
-    D('pc', '(하늘의 길 저편에 또 다른 성이 보인다. 이번엔 수의 도읍이다.)')
+    D('ejm', '수의 힘이 커지기 전에 그 뿌리를 꺾었다. 당과 수, 두 제국의 문을 모두 넘었다.'),
+    D('pc', '(하늘의 길 저편에 더 이른 시대의 문이 보인다.)')
   ],
   lose: [N('수의 전차 진이 대열을 짓밟았다. 천계군이 건강성 앞에서 무너졌다.')],
-  after: '건강성을 지나 천계의 길이 장안으로 이어집니다. 수와 당의 도읍 장안에는 당 태종이 직접 기다립니다.'
+  after: '건강성을 지나 천계의 길이 남북조로 이어집니다.'
 };
 
 STORY.gsk_sui2 = {
@@ -3009,11 +3033,11 @@ STORY.gsk_sui2 = {
   ],
   win: [
     N('이세민이 쓰러지자 장안성의 당군은 성문을 열고 흩어졌다. 당나라의 깃발이 천계의 하늘에서 사라졌다.'),
-    D('ejm', '수와 당, 두 제국의 도읍을 지났다. 하늘의 길은 더 먼 시대로 이어진다.'),
+    D('ejm', '당의 도읍을 지났다. 하늘의 길은 더 이른 시대, 수의 건강성으로 이어진다.'),
     D('pc', '(이 성에서 다시 만나게 될 것 같다. 다른 대장, 다른 시대에서.)')
   ],
   lose: [N('태종의 쇠뇌가 일제히 쏟아졌다. 천계군이 장안성 앞에서 무너졌다.')],
-  after: '장안성의 당을 꺾었습니다. 천계의 길은 이어집니다.'
+  after: '장안성의 당을 꺾었습니다. 천계의 길은 더 이른 시대, 수의 건강성으로 이어집니다.'
 };
 
 Object.assign(DUEL_L, {
@@ -3039,31 +3063,31 @@ const GS = (id, o) => {
 };
 const GNOTE = ' 이 판은 천계라는 가상의 설정이며, 싸움터와 병종 편성, 만남은 게임을 위한 구성입니다.';
 Object.assign(NATION_STORY.gsk.flowBefore, {
-  gsk_nbj1: '수나라를 꺾은 천계의 길은 더 이른 시대, 남북조로 이어집니다. 북쪽에서는 선비족이 세운 북위가 중원의 주인이 되어 있습니다.',
-  gsk_nbj2: '회수의 싸움을 넘어서자, 북위의 북쪽 변경에서 불길이 일었습니다. 육진의 난이 번지는 천계의 북위가 기병을 이끌고 다가옵니다.',
-  gsk_ohg1: '남북조의 문을 지나면 5호16국의 혼란기입니다. 선비 모용씨의 전연이 철기를 앞세워 화북에서 힘을 키우고 있습니다.',
-  gsk_ohg2: '방두의 들판에서 철기를 꺾은 천계군은 전연의 도읍 업성으로 향합니다.',
-  gsk_jin1: '5호16국의 앞 시대는 진(晉)입니다. 삼국을 하나로 묶은 서진의 무제가 천하통일의 기세로 장강을 건너려 합니다.',
-  gsk_jin2: '장강을 건너자 오의 도읍 건업의 석두성이 눈앞에 보입니다. 서진의 무제는 직접 이 성을 사이에 두고 맞섭니다.',
-  gsk_wei1: '진(晉)의 앞은 삼국입니다. 고구려의 천계군은 위의 조조와 맞섭니다. 첫 싸움터는 천하의 판세를 가른 관도입니다.',
-  gsk_wei2: '관도의 승리로 북쪽을 얻은 조조가 남쪽으로 향합니다. 천계의 적벽에는 조조의 대군이 장강을 덮고 있습니다.',
-  gsk_wei3: '적벽을 넘은 천계군은 한중으로 올라갑니다. 천계의 사곡 골짜기에 위의 맹장들이 진을 치고 있습니다.',
+  gsk_nbj2: '건강성을 넘어 시대를 거슬러 오르면 남북조입니다. 북위의 북쪽 변경에서 불길이 일었습니다. 육진의 난이 번지는 천계의 북위가 기병을 이끌고 다가옵니다.',
+  gsk_nbj1: '육진의 불길보다 앞선 시대, 북위가 가장 강했던 때입니다. 천계의 종리에서 효문제 원굉의 철기와 중장보병이 회수를 건너려 합니다.',
+  gsk_ohg2: '남북조의 문을 지나면 5호16국의 혼란기입니다. 선비 모용씨의 전연이 철기를 앞세워 화북을 휩쓸던 때, 천계의 업성에서 모용황이 도읍을 지킵니다.',
+  gsk_ohg1: '업성에서 시간을 한 해 거슬러 오르면 방두의 들판입니다. 전연의 철기가 먼저 모습을 드러냈던 곳에서 모용황이 다시 군을 이끌고 맞섭니다.',
+  gsk_jin2: '5호16국의 앞 시대는 진(晉)입니다. 삼국을 하나로 묶은 서진의 무제가 오의 도읍 건업의 석두성을 사이에 두고 직접 맞섭니다.',
+  gsk_jin1: '석두성에서 시간을 한 해 거슬러 오르면 장강의 나루입니다. 서진의 무제가 천하통일의 기세로 강을 건너려 합니다.',
+  gsk_wei3: '진(晉)의 앞은 삼국입니다. 고구려의 천계군은 위의 조조와 맞섭니다. 첫 싸움터는 한중의 사곡 골짜기이며, 위의 맹장들이 산길에 진을 치고 있습니다.',
+  gsk_wei2: '사곡의 골짜기를 넘어 시간을 거슬러 오르면 장강입니다. 천계의 적벽에는 조조의 대군이 강을 덮고 있습니다.',
+  gsk_wei1: '적벽에서 여덟 해를 더 거슬러 오르면 천하의 판세를 가른 관도입니다. 이 들판에 위의 조조가 벽력거와 쇠뇌를 늘어세웠습니다.',
   gsk_hh2: '삼국의 문을 지나 후한이 일어서던 때입니다. 천계의 장안성 점대에서 신의 황제 왕망이 마지막으로 버티고 서 있습니다.',
   gsk_hh1: '왕망을 꺾자 유수가 곤양의 들판에서 신의 대군과 맞서던 땅에 천계의 길이 닿았습니다.',
-  gsk_han1: '후한의 앞은 전한입니다. 천계의 길은 한 고조가 흉노에게 포위당했다는 백등산에 닿았습니다. 북방의 진짜 주인, 흉노의 묵돌선우가 기다립니다.',
-  gsk_han2: '백등산을 넘어, 한이 흉노를 몰아내려 사막 북쪽으로 달려가던 때입니다. 천계의 막북에는 한나라 대장군 위청의 대군이 있습니다.'
+  gsk_han2: '후한의 앞은 전한입니다. 한이 흉노를 몰아내려 사막 북쪽으로 달려가던 때, 천계의 막북에는 한나라 대장군 위청의 대군이 있습니다.',
+  gsk_han1: '막북을 넘어 더 거슬러 오르면 한 고조가 흉노에게 포위당했다는 백등산입니다. 북방의 진짜 주인, 흉노의 묵돌선우가 기다립니다.'
 });
 
 GS('gsk_nbj1', {
-  s:'천계의 종리. 북위의 개마 기병과 중장보병이 회수를 건너려 한다. 효문제 원굉을 쓰러뜨려라.',
+  s:'천계의 종리. 북위의 철기와 중장보병이 회수를 건너려 한다. 효문제 원굉을 쓰러뜨려라.',
   i:'507년 종리의 싸움은 북위와 양이 회수에서 맞붙은 큰 전투입니다. 천계에서는 효문제 원굉이 이끄는 북위가 고구려 천계군의 앞을 가로막습니다. 말과 사람 모두 갑옷을 입은 중장기병과 두꺼운 갑옷의 보병이 한 덩어리로 밀려옵니다.',
   h:'위서와 양서는 507년 종리에서 북위 군이 양에 크게 패했다고 전합니다. 원굉(효문제)은 499년에 죽었으므로 이 판은 가상 출연이며, 원영, 양대안 등 북위 장수도 이 시대에 어울리는 인물로 불러 낸 것입니다.'+GNOTE,
-  l:'북위의 개마 기병은 느리지만 단단하다. 여울에서는 더 느려지니 강을 건너오는 순간을 활로 꺾어라.',
+  l:'북위의 철기는 단단하지만 여울에서는 발이 묶인다. 강을 건너오는 순간을 활로 꺾어라.',
   pre:[['ejm','수나라의 앞에 이 북위가 있었다. 선비와 한인의 기병이 하나로 섞여 중원을 눌렀던 때다.'],['xwgn','천계의 그림자들이여, 내 기병의 말발굽 소리를 들어 보아라. 회수 건너 남쪽까지 내려갔던 군이다!'],['xydy','이 양대안의 창끝을 받을 자가 있느냐? 덤벼라!'],['pc','(개마는 느리지만 단단하다. 여울에서 발이 묶일 때 활로 약한 곳을 노리자.)']],
   sp:[5,[['xwyg','후속 기병이 도착했다! 강가 양쪽을 모두 눌러라!']]], boss:['xwgn','짐의… 중원 통일의 꿈이…'],
-  w:['원굉이 쓰러지자 북위의 개마 기병은 대열을 잃고 회수 북쪽으로 물러났다.',['ejm','북위의 기병은 꺾었다. 그러나 북방의 불씨는 아직 꺼지지 않았다.']],
-  lo:'북위의 개마 기병이 여울을 건너 대열을 짓밟았다. 천계군이 회수에서 무너졌다.',
-  a:'종리에서 북위의 기세를 꺾었습니다. 천계의 길은 북위의 북쪽 변경, 육진으로 이어집니다.' });
+  w:['원굉이 쓰러지자 북위의 철기은 대열을 잃고 회수 북쪽으로 물러났다.',['ejm','북위의 기병을 꺾었다. 남북조의 문은 닫았다. 다음은 5호16국이다.']],
+  lo:'북위의 철기이 여울을 건너 대열을 짓밟았다. 천계군이 회수에서 무너졌다.',
+  a:'종리에서 북위의 기세를 꺾었습니다. 천계의 길은 5호16국, 선비 모용씨의 전연으로 이어집니다.' });
 GS('gsk_nbj2', {
   s:'천계의 북쪽 변경. 육진의 난이 번지는 가운데 북위의 기병과 도사들이 몰려온다.',
   i:'523년 북위 북쪽 변경의 육진에서 반란이 일어나 북위가 무너지는 계기가 되었습니다. 천계에서는 반란의 우두머리 파륙한발릉이 원굉의 군과 뒤섞여 천계군을 가로막습니다.',
@@ -3071,19 +3095,19 @@ GS('gsk_nbj2', {
   l:'들판에서는 중장기병이 위협적이다. 숲과 마을을 끼고 싸우고, 도사의 약화계에 걸린 부대는 물러서 숨을 고르자.',
   pre:[['xwgn','변경의 불길이 번지는 사이에도 짐의 기병은 건재하다. 한 놈도 남기지 마라!'],['xpbl','이 육진의 설움을 알기나 하느냐! 오늘은 누구도 용서하지 않는다!'],['ejm','북위가 스스로 흔들린 틈이다. 이 틈을 놓치지 말고 총대장을 베어라.'],['pc','(반란군과 정규군이 섞였다. 먼저 앞의 중장보병부터 흔들자.)']],
   sp:[5,[['xwyg','후속 부대다! 북쪽 변경의 군을 모두 불러 모았다!']]], boss:['xwgn','변경의 불길을 끄지 못했는가…'],
-  w:['원굉이 쓰러지자 변경의 군은 각기 흩어졌다. 북위의 중장기병은 더 이상 대열을 이루지 못했다.',['ejm','북위의 하늘은 닫았다. 다음은 5호16국이다.']],
+  w:['원굉이 쓰러지자 변경의 군은 각기 흩어졌다. 북위의 중장기병은 더 이상 대열을 이루지 못했다.',['ejm','변경의 불길은 껐다. 이제 그보다 앞선 회수의 싸움터로 간다.']],
   lo:'북위 중장기병이 들판을 휩쓸었다. 천계군이 변경에서 무너졌다.',
-  a:'북위의 두 싸움을 마쳤습니다. 천계의 길은 5호16국의 선비 모용씨에게로 이어집니다.' });
+  a:'육진의 난을 넘었습니다. 천계의 길은 더 앞선 북위의 싸움터, 회수의 종리로 이어집니다.' });
 GS('gsk_ohg1', {
   s:'천계의 방두. 모용황의 철기가 돌격해 온다. 앞을 막아 달려올 거리를 주지 마라.',
   i:'369년 방두에서 전연의 모용수가 진(晉)의 환온군을 크게 꺾었습니다. 천계에서는 모용황이 모용각, 모용수와 함께 철기를 이끌고 고구려 천계군의 앞에 섭니다.',
   h:'진서와 자치통감은 369년 방두에서 전연이 환온의 북벌군을 격파했다고 전합니다. 모용황은 348년에 죽어 이 판에서는 가상 출연이며, 천계 설정으로 구성했습니다.'+GNOTE,
-  l:'전연의 돌격기병은 멀리서 달려오면 피해가 크다. 앞을 막아 거리를 좁히고, 개마와 궁기병이 함께 오니 숲과 마을을 끼자.',
+  l:'전연의 돌격기병은 멀리서 달려오면 피해가 크다. 앞을 막아 거리를 좁히고, 철기와 궁기병이 함께 오니 숲과 마을을 끼자.',
   pre:[['gwt','모용씨라면 후연까지 이어진 선비의 철기다. 이 뿌리가 곧 전연이다.'],['xmhw','고구려의 천계군이라니 재미있군. 방두의 들판에서 철기의 맛을 보아라!'],['xmss','철기가 먼저 달리고 활이 뒤를 받친다. 단 한 번에 끝내자.'],['pc','(멀리서 달려오는 돌격을 맞으면 아프다. 앞을 막아 거리를 주지 말자.)']],
   sp:[5,[['xmgk','후속 철기다! 양쪽으로 돌아 후미를 쳐라!']]], boss:['xmhw','내 철기가… 이 방두에서…'],
   w:['모용황이 쓰러지자 전연의 철기는 기세를 잃고 흩어졌다. 방두의 들판이 조용해졌다.',['gwt','선비의 뿌리를 꺾었으니 후연의 기세도 이 때부터 약해졌겠구나.']],
   lo:'전연의 철기가 들판을 가로질러 돌격했다. 천계군이 방두에서 무너졌다.',
-  a:'방두에서 전연의 철기를 꺾었습니다. 이제 전연의 도읍 업성으로 향합니다.' });
+  a:'방두에서 전연의 철기를 꺾었습니다. 5호16국의 문을 넘어 천계의 길은 진(晉)의 시대로 이어집니다.' });
 GS('gsk_ohg2', {
   s:'천계의 업성. 쇠뇌와 도사가 지키는 성을 깨고 모용황을 쓰러뜨려라.',
   i:'370년 전연은 전진의 왕맹에게 업성을 잃고 멸망했습니다. 천계에서는 업성이 단단한 성벽과 쇠뇌, 도사의 방술로 지켜지고 있으며 모용황이 직접 성을 지킵니다.',
@@ -3091,9 +3115,9 @@ GS('gsk_ohg2', {
   l:'성루의 쇠뇌는 이동한 턴에는 쏘지 못한다. 성문 앞 철기를 먼저 꺾고, 도사의 방술을 조심하며 성안으로 들어가라.',
   pre:[['ejm','성 하나를 깨는 일은 군을 쓰는 일과 같다. 성문 앞 부대를 먼저 꺾어라.'],['xmhw','업성은 우리 선비의 도읍이다. 어느 하늘의 군이든 이 문턱을 넘지 못한다!'],['xmpy','쇠뇌를 당겨라. 한 놈도 성문 안으로 들이지 마라!'],['pc','(쇠뇌는 이동하면 쏘지 못한다. 가까이 붙어 제압하자.)']],
   sp:[6,[['xmgk','성 밖의 정예들을 불러왔다! 안팎에서 조여라!']]], boss:['xmhw','업성이… 내 도읍이…'],
-  w:['모용황이 쓰러지자 업성의 쇠뇌는 침묵했다. 전연의 깃발이 성 위에서 내려갔다.',['gwt','5호16국의 선비를 꺾었다. 이제 진(晉) 시대로 길이 열린다.']],
+  w:['모용황이 쓰러지자 업성의 쇠뇌는 침묵했다. 전연의 깃발이 성 위에서 내려갔다.',['gwt','업성은 넘었다. 이제 한 해 앞선 방두의 들판이다.']],
   lo:'성루의 쇠뇌가 일제히 쏟아졌다. 천계군이 업성 앞에서 무너졌다.',
-  a:'업성을 함락했습니다. 5호16국의 문을 넘어 천계의 길은 진(晉)의 시대로 이어집니다.' });
+  a:'업성을 함락했습니다. 천계의 길은 한 해 앞선 방두의 들판으로 이어집니다.' });
 GS('gsk_jin1', {
   s:'천계의 장강. 서진 무제가 강노와 중장보병을 앞세워 도하를 막아선다.',
   i:'280년 서진은 오를 멸하고 삼국을 하나로 묶었습니다. 천계에서는 사마염이 장강 북쪽에서 직접 군을 이끌고, 두예와 왕준이 좌우를 맡습니다.',
@@ -3101,9 +3125,9 @@ GS('gsk_jin1', {
   l:'여울목은 좁다. 강노의 사정에서 벗어나 한 부대씩 건너고, 적의 도사가 거는 혼란계에 대비해 대열을 흩어 두어라.',
   pre:[['ejm','삼국을 하나로 묶은 서진이다. 그 기세가 곧 북쪽의 5호를 불러들이는 불씨가 되었다.'],['xsmy','천하통일의 대업을 앞두고 있다. 강나루를 한 걸음도 내주지 마라!'],['xdye','쇠뇌의 줄을 팽팽히 당겨라. 적이 강을 건너기 전에 쏘아라.'],['pc','(여울이 좁다. 쇠뇌의 사정을 피해 가까이 붙자.)']],
   sp:[5,[['xwjn','후속 부대다! 강가 양쪽에서 몰아라!']]], boss:['xsmy','짐의 천하통일이… 여기서…'],
-  w:['사마염이 쓰러지자 서진군의 대열이 흔들렸다. 장강의 나루가 천계군의 손에 들어왔다.',['ejm','강은 건넜다. 이제 석두성이다.']],
+  w:['사마염이 쓰러지자 서진군의 대열이 흔들렸다. 장강의 나루가 천계군의 손에 들어왔다.',['ejm','강은 건넜다. 진(晉)의 천하를 꺾었다. 이제 삼국 시대다. 위, 촉, 오의 큰 싸움터들이 기다린다.']],
   lo:'강노가 비 오듯 쏟아졌다. 천계군이 장강에서 무너졌다.',
-  a:'장강의 나루를 얻었습니다. 다음은 서진과 오의 마지막 싸움터, 석두성입니다.' });
+  a:'장강의 나루를 얻었습니다. 천계의 길은 삼국 시대로 이어집니다.' });
 GS('gsk_jin2', {
   s:'천계의 석두성. 서진 무제가 도사와 쇠뇌로 성을 지킨다.',
   i:'280년 서진의 왕준은 수군을 이끌고 건업의 석두성에 들어 오를 멸했습니다. 천계에서는 석두성이 서진의 성이 되어 사마염과 장수들이 단단히 지킵니다.',
@@ -3111,9 +3135,9 @@ GS('gsk_jin2', {
   l:'석두성은 단단하다. 성문 앞의 중장보병을 먼저 꺾고, 도사의 약화계에 걸리면 한 턴 물러서 회복하라.',
   pre:[['ejm','진(晉)은 오래가지 못할 나라다. 그러나 오늘 이 성은 쉽지 않다.'],['xsmy','석두성은 한 발도 물릴 수 없다. 왕준, 성문을 지켜라!'],['xgjc','쇠뇌와 방술로 성벽을 지켜라. 한 놈도 올리지 마라.'],['pc','(성문으로 들어가야 한다. 쇠뇌는 가까이 붙어 제압하자.)']],
   sp:[6,[['xwjn','수군이 상륙했다! 성 밖의 적을 협공하라!']]], boss:['xsmy','진의 천하가… 이렇게…'],
-  w:['사마염이 쓰러지자 석두성의 방술과 쇠뇌가 잦아들었다. 서진의 깃발이 내려갔다.',['ejm','진(晉)의 천하를 꺾었다. 이제 삼국 시대다. 위, 촉, 오의 큰 싸움터들이 기다린다.']],
+  w:['사마염이 쓰러지자 석두성의 방술과 쇠뇌가 잦아들었다. 서진의 깃발이 내려갔다.',['ejm','석두성은 넘었다. 이제 한 해 앞선 장강의 나루로 간다.']],
   lo:'성 위에서 쇠뇌와 방술이 쏟아졌다. 천계군이 석두성 앞에서 무너졌다.',
-  a:'석두성을 함락했습니다. 천계의 길은 삼국 시대로 이어집니다.' });
+  a:'석두성을 함락했습니다. 천계의 길은 한 해 앞선 장강의 나루로 이어집니다.' });
 GS('gsk_wei1', {
   s:'천계의 관도. 위의 조조가 벽력거와 쇠뇌, 호표기를 앞세워 맞선다.',
   i:'200년 관도의 싸움은 조조가 원소를 꺾고 북방을 얻은 큰 전투입니다. 천계에서는 조조가 직접 이 들판에 진을 치고, 벽력거(전차병)와 쇠뇌병을 앞세워 천계군을 맞습니다.',
@@ -3121,9 +3145,9 @@ GS('gsk_wei1', {
   l:'벽력거는 숲과 산을 지나지 못한다. 평지의 길목을 막아 가두고, 쇠뇌는 이동한 턴에는 쏘지 못하니 가까이 붙어 제압하라.',
   pre:[['jm','삼국의 시대다. 천하를 누르려던 영웅들이 한 땅에 모였다. 조심하라.'],['xjjo','고구려의 천계군이라… 그 이름 한번 들어 보자. 허저, 하후돈, 앞으로 나서라!'],['xhhd','이 하후돈이 한 칼에 베어 주마!'],['pc','(벽력거는 평지의 길만 간다. 길목을 막아 가두자.)']],
   sp:[5,[['xsh','후속 부대가 도착했다! 양쪽에서 몰아쳐라!']]], boss:['xjjo','내 천하가… 이 관도에서…'],
-  w:['조조가 쓰러지자 위군의 벽력거와 쇠뇌는 침묵했다. 관도의 들판이 고요해졌다.',['jm','첫 문을 열었다. 다음은 적벽이다.']],
+  w:['조조가 쓰러지자 위군의 벽력거와 쇠뇌는 침묵했다. 관도의 들판이 고요해졌다.',['jm','삼국의 문을 모두 넘었다. 이제 후한으로 거슬러 간다.']],
   lo:'벽력거가 일제히 돌덩이를 쏟아냈다. 천계군이 관도에서 무너졌다.',
-  a:'관도에서 위를 꺾었습니다. 천계의 길은 적벽으로 이어집니다.' });
+  a:'관도에서 위를 꺾었습니다. 삼국 시대의 세 싸움을 마쳤습니다. 천계의 길은 더 먼 후한 시대로 이어집니다.' });
 GS('gsk_wei2', {
   s:'천계의 적벽. 위의 조조가 장강 북안에 진을 쳤다. 조인과 서황, 하후돈이 좌우를 지킨다.',
   i:'208년 적벽의 싸움은 손권과 유비의 연합군이 조조를 크게 꺾은 전투입니다. 천계에서는 조조가 장강 북안에 진을 치고, 후방을 지키던 조인까지 나와 천계군을 막아섭니다.',
@@ -3131,9 +3155,9 @@ GS('gsk_wei2', {
   l:'강가의 여울목을 막으면 적이 분산된다. 쇠뇌는 이동하면 쏘지 못하고, 도사와 모사의 방술에 대열이 흩어지지 않게 하라.',
   pre:[['ejm','적벽에는 불이 어울린다. 그러나 오늘은 불이 없다. 병력으로 이겨야 한다.'],['xjjo','하늘이 무슨 장난을 부리는지 보자. 조인, 서황, 강가를 틀어막아라!'],['xjin','후방이 아니라 최전선이다. 한 걸음도 물러서지 않겠다!'],['pc','(여울목이 좁다. 하나씩 건너 하나씩 꺾자.)']],
   sp:[5,[['xhhd','후속 부대가 강가에 도착했다! 앞뒤로 눌러라!']]], boss:['xjjo','내 대군이… 이 적벽에서…'],
-  w:['조조가 쓰러지자 위군은 장강 북안에서 흩어졌다. 적벽의 하늘이 조용해졌다.',['ejm','가장 큰 싸움터 하나를 넘었다. 이제 한중이다.']],
+  w:['조조가 쓰러지자 위군은 장강 북안에서 흩어졌다. 적벽의 하늘이 조용해졌다.',['ejm','가장 큰 싸움터 하나를 넘었다. 이제 천하의 판세를 가른 관도다.']],
   lo:'위군의 쇠뇌와 기병이 강가를 휩쓸었다. 천계군이 적벽에서 무너졌다.',
-  a:'적벽을 넘었습니다. 다음은 한중, 사곡 골짜기의 싸움입니다.' });
+  a:'적벽을 넘었습니다. 다음은 관도의 싸움입니다.' });
 GS('gsk_wei3', {
   s:'천계의 사곡. 위의 조조가 하후돈, 서황, 장합, 조홍을 거느리고 산길을 막아섰다.',
   i:'219년 한중에서는 조조와 유비가 맞섰고, 조조는 한중을 내주고 물러났습니다. 천계에서는 조조가 직접 사곡의 산길을 틀어막고, 위의 맹장들이 쇠뇌로 길목을 지킵니다.',
@@ -3141,9 +3165,9 @@ GS('gsk_wei3', {
   l:'좁은 산길의 쇠뇌는 위협적이다. 길목을 한 번에 뚫으려 하지 말고, 요새와 숲을 끼며 한 겹씩 벗겨라.',
   pre:[['ejm','한중은 천하의 목줄이다. 그 길목에 조조가 서 있다.'],['xjjo','한중은 닭갈비 같은 땅이나, 그냥 줄 수는 없다. 하후돈, 장합, 서황, 길목을 막아라!'],['xjh','산길은 내 전장이다. 한 놈도 못 올라온다!'],['pc','(길이 좁다. 요새와 숲을 끼고 한 겹씩 벗겨 나가자.)']],
   sp:[6,[['xjhg','후속 부대다! 산 위에서 쏟아져 내려라!']]], boss:['xjjo','한중을… 내가 놓치다니…'],
-  w:['조조가 쓰러지자 위의 맹장들은 산길 너머로 물러났다. 삼국의 큰 싸움터를 모두 넘었다.',['ejm','위는 꺾었다. 이제 후한으로 거슬러 간다.']],
+  w:['조조가 쓰러지자 위의 맹장들은 산길 너머로 물러났다. 위의 깃발이 골짜기에서 내려갔다.',['ejm','골짜기를 넘었다. 시간을 더 거슬러 적벽으로 간다.']],
   lo:'산길의 쇠뇌가 일제히 쏟아졌다. 천계군이 사곡에서 무너졌다.',
-  a:'삼국 시대의 세 싸움을 마쳤습니다. 천계의 길은 더 먼 후한 시대로 이어집니다.' });
+  a:'사곡을 넘었습니다. 천계의 길은 더 앞선 적벽으로 이어집니다.' });
 GS('gsk_hh1', {
   s:'천계의 곤양. 유수의 군과 신의 왕읍·왕심 군이 뒤엉킨 들판에서 유수를 쓰러뜨려라.',
   i:'서기 23년 곤양에서 유수는 소수의 병력으로 신의 대군 수십만을 크게 꺾었습니다. 천계에서는 유수가 천계군의 앞을 막아서고, 싸움이 길어지면 왕읍과 왕심의 신군이 몰려옵니다.',
@@ -3171,9 +3195,9 @@ GS('gsk_han1', {
   l:'흉노의 궁기병은 빠르고 사정이 길다. 숲과 산, 요새에 의지해 한 부대씩 몰아서 꺾으라.',
   pre:[['jm','북방의 오래된 주인이다. 한나라마저 그들에게 머리를 숙인 때가 있었다.'],['xmd','소리 한 번에 모든 활이 시위를 당긴다. 이 산이 너희의 무덤이다!'],['xzhw','좌현왕의 군이 길목을 막는다. 한 놈도 돌아가지 못한다!'],['pc','(궁기병이 많다. 산 위의 요새를 끼고 한 부대씩 꺾자.)']],
   sp:[5,[['xyhw','우현왕의 정예 기마대다! 뒤에서 몰아쳐라!']]], boss:['xmd','내 초원의 활이… 꺾였는가…'],
-  w:['묵돌선우가 쓰러지자 흉노의 기마대는 흩어졌다. 백등산의 포위가 풀렸다.',['jm','북방의 오랜 힘을 꺾었다. 다음은 막북이다.']],
+  w:['묵돌선우가 쓰러지자 흉노의 기마대는 흩어졌다. 백등산의 포위가 풀렸다.',['jm','고구려 천계의 길을 모두 걸었다. 이제 우리 땅의 하늘이 열린다.'],['pc','(천계의 한 장을 마쳤다. 다음 길은 백제의 하늘이다.)']],
   lo:'사방에서 쏟아진 화살에 천계군이 흩어졌다. 백등산에서 무너졌다.',
-  a:'백등산의 포위를 깼습니다. 천계의 길은 마지막, 막북으로 이어집니다.' });
+  a:'고구려 천계 장을 모두 마쳤습니다.' });
 GS('gsk_han2', {
   s:'천계의 막북. 한 대장군 위청의 무강거와 쇠뇌, 궁기병이 몰려온다. 위청을 쓰러뜨려라.',
   i:'기원전 119년 위청과 곽거병이 사막 북쪽 막북으로 진군해 흉노를 크게 쳤습니다. 천계에서는 위청이 무강거(전차병)를 앞세워 고구려 천계군에 맞섭니다.',
@@ -3181,9 +3205,9 @@ GS('gsk_han2', {
   l:'무강거는 숲과 산을 지나지 못한다. 길을 막아 가두고, 쇠뇌에는 바짝 붙어 제압하라. 질풍기병이 옆을 치는 것도 조심하라.',
   pre:[['jm','한나라가 가장 높이 올랐던 때다. 그 힘이 천계에서 되살아났다.'],['xwc','무강거를 늘어세워라! 사막을 가로질러 선우의 길을 끊는다!'],['xgo','이 공손오의 전차 옆을 뚫을 자가 있느냐!'],['pc','(전차가 평지로만 온다. 숲과 언덕으로 길을 막자.)']],
   sp:[6,[['xsj','후속 부대가 도착했다! 사막을 가로질러 후미를 쳐라!']]], boss:['xwc','내가… 사막 한가운데서…'],
-  w:['위청이 쓰러지자 한군의 무강거와 쇠뇌가 흩어졌다. 막북의 모래바람이 잦아들었다.',['jm','고구려 천계의 길을 모두 걸었다. 이제 우리 땅의 하늘이 열린다.'],['pc','(천계의 한 장을 마쳤다. 다음 길은 백제의 하늘이다.)']],
+  w:['위청이 쓰러지자 한군의 무강거와 쇠뇌가 흩어졌다. 막북의 모래바람이 잦아들었다.',['jm','막북은 넘었다. 이제 마지막, 한 고조가 포위당했던 백등산이다.']],
   lo:'무강거 진이 천계군을 덮쳤다. 막북에서 무너졌다.',
-  a:'고구려 천계 장을 모두 마쳤습니다.' });
+  a:'막북을 넘었습니다. 천계의 길은 마지막, 백등산으로 이어집니다.' });
 
 NATION_STORY.gsk.done = '고구려의 천계 길을 모두 걸었습니다. 이제 천계의 길은 백제의 시간으로 이어집니다.';
 for (const c of GSK_CFG) {
@@ -3198,9 +3222,9 @@ for (const c of GSK_CFG) {
   NATIONS.splice(NATIONS.indexOf(g), 1); NATIONS.splice(NATIONS.indexOf(k), 1); NATIONS.unshift(sg);
   for (const id of sg.battles) BATTLES[id].nation = 'sg';
   const gs = NATION_STORY.gog, ks = NATION_STORY.gsk;
-  NATION_STORY.sg = { ...gs, flowBefore: { ...gs.flowBefore, ...ks.flowBefore, gsk_sui1: '평양성의 싸움이 끝나자 호국의 혼들 앞에 하늘 높은 곳의 문이 열렸습니다. 이곳은 역사에 없는 천계이며, 시간을 거슬러 우리 땅을 노려 온 외세의 뿌리를 치는 이야기가 시작됩니다. 수와 당부터 전한까지 거슬러 올라갑니다.' },
+  NATION_STORY.sg = { ...gs, flowBefore: { ...gs.flowBefore, ...ks.flowBefore, gsk_sui2: '평양성의 싸움이 끝나자 호국의 혼들 앞에 하늘 높은 곳의 문이 열렸습니다. 이곳은 역사에 없는 천계이며, 시간을 거슬러 우리 땅을 노려 온 외세의 뿌리를 치는 이야기가 시작됩니다. 가까운 당과 수에서 출발해 전한까지, 시간의 역순으로 올라갑니다.' },
     done: '고구려의 길과 천계의 길을 모두 걸었습니다.\n\n현재 버전은 여기까지입니다. 이어지는 이야기(백제, 신라, 천계)는 준비 중입니다. 조금만 기다려 주세요.' };
-  STORY.gsk_sui1.pre = [...ks.intro, ...STORY.gsk_sui1.pre];
+  STORY.gsk_sui2.pre = [...ks.intro, ...STORY.gsk_sui2.pre];
 })();
 
 /* =====================  백제 장 이야기 (삼국시대 이어짐)  ===================== */
@@ -3380,24 +3404,24 @@ const BGN = ' 이 판은 천계라는 가상의 설정이며, 싸움터와 병�
 Object.assign(NATION_STORY.sg.flowBefore, {
   bgsk_dang1: '사비성에서 백제의 마지막 싸움이 끝나자, 호국의 혼들 앞에 다시 하늘의 문이 열렸습니다. 이번에는 백제의 시간에서 올라가는 천계입니다. 고구려가 걸었던 길과 같은 시대를 지나지만, 백제의 혼들이 맞서는 상대는 다릅니다. 첫 문은 수와 당이 뒤엉키던 시대, 천하를 다투던 군웅의 관문입니다.',
   bgsk_dang2: '호뢰관을 넘자 천계의 길은 수나라의 도읍 장안성으로 이어집니다. 고구려의 혼들은 이곳에서 당 태종을 만났지만, 백제의 혼들 앞에는 수 양제가 성채에 서 있습니다.',
-  bgsk_nbj1: '장안성을 넘어 시대를 거슬러 오르면 남북조입니다. 남쪽의 양나라는 백제와 오랜 교류가 있던 나라입니다. 천계의 대성에서는 양 무제 소연이 성 안에서 군을 지휘합니다.',
-  bgsk_nbj2: '대성을 넘은 천계군 앞에 장강이 펼쳐집니다. 건강의 강가에는 양과 진의 군이 뒤엉켜 서 있고, 소연이 다시 천계의 군을 이끌고 맞섭니다.',
-  bgsk_ohg1: '남북조의 문을 지나면 5호16국의 혼란기입니다. 백제의 땅에 맞닿아 오던 힘, 전진이 서쪽 변경을 삼키던 때입니다. 들판에는 부견의 기마병이 가득합니다.',
-  bgsk_ohg2: '전량의 들판을 넘자 천계의 길은 비수의 강가로 이어집니다. 전진 부견이 백만 대군을 이끌고 남쪽의 동진을 치려던 바로 그 강입니다.',
-  bgsk_jin1: '5호16국의 앞 시대는 진(晉)입니다. 남쪽으로 옮겨 간 동진의 환온이 북벌에 나서 낙양을 되찾으려는 때, 천계의 낙양성이 열렸습니다.',
-  bgsk_jin2: '낙양을 넘은 천계군 앞에 이번에는 장안성이 서 있습니다. 동진 말의 유유가 군을 이끌고 북벌의 끝에 장안을 노리던 때입니다.',
-  bgsk_wu1: '진(晉)의 앞은 삼국입니다. 백제의 혼들은 오나라와 마주합니다. 첫 싸움터는 장강의 적벽입니다. 강남의 도독 주유가 대군을 맞을 채비를 마쳤습니다.',
-  bgsk_wu2: '적벽을 넘어 합비의 소요진으로 향합니다. 오의 손권이 직접 나서서 북쪽의 위와 맞서던 나루터입니다.',
-  bgsk_wu3: '소요진을 넘어 이릉으로 향하는 산길입니다. 오의 육손이 촉의 대군을 맞아 산지에 진을 친 곳에 천계의 길이 닿았습니다.',
-  bgsk_hh1: '삼국의 문을 지나 후한 말의 혼란기입니다. 낙양을 장악한 동탁이 관동의 연합군과 맞서던 호뢰관에 천계의 길이 닿았습니다.',
-  bgsk_hh2: '호뢰관을 넘자 동탁의 도읍이 서쪽 장안으로 옮겨 간 때입니다. 천계의 장안성에서는 동탁이 이각과 곽사를 거느린 채 기다립니다.',
-  bgsk_han1: '후한의 앞은 전한입니다. 천계의 길은 한나라 초기, 수양의 성벽 아래에 닿았습니다. 제후국이 한꺼번에 일어난 오초칠국의 난입니다.',
-  bgsk_han2: '수양성을 넘어 한나라가 가장 높이 올랐던 때입니다. 사막 북쪽의 막북에서, 표기장군 곽거병의 대군이 천계의 백제군을 기다립니다.'
+  bgsk_nbj2: '장안성을 넘어 시대를 거슬러 오르면 남북조입니다. 남쪽의 양나라는 백제와 오랜 교류가 있던 나라입니다. 천계의 건강 강가에는 양과 진의 군이 뒤엉켜 서 있고, 소연이 군을 이끌고 맞섭니다.',
+  bgsk_nbj1: '건강의 강가를 넘어 시간을 거슬러 오르면 대성입니다. 건강의 궁성 안에서 양 무제 소연이 군을 지휘합니다.',
+  bgsk_ohg2: '남북조의 문을 지나면 5호16국의 혼란기입니다. 백제의 땅에 맞닿아 오던 힘, 전진의 부견이 백만 대군을 이끌고 남쪽 동진을 치려던 비수의 강가입니다.',
+  bgsk_ohg1: '비수를 넘어 시간을 일곱 해 거슬러 오르면 전량의 들판입니다. 전진이 서쪽 변경을 삼키던 때, 부견의 기마병이 가득합니다.',
+  bgsk_jin2: '5호16국의 앞 시대는 진(晉)입니다. 동진 말의 유유가 북벌의 끝에 장안을 노리던 때, 천계의 장안성이 열렸습니다.',
+  bgsk_jin1: '장안을 넘어 시간을 거슬러 오르면 낙양입니다. 동진의 환온이 북벌에 나서 낙양을 되찾으려던 때, 천계의 낙양성이 열렸습니다.',
+  bgsk_wu3: '진(晉)의 앞은 삼국입니다. 백제의 혼들은 오나라와 마주합니다. 첫 싸움터는 이릉으로 향하는 산길, 육손이 촉의 대군을 맞아 산지에 진을 친 곳입니다.',
+  bgsk_wu2: '이릉을 넘어 시간을 거슬러 합비의 소요진으로 향합니다. 오의 손권이 직접 나서서 북쪽의 위와 맞서던 나루터입니다.',
+  bgsk_wu1: '소요진을 넘어 더 거슬러 오르면 장강의 적벽입니다. 강남의 도독 주유가 대군을 맞을 채비를 마쳤습니다.',
+  bgsk_hh2: '삼국의 문을 지나 후한 말의 혼란기입니다. 동탁의 도읍이 서쪽 장안으로 옮겨 간 때, 천계의 장안성에서 동탁이 이각과 곽사를 거느린 채 기다립니다.',
+  bgsk_hh1: '장안을 넘어 시간을 거슬러 오르면 호뢰관입니다. 동탁이 관동의 연합군과 맞서던 관문에 천계의 길이 닿았습니다.',
+  bgsk_han2: '후한의 앞은 전한입니다. 한나라가 가장 높이 올랐던 때, 사막 북쪽의 막북에서 표기장군 곽거병의 대군이 천계의 백제군을 기다립니다.',
+  bgsk_han1: '막북을 넘어 더 거슬러 오르면 한나라 초기, 수양의 성벽 아래입니다. 제후국이 한꺼번에 일어난 오초칠국의 난입니다.'
 });
 GS('bgsk_dang1', {
   s:'천계의 호뢰관. 두건덕의 군웅군이 관문을 막고 있다. 좁은 길목을 끼고 두건덕을 쓰러뜨려라.',
   i:'621년 당 태종 이세민은 호뢰관에서 두건덕의 대군을 크게 이기고 그를 사로잡았습니다. 천계에서는 이 관문이 백제군 앞을 가로막고 있습니다. 관문 앞은 좁고 산이 가까워 한 부대씩 맞붙어야 하는 길목입니다.',
-  h:'구당서와 자치통감은 621년 이세민이 호뢰관에서 두건덕의 군을 꺾고 그를 사로잡았다고 전합니다. 단달은 두건덕의 장수이고, 왕세충은 같은 시기 낙양을 지키던 군웅입니다. 이 판은 천계 설정이며 백제군이 이 관문을 공격하는 구성은 가상입니다.'+GNOTE,
+  h:'구당서와 자치통감은 621년 이세민이 호뢰관에서 두건덕의 군을 꺾고 그를 사로잡았다고 전합니다. 단달은 두건덕의 장수이고, 왕세충은 같은 시기 낙양을 지키던 군웅입니다. 이 판은 천계 설정이며 백제군이 이 관문을 공격하는 구성은 가상입니다. 유무주, 송금강, 이밀, 설거는 이 해보다 먼저 세상을 떠난 군웅이라 가상 출연입니다.'+GNOTE,
   l:'좁은 산길에서는 중장보병과 요새가 큰 힘을 낸다. 요새를 먼저 차지하고 한 부대씩 끌어내 꺾어라.',
   pre:[['gch','고구려의 혼들이 걸었던 길을 우리도 간다. 그러나 맞서는 적은 다르다. 이 관문부터 열어야 한다.'],['zdjd','백제의 그림자라니, 재미있군. 호뢰관 앞에서 우리 군웅의 기세를 보여 주마!'],['zdd','관문을 막아라. 한 놈도 이 문턱을 넘지 못한다!'],['pc','(좁은 길목이다. 산지와 요새를 끼고 한 부대씩 끊어 내자.)']],
   sp:[5,[['zwsc','낙양에서 구원군이 왔다! 관문 밖을 에워싸라!']]], boss:['zdjd','내 군웅의 꿈이… 이 관문에서…'],
@@ -3407,7 +3431,7 @@ GS('bgsk_dang1', {
 GS('bgsk_dang2', {
   s:'천계의 장안성. 수 양제가 성채에서 지휘한다. 성문을 뚫고 궁성의 양제를 쓰러뜨려라.',
   i:'고구려를 향해 대군을 일으켰던 수 양제의 이름이 천계의 장안성을 덮었습니다. 성루에는 쇠뇌, 성 안에는 도사와 중장보병, 성문 앞에는 양소의 전차가 있고, 우문술과 우중문이 좌우를 지킵니다. 이 성은 고구려의 혼들이 당 태종과 싸웠던 바로 그 장안성입니다.',
-  h:'장안성(대흥성)은 수와 당의 도읍입니다. 수 양제는 612년 고구려 원정군을 일으켰고, 우문술, 우중문 등이 이끈 군이 살수에서 크게 패했습니다. 이 판은 천계 설정이며, 양제가 직접 장안성을 지키는 상황과 전차병 편성은 게임을 위한 구성입니다.'+GNOTE,
+  h:'장안성(대흥성)은 수와 당의 도읍입니다. 수 양제는 612년 고구려 원정군을 일으켰고, 우문술, 우중문 등이 이끈 군이 살수에서 크게 패했습니다. 이 판은 천계 설정이며, 양제가 직접 장안성을 지키는 상황과 전차병 편성은 게임을 위한 구성입니다. 한금호, 장수타, 내호아, 설세웅, 우문화급은 수 말의 장수이며 일부는 가상 출연입니다.'+GNOTE,
   l:'장안성은 높고 견고하다. 성루의 노병은 이동한 턴에는 쏘지 못한다. 성문으로 빠르게 붙고, 도사의 방술에 대열이 흩어지지 않게 하라.',
   pre:[['gch','고구려가 살수에서 꺾은 이름들이다. 백제의 혼들도 이 성에서 그 기세를 눌러 주자.'],['ygw','천계의 그림자가 짐의 도읍에 올라오다니. 우문술, 우중문, 성문을 닫아걸어라!'],['ums','살수의 치욕을 잊지 않았다. 오늘은 갚아야 한다!'],['pc','(같은 성인데 지키는 사람이 다르다. 성채의 양제를 쓰러뜨리면 끝난다.)']],
   sp:[6,[['hyp','낙양의 원군이 도착했다! 성벽 밖의 적을 협공하라!']]], boss:['ygw','짐의 대업이… 이렇게 끝나다니…'],
@@ -3417,13 +3441,13 @@ GS('bgsk_dang2', {
 GS('bgsk_nbj1', {
   s:'천계의 대성. 양 무제 소연이 성 안에서 지휘하고 후경이 성 밖을 노린다. 성문을 열고 소연을 쓰러뜨려라.',
   i:'548년 후경의 난으로 양의 도읍 건강이 흔들렸고, 이듬해 대성(궁성)이 함락되었습니다. 천계에서는 소연이 대성을 지키고 후경과 왕승변이 좌우에서 천계군을 막아섭니다.',
-  h:'양서는 548년 후경이 반란을 일으켰고 549년 대성이 함락되었으며 양 무제 소연이 그 뒤 세상을 떠났다고 전합니다. 후경은 반란군 쪽 인물이지만 천계에서는 양군 장수로 가상 출연하며, 왕승변은 552년 후경을 토벌한 장수입니다.'+GNOTE,
+  h:'양서는 548년 후경이 반란을 일으켰고 549년 대성이 함락되었으며 양 무제 소연이 그 뒤 세상을 떠났다고 전합니다. 후경은 반란군 쪽 인물이지만 천계에서는 양군 장수로 가상 출연하며, 왕승변은 552년 후경을 토벌한 장수입니다. 유유는 양나라보다 앞선 송나라 사람으로 가상 출연입니다.'+GNOTE,
   l:'성루의 쇠뇌는 이동한 턴에는 쏘지 못한다. 성문 앞 부대를 먼저 꺾고 도사의 방술을 조심하며 안으로 들어가라.',
   pre:[['ssc','양나라는 우리 백제와 오랜 교류가 있던 나라다. 하지만 천계에서는 길을 막는 벽일 뿐이다.'],['zsy','불법을 믿어 나라를 평안히 했다. 대성은 한 발도 내어줄 수 없다!'],['zhg','후경이 앞장선다. 성문 앞에서 피를 보게 해 주마!'],['pc','(성채에서 지휘하는 소연이 목표다. 요새를 거쳐 성문까지 한 부대씩 꺾자.)']],
   sp:[6,[['zwsb','건강의 구원군이 도착했다! 성 밖의 적을 협공하라!']]], boss:['zsy','짐의 대업이… 이렇게 끝이…'],
-  w:['소연이 쓰러지자 대성의 양군은 성문 안팎에서 흩어졌다.',['ssc','남쪽의 나라와의 인연도 이 싸움으로 끊겼다. 하늘의 길은 계속된다.']],
+  w:['소연이 쓰러지자 대성의 양군은 성문 안팎에서 흩어졌다.',['ssc','남쪽의 나라와의 인연도 이 싸움으로 끊겼다. 남북조를 모두 거슬러 올라왔다. 이제 5호16국이다.']],
   lo:'성루의 쇠뇌와 도사의 방술에 대열이 흩어졌다. 천계군이 대성 앞에서 무너졌다.',
-  a:'대성을 깼습니다. 천계의 길은 건강의 장강으로 이어집니다.' });
+  a:'대성을 깼습니다. 남북조를 넘어 천계의 길은 5호16국의 전진으로 이어집니다.' });
 GS('bgsk_nbj2', {
   s:'천계의 건강. 장강을 사이에 두고 양과 진의 군이 몰려온다. 강을 건너오는 순간을 노려라.',
   i:'555년 건강에서는 진패선이 왕승변을 쓰러뜨리고 정권을 잡으려는 소용돌이가 일었습니다. 천계에서는 소연이 다시 천계군 앞에 서고 진패선과 진경지가 좌우에서 장강을 따라 몰려옵니다.',
@@ -3431,79 +3455,79 @@ GS('bgsk_nbj2', {
   l:'강을 건너오는 적은 여울에서 느려진다. 활과 노병으로 먼저 치고 건너는 순간을 선봉기병과 수사로 끊어라.',
   pre:[['gg','장강은 우리 서해와 이어진 큰 강이다. 강을 건너는 군은 한 번에 오지 못한다.'],['zsy','대성은 무너졌으나 건강의 강은 아직 내 것이다!'],['zcbx','천계의 군이라 해도 강을 건너오는 자는 베어 낸다.'],['pc','(강 건너편을 먼저 노리자. 건너오는 순간이 승부다.)']],
   sp:[5,[['zcjj','수군이 강가에 상륙했다! 양쪽에서 조여라!']]], boss:['zsy','내 강이… 이토록…'],
-  w:['소연이 쓰러지자 강을 건너던 양과 진의 군이 갈피를 잃었다. 건강의 강물이 잦아들었다.',['gg','남쪽의 나라들을 모두 거슬러 올라왔다. 이제 5호16국이다.']],
+  w:['소연이 쓰러지자 강을 건너던 양과 진의 군이 갈피를 잃었다. 건강의 강물이 잦아들었다.',['gg','건강의 강은 넘었다. 이제 그보다 앞선 대성의 성벽이다.']],
   lo:'강을 건너온 군에 대열이 무너졌다. 건강에서 무너졌다.',
-  a:'남북조를 넘었습니다. 천계의 길은 5호16국의 전진으로 이어집니다.' });
+  a:'건강의 강가를 넘었습니다. 천계의 길은 더 앞선 대성으로 이어집니다.' });
 GS('bgsk_ohg1', {
   s:'천계의 전량. 전진 부견의 궁기병과 기마가 들판을 메운다. 도사의 약화계를 조심하며 부견을 쓰러뜨려라.',
   i:'376년 전진의 부견은 전량의 장천석을 정복해 서쪽을 하나로 묶었습니다. 천계에서는 전진의 구장과 양희가 부견을 도우며 넓은 들판에서 천계군을 기다립니다.',
-  h:'진서와 자치통감은 376년 전진이 전량을 정복했다고 전합니다. 이때 전진 쪽 장수로 구장, 양희, 모성, 요장 등의 이름이 보입니다. 이 판은 천계 설정이며, 백제와 전진의 직접 교전 기록은 없어 가상 구성입니다.'+GNOTE,
+  h:'진서와 자치통감은 376년 전진이 전량을 정복했다고 전합니다. 이때 전진 쪽 장수로 구장, 양희, 모성, 요장 등의 이름이 보입니다. 이 판은 천계 설정이며, 백제와 전진의 직접 교전 기록은 없어 가상 구성입니다. 모성과 요장은 전진의 장수입니다.'+GNOTE,
   l:'궁기병은 빠르고 사정이 길다. 숲과 마을에 의지해 한 부대씩 꺾고, 도사의 약화계에 걸린 부대는 물러서 숨을 고르라.',
   pre:[['gch','서쪽에서 힘을 키운 나라다. 백제와는 부딪친 적이 없지만 천계에서는 가장 큰 벽이다.'],['zbg','북방을 통일한 이 기세로 천하를 하나로 묶는다. 한 놈도 남기지 마라!'],['zgj','이 구장의 창이 선봉이다. 덤벼라!'],['pc','(들판이라 기병이 많다. 요새와 숲을 끼자.)']],
   sp:[5,[['zyh','후속 기병이 도착했다! 서쪽에서 몰려와라!']]], boss:['zbg','내 대업이… 이 들판에서…'],
-  w:['부견이 쓰러지자 전진의 기마병은 들판 서쪽으로 물러났다.',['gch','전진의 기세를 꺾었다. 다음은 비수의 강가다.']],
+  w:['부견이 쓰러지자 전진의 기마병은 들판 서쪽으로 물러났다.',['gch','전진의 기세를 꺾었다. 5호16국을 넘었다. 이제 진(晉)의 시대로 간다.']],
   lo:'전진의 기마가 들판을 가로질러 대열을 짓밟았다.',
-  a:'전량에서 전진의 기세를 꺾었습니다. 천계의 길은 비수로 이어집니다.' });
+  a:'전량에서 전진의 기세를 꺾었습니다. 천계의 길은 진(晉)의 동진으로 이어집니다.' });
 GS('bgsk_ohg2', {
   s:'천계의 비수. 부견의 대군이 강을 건너 몰려온다. 강을 사이에 두고 부견을 쓰러뜨려라.',
   i:'383년 비수에서 동진의 군이 전진 부견의 대군을 크게 이겼습니다. 천계에서는 이 강을 사이에 두고 전진의 대군과 백제의 혼들이 마주 섭니다.',
-  h:'진서와 자치통감은 383년 비수 전투에서 동진군이 전진군을 크게 이겼다고 전합니다. 부융은 이 싸움에서 전사했고, 요장은 부견 휘하의 장수입니다. 이 판은 천계 설정이며 백제군이 이 싸움에 서는 구성은 가상입니다.'+GNOTE,
+  h:'진서와 자치통감은 383년 비수 전투에서 동진군이 전진군을 크게 이겼다고 전합니다. 부융은 이 싸움에서 전사했고, 요장은 부견 휘하의 장수입니다. 이 판은 천계 설정이며 백제군이 이 싸움에 서는 구성은 가상입니다. 왕맹과 등강은 이 싸움 이전에 세상을 떠나 가상 출연입니다.'+GNOTE,
   l:'강을 건너오는 대군은 여울에서 느려진다. 건너오는 순간을 노려 활과 수사로 한 부대씩 끊어라.',
   pre:[['gg','백만이라 해도 강을 건너는 순간에는 한 줄로 와야 한다. 그때를 노리자.'],['zbg','백만 대군이다. 채찍을 던져도 강을 막을 수 있다!'],['zby','선봉은 내가 선다. 강을 건너 단숨에 짓밟아라!'],['pc','(대군이 한꺼번에 못 건너온다. 여울에서 한 부대씩 꺾자.)']],
   sp:[5,[['zyj','후방 부대가 강을 건넜다! 뒤에서 조여라!']]], boss:['zbg','짐의 백만 대군이… 이 강에서…'],
-  w:['부견이 쓰러지자 비수의 대군은 갈피를 잃고 강 건너로 물러났다.',['gg','강물을 건너오는 대군을 꺾었다. 이제 진(晉)의 시대로 간다.']],
+  w:['부견이 쓰러지자 비수의 대군은 갈피를 잃고 강 건너로 물러났다.',['gg','강물을 건너오는 대군을 꺾었다. 이제 일곱 해 앞선 전량의 들판이다.']],
   lo:'강을 건너온 대군에 대열이 무너졌다. 비수에서 무너졌다.',
-  a:'5호16국을 넘었습니다. 천계의 길은 진(晉)의 동진으로 이어집니다.' });
+  a:'비수를 넘었습니다. 천계의 길은 일곱 해 앞선 전량으로 이어집니다.' });
 GS('bgsk_jin1', {
   s:'천계의 낙양. 동진 환온의 북벌군이 성을 지킨다. 성문을 뚫고 환온을 쓰러뜨려라.',
   i:'356년 동진의 환온은 두 번째 북벌에서 낙양을 되찾았습니다. 천계에서는 환온이 낙양성에 서 있고, 사현과 사안이 좌우를 맡아 천계군을 막아섭니다.',
-  h:'진서는 356년 환온이 북벌에 나서 낙양을 회복했다고 전합니다. 사현과 사안은 훗날 비수 전투를 이끈 인물로, 이 판에서는 가상 출연입니다.'+GNOTE,
+  h:'진서는 356년 환온이 북벌에 나서 낙양을 회복했다고 전합니다. 사현과 사안은 훗날 비수 전투를 이끈 인물로, 이 판에서는 가상 출연입니다. 조적은 이보다 앞선 시대 사람으로 가상 출연입니다.'+GNOTE,
   l:'성루의 노병은 이동한 턴에는 쏘지 못한다. 성문 앞 부대를 꺾고 도사의 방술을 조심하며 안으로 들어가라.',
   pre:[['ojo','한강에서 시작한 우리 나라와 낙양은 멀다. 그러나 길은 이어져 있다.'],['zhw2','북벌의 끝에서 되찾은 낙양이다. 한 걸음도 내어 줄 수 없다!'],['zsh','성문을 지켜라. 쇠뇌를 당겨라!'],['pc','(성문을 열고 환온을 쓰러뜨려야 한다.)']],
   sp:[6,[['zsa','수군과 보병이 도착했다! 성 밖의 적을 협공하라!']]], boss:['zhw2','북벌의 큰 뜻이… 이 성에서…'],
-  w:['환온이 쓰러지자 낙양의 동진군은 성문을 열고 흩어졌다.',['ojo','낙양을 넘었다. 이제 같은 진(晉)의 마지막 북벌, 장안이다.']],
+  w:['환온이 쓰러지자 낙양의 동진군은 성문을 열고 흩어졌다.',['ojo','낙양을 넘었다. 진(晉)의 길도 지났다. 이제 삼국, 오나라다.']],
   lo:'성루의 쇠뇌가 일제히 쏟아졌다. 천계군이 낙양성 앞에서 무너졌다.',
-  a:'낙양을 넘었습니다. 천계의 길은 장안으로 이어집니다.' });
+  a:'낙양을 넘었습니다. 진(晉) 시대를 지나 천계의 길은 삼국의 오나라로 이어집니다.' });
 GS('bgsk_jin2', {
   s:'천계의 장안성. 동진 유유의 군이 성채에서 지휘한다. 성문을 뚫고 유유를 쓰러뜨려라.',
   i:'417년 동진의 유유는 북벌 끝에 후진의 도읍 장안을 점령했습니다. 천계에서는 유유가 환온과 사안을 거느리고 장안성에 올라서 있습니다.',
-  h:'진서와 송서는 417년 유유가 후진을 멸하고 장안을 점령했다고 전합니다. 환온과 사안은 이미 세상을 떠난 인물이라 이 판에서는 가상 출연입니다.'+GNOTE,
+  h:'진서와 송서는 417년 유유가 후진을 멸하고 장안을 점령했다고 전합니다. 환온과 사안은 이미 세상을 떠난 인물이라 이 판에서는 가상 출연입니다. 환온, 사안, 왕돈, 소준은 이미 세상을 떠난 뒤라 가상 출연입니다.'+GNOTE,
   l:'장안성은 높고 견고하다. 노병과 도사를 먼저 꺾고, 성문으로 빠르게 붙어 성채까지 올라가라.',
   pre:[['ojo','같은 장안성이다. 다만 이번엔 동진의 깃발이 걸려 있다.'],['zyy','북벌의 끝이다. 장안은 내가 지킨다. 한 놈도 올라오게 하지 마라!'],['zhw2','이 환온도 천계에 와서 다시 북벌을 외친다. 덤벼라!'],['pc','(전차는 없지만 노병이 많다. 가까이 붙어서 제압하자.)']],
   sp:[6,[['zsa','위수 나루에 수군이 도착했다! 성 밖의 적을 협공하라!']]], boss:['zyy','북벌의 대업이… 이 성에서…'],
-  w:['유유가 쓰러지자 장안성의 동진군은 성문을 열고 물러났다.',['ojo','진(晉)의 길도 지났다. 이제 삼국, 오나라다.']],
+  w:['유유가 쓰러지자 장안성의 동진군은 성문을 열고 물러났다.',['ojo','장안을 넘었다. 이제 이른 시기의 낙양이다.']],
   lo:'성루의 쇠뇌가 대열을 쓸어 냈다. 천계군이 장안성 앞에서 무너졌다.',
-  a:'진(晉) 시대를 넘었습니다. 천계의 길은 삼국의 오나라로 이어집니다.' });
+  a:'장안을 넘었습니다. 천계의 길은 낙양으로 이어집니다.' });
 GS('bgsk_wu1', {
   s:'천계의 적벽. 오의 도독 주유가 장강에서 대군을 맞는다. 황개와 감녕을 꺾고 주유를 쓰러뜨려라.',
   i:'208년 적벽에서 손권·유비 연합군이 조조의 대군을 화공으로 크게 이겼습니다. 천계에서는 주유가 오의 군을 이끌고 강가에 서서 백제의 혼들을 맞이합니다.',
-  h:'삼국지는 208년 적벽에서 주유와 황개가 화공으로 조조군을 물리쳤다고 전합니다. 이 판은 천계 설정으로, 오의 주유가 백제군과 맞서는 구성은 가상이며 손책, 손견은 이미 세상을 떠난 인물로 등장하지 않습니다.'+GNOTE,
+  h:'삼국지는 208년 적벽에서 주유와 황개가 화공으로 조조군을 물리쳤다고 전합니다. 이 판은 천계 설정으로, 오의 주유가 백제군과 맞서는 구성은 가상이며 손책, 손견은 이미 세상을 떠난 인물로 등장하지 않습니다. 손책, 손견, 태사자, 노숙은 이 싸움 이전에 사망했거나 참전하지 않은 인물이라 가상 출연입니다.'+GNOTE,
   l:'오의 수군이 강가에 상륙해 오니 여울목을 막고 한 부대씩 꺾어라. 도사의 방술과 황개의 결사를 조심하라.',
   pre:[['bmw','삼국이 다투던 땅이다. 강남의 오나라와 마주한 것은 처음이다.'],['zzy','하늘의 군이라 해도 장강을 건너는 자는 이 주유가 화공으로 맞이한다.'],['zhg2','이 황개가 선봉에 선다. 한 놈도 강을 건너게 두지 않는다!'],['pc','(오의 병사가 강가에 몰려 있다. 여울목을 먼저 장악하자.)']],
   sp:[5,[['zgn','수군이 상륙했다! 강 양쪽에서 조여라!']]], boss:['zzy','내 화공이… 천계에서도…'],
-  w:['주유가 쓰러지자 오의 수군은 강 위에서 갈피를 잃었다. 적벽의 하늘에 연기가 걷혔다.',['bmw','오의 대도독을 꺾었다. 다음은 합비의 소요진이다.']],
+  w:['주유가 쓰러지자 오의 수군은 강 위에서 갈피를 잃었다. 적벽의 하늘에 연기가 걷혔다.',['bmw','오의 대도독을 꺾었다. 삼국의 길을 모두 걸었다. 다음은 후한 말, 동탁의 시대다.']],
   lo:'강가에 몰려든 오의 군에 대열이 무너졌다. 천계군이 적벽에서 무너졌다.',
-  a:'적벽에서 오를 꺾었습니다. 천계의 길은 합비 소요진으로 이어집니다.' });
+  a:'적벽에서 오를 꺾었습니다. 삼국의 길을 넘어 천계의 길은 후한 말의 동탁으로 이어집니다.' });
 GS('bgsk_wu2', {
   s:'천계의 소요진. 오의 손권이 직접 질풍기병과 궁기병을 이끌고 나루를 지킨다.',
   i:'215년 합비 소요진에서 오의 손권은 위의 장료에게 크게 쫓겼습니다. 천계에서는 손권이 나루의 좁은 길에 진을 치고 태사자, 감녕, 능통이 좌우를 맡아 백제군과 맞섭니다.',
-  h:'삼국지는 215년 합비에서 손권의 군이 위의 장료에게 쫓겼고 능통, 감녕이 손권을 구했다고 전합니다. 태사자는 206년에 세상을 떠나 이 판에서는 가상 출연이며, 천계 설정으로 백제군이 이 싸움에 서는 구성은 가상입니다.'+GNOTE,
+  h:'삼국지는 215년 합비에서 손권의 군이 위의 장료에게 쫓겼고 능통, 감녕이 손권을 구했다고 전합니다. 태사자는 206년에 세상을 떠나 이 판에서는 가상 출연이며, 천계 설정으로 백제군이 이 싸움에 서는 구성은 가상입니다. 여몽, 한당 등은 천계 편성입니다.'+GNOTE,
   l:'좁은 나루의 길목은 요새를 끼고 싸우기 좋다. 질풍기병은 한 부대씩 앞에서 막고, 궁기병은 숲과 요새로 막아라.',
   pre:[['bmw','오의 군주가 직접 나선 나루터다. 이 길목을 열어야 다음 시대로 간다.'],['zsq','소요진은 내가 지킨다. 한 사람도 건너지 못하게 하라!'],['zts','활을 당겨라! 이 태사자가 선두에 선다!'],['pc','(좁은 길목이다. 요새를 끼고 한 부대씩 끊자.)']],
   sp:[5,[['zgn','오의 정예 기병이 소요진 나루에서 달려왔다!']]], boss:['zsq','내 소요진이… 이렇게…'],
-  w:['손권이 쓰러지자 오의 기마와 궁기병이 뿔뿔이 흩어졌다.',['bmw','군주를 쓰러뜨렸다. 이릉의 산길이 남았다.']],
+  w:['손권이 쓰러지자 오의 기마와 궁기병이 뿔뿔이 흩어졌다.',['bmw','군주를 쓰러뜨렸다. 적벽의 강이 남았다.']],
   lo:'좁은 길목에서 오의 기병이 대열을 짓밟았다.',
-  a:'소요진을 넘었습니다. 천계의 길은 이릉으로 이어집니다.' });
+  a:'소요진을 넘었습니다. 천계의 길은 적벽으로 이어집니다.' });
 GS('bgsk_wu3', {
   s:'천계의 이릉. 오의 육손이 산길에 진을 쳤다. 도사의 방술에 맞서 육손을 쓰러뜨려라.',
   i:'222년 이릉에서 오의 육손은 촉 유비의 대군을 산지에서 오래 버티다 화공으로 크게 이겼습니다. 천계에서는 육손이 그 산길에 진을 치고 주태, 한당, 감녕이 좌우를 지킵니다.',
-  h:'삼국지는 222년 이릉에서 육손이 유비의 군을 화공으로 물리쳤다고 전합니다. 감녕은 220년경 세상을 떠나 가상 출연이며, 이 판은 천계 설정입니다.'+GNOTE,
+  h:'삼국지는 222년 이릉에서 육손이 유비의 군을 화공으로 물리쳤다고 전합니다. 감녕은 220년경 세상을 떠나 가상 출연이며, 이 판은 천계 설정입니다. 여몽은 이 싸움 이전에 사망해 가상 출연입니다.'+GNOTE,
   l:'산과 숲 사이의 길목에서는 요새와 산지에 의지하라. 도사의 방술에 대열이 흩어지지 않게 하고, 후속 부대가 오기 전에 육손을 노려라.',
   pre:[['bmw','산길의 싸움이다. 오래 버티는 쪽이 이긴다.'],['zlx','서두르지 마라. 산길에서 오래 버티면 적이 먼저 지친다.'],['zjt','이 주태가 길을 막겠다. 몸에 난 상처가 훈장이다!'],['pc','(숲과 요새가 많다. 한 곳씩 점령하며 올라가자.)']],
   sp:[6,[['zhd','후속 부대가 산길 뒤에서 나타났다! 포위하라!']]], boss:['zlx','내 계책이… 천계에서도 통하지 않는가…'],
-  w:['육손이 쓰러지자 오의 군은 산길에서 흩어졌다.',['bmw','삼국의 길을 모두 걸었다. 다음은 후한 말, 동탁의 시대다.']],
+  w:['육손이 쓰러지자 오의 군은 산길에서 흩어졌다.',['bmw','이릉의 산길을 넘었다. 다음은 합비의 소요진이다.']],
   lo:'산길에서 오의 도사와 기병에 대열이 무너졌다.',
-  a:'삼국의 길을 넘었습니다. 천계의 길은 후한 말의 동탁으로 이어집니다.' });
+  a:'이릉을 넘었습니다. 천계의 길은 합비 소요진으로 이어집니다.' });
 GS('bgsk_hh1', {
   s:'천계의 호뢰관. 동탁의 서량 기병과 여포가 관문을 지킨다. 요새를 점령하고 동탁을 쓰러뜨려라.',
   i:'190년 관동의 제후들이 동탁을 치려 일어나 호뢰관과 사수관에서 맞섰습니다. 천계에서는 동탁과 여포, 화웅이 관문을 막아 백제의 혼들 앞에 섭니다.',
@@ -3511,9 +3535,9 @@ GS('bgsk_hh1', {
   l:'관문 앞의 요새가 승부처다. 여포의 질풍기병이 한 번 휩쓸고 지나가기 전에 요새를 차지하고 한 부대씩 끌어내라.',
   pre:[['bmw','난세의 시작이다. 이 관문에서 한나라의 마지막 질서가 무너졌다.'],['zdz','관동의 놈들이 오든 천계의 군이 오든 이 서량의 기병은 똑같이 짓밟는다!'],['zlb','이 여포 앞에서 덤빌 자가 있느냐!'],['pc','(여포가 가장 위험하다. 요새로 끌어들여 막아서자.)']],
   sp:[5,[['zhw3','서량의 후속 기병이 관문 너머에서 몰려왔다!']]], boss:['zdz','내 대업이… 이 관문에서…'],
-  w:['동탁이 쓰러지자 서량의 기병은 관문 너머로 도망쳤다. 호뢰관이 열렸다.',['bmw','관문을 열었다. 서쪽의 장안으로 간다.']],
+  w:['동탁이 쓰러지자 서량의 기병은 관문 너머로 도망쳤다. 호뢰관이 열렸다.',['bmw','관문을 열었다. 후한의 마지막 혼란도 넘었다. 이제 전한이다.']],
   lo:'여포의 질풍기병이 관문 앞을 휩쓸었다. 천계군이 무너졌다.',
-  a:'호뢰관을 넘었습니다. 천계의 길은 장안으로 이어집니다.' });
+  a:'호뢰관을 넘었습니다. 후한 말을 지나 천계의 길은 전한으로 이어집니다.' });
 GS('bgsk_hh2', {
   s:'천계의 장안. 동탁이 이각·곽사와 함께 궁성에서 지휘한다. 도사를 먼저 제압하고 동탁을 쓰러뜨려라.',
   i:'192년 동탁은 장안에서 여포의 손에 죽었고, 이각과 곽사가 군을 모아 장안을 다시 차지했습니다. 천계에서는 동탁이 이각과 곽사를 거느린 채 궁성을 지키고 이유의 방술이 성 안에 퍼져 있습니다.',
@@ -3521,19 +3545,19 @@ GS('bgsk_hh2', {
   l:'궁성의 도사와 노병을 먼저 제압하고, 이각·곽사의 군을 따로 떼어 놓아라. 성문으로 빠르게 붙어 성채까지 올라가라.',
   pre:[['bmw','같은 도읍이지만 지키는 자가 다르다. 이제 성채의 동탁을 노릴 때다.'],['zdz','장안은 내 도읍이다. 이각, 곽사, 성문을 걸어 잠가라!'],['zlg','이 이각이 앞장선다. 한 놈도 올라오지 못한다!'],['pc','(도사의 방술이 많다. 군을 한 곳에 몰지 말자.)']],
   sp:[6,[['zgs','동탁군의 잔당이 궁성 밖에서 몰려왔다!']]], boss:['zdz','짐의 장안이… 이렇게…'],
-  w:['동탁이 쓰러지자 장안의 서량군은 흩어졌다.',['bmw','후한의 마지막 혼란도 넘었다. 이제 전한이다.']],
+  w:['동탁이 쓰러지자 장안의 서량군은 흩어졌다.',['bmw','동탁의 도읍을 넘었다. 이제 그가 관문에서 맞서던 호뢰관이다.']],
   lo:'궁성의 도사와 노병에 대열이 흩어졌다. 천계군이 장안성에서 무너졌다.',
-  a:'후한 말을 넘었습니다. 천계의 길은 전한으로 이어집니다.' });
+  a:'장안을 넘었습니다. 천계의 길은 호뢰관으로 이어집니다.' });
 GS('bgsk_han1', {
   s:'천계의 수양. 오왕 유비가 제후국 연합군을 이끌고 성을 지킨다. 성문을 열고 오왕을 쓰러뜨려라.',
   i:'기원전 154년 오초칠국의 난이 일어났을 때, 양 효왕이 수양성을 끝까지 지켜 제후국 연합군의 진군을 막았습니다. 천계에서는 오왕 유비가 수양성 안에서 경거(전차)와 보병을 이끌고 백제군을 막아섭니다.',
-  h:'사기는 기원전 154년 오왕 유비 등 일곱 제후국이 반란을 일으켰고 수양이 끝까지 버텼으며 주아부가 이를 진압했다고 전합니다. 이 판은 천계 설정으로, 백제군이 수양성을 치고 오왕이 성에서 싸우는 구성은 가상입니다.'+GNOTE,
+  h:'사기는 기원전 154년 오왕 유비 등 일곱 제후국이 반란을 일으켰고 수양이 끝까지 버텼으며 주아부가 이를 진압했다고 전합니다. 이 판은 천계 설정으로, 백제군이 수양성을 치고 오왕이 성에서 싸우는 구성은 가상입니다. 제남왕도 반란에 가담한 제후입니다.'+GNOTE,
   l:'전차는 성안에서는 힘을 못 쓴다. 성문 앞에서 전차를 끊고 안으로 들어서라. 쇠뇌는 가까이 붙어 제압하라.',
   pre:[['gch','한이 천하를 하나로 묶고도 제후들이 일어났던 때다. 그 틈에서 시작해 보자.'],['zwb','천하를 나눌 때가 왔다. 수양만 넘으면 장안이다!'],['zcw','제후국의 연합군이 성문을 지킨다. 한 놈도 들이지 마라!'],['pc','(성안은 좁다. 전차를 성문 앞에서 끊어 내자.)']],
   sp:[6,[['zjw','제후국 연합군의 후속 부대가 도착했다! 성문 앞에서 협공하라!']]], boss:['zwb','과인의 천하가… 이 성에서…'],
-  w:['오왕 유비가 쓰러지자 제후국 연합군의 깃발이 내려갔다. 수양성의 성문이 열렸다.',['gch','한의 안정도 이 성에서 지켜졌구나. 이제 마지막 사막, 막북이다.']],
+  w:['오왕 유비가 쓰러지자 제후국 연합군의 깃발이 내려갔다. 수양성의 성문이 열렸다.',['gch','한의 안정도 이 성에서 지켜졌구나. 백제의 천계 길을 모두 걸었다. 이제 세 갈래의 하늘이 만날 때가 가까워졌다.'],['pc','(천계의 한 장을 마쳤다. 다음 길은 신라의 하늘이다.)']],
   lo:'성문 앞에서 전차와 쇠뇌에 대열이 흩어졌다.',
-  a:'수양성을 넘었습니다. 천계의 길은 마지막 막북으로 이어집니다.' });
+  a:'백제 천계 장을 모두 마쳤습니다.' });
 GS('bgsk_han2', {
   s:'천계의 막북. 표기장군 곽거병의 무강거와 질풍기병이 몰려온다. 곽거병을 쓰러뜨려라.',
   i:'기원전 119년 위청과 곽거병이 사막 북쪽 막북으로 진군해 흉노를 크게 쳤습니다. 천계에서는 곽거병이 무강거와 질풍기병을 앞세워 백제의 혼들과 맞섭니다.',
@@ -3541,9 +3565,9 @@ GS('bgsk_han2', {
   l:'무강거는 숲과 산을 지나지 못한다. 길을 막아 가두고, 질풍기병이 옆을 치는 것을 조심하라. 쇠뇌에는 바짝 붙어 제압하라.',
   pre:[['gch','한나라가 가장 높이 올랐던 때다. 천계의 길은 여기서 끝난다.'],['zgq','흉노를 쫓던 이 말발굽으로 너희의 진영을 갈라 놓겠다!'],['zpr','이 조파노의 질풍기병이 옆구리를 칠 것이다!'],['pc','(전차가 평지로만 온다. 숲과 언덕으로 길을 막자.)']],
   sp:[6,[['zlga','한군의 후속 부대가 사막 저편에서 달려왔다!']]], boss:['zgq','내 말발굽이… 사막 한가운데서…'],
-  w:['곽거병이 쓰러지자 한군의 무강거와 질풍기병이 흩어졌다. 막북의 모래바람이 잦아들었다.',['gch','백제의 천계 길을 모두 걸었다. 이제 세 갈래의 하늘이 만날 때가 가까워졌다.'],['pc','(천계의 한 장을 마쳤다. 다음 길은 신라의 하늘이다.)']],
+  w:['곽거병이 쓰러지자 한군의 무강거와 질풍기병이 흩어졌다. 막북의 모래바람이 잦아들었다.',['gch','한이 가장 높이 올랐던 때를 넘었다. 이제 한이 막 일어서던 수양성이다.']],
   lo:'무강거와 질풍기병이 천계군을 덮쳤다. 막북에서 무너졌다.',
-  a:'백제 천계 장을 모두 마쳤습니다.' });
+  a:'막북을 넘었습니다. 천계의 길은 마지막, 수양성으로 이어집니다.' });
 for (const c of BGSK_CFG) {
   for (const id of c.duels) if (!DUEL_L[id]) DUEL_L[id] = [H[id].name + '이(가) 상대한다! 덤벼라!', '내가 졌다… 천계의 군이 이토록 강하다니.', '약하다! 물러서라!'];
   BATTLES[c.id].triggers = [...(BATTLES[c.id].triggers || []), ...c.duels.map(b => DUEL(b))];
