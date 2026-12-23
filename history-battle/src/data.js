@@ -29,7 +29,7 @@ const H = {
   sg:  { name:'사기',   ch:'기', fac:'bae', cls:'sag', st:[55,60,80,75,50] },
   mgh: { name:'막고해', ch:'해', fac:'bae', cls:'sag', st:[60,50,88,50,50] },
   ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
-  ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
+  ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', sp:'gn', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
   asj: { name:'안시성주', ch:'성', fac:'gog', cls:'cav', sp:'gs', st:[95,82,88,76,85], kind:'wall', sprite:'asj' },
   gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
   ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
@@ -62,7 +62,7 @@ const H = {
   hij: { name:'행인국왕', ch:'행', fac:'hae', cls:'inf', st:[80,68,45,50,35] },
   bok: { name:'북옥저 족장', ch:'옥', fac:'buk', cls:'inf', st:[88,74,40,55,35] },
   // ---- 광개토태왕 편 ----
-  gwt: { name:'광개토태왕', ch:'담', fac:'gog', cls:'cav', sp:'cg', st:[96,94,84,82,92], kind:'cmd', sprite:'gwt' },
+  gwt: { name:'광개토태왕', ch:'담', fac:'gog', cls:'cav', sp:'ht', st:[96,94,84,82,92], kind:'cmd', sprite:'gwt' },
   mdr: { name:'모두루', ch:'모', fac:'gog', cls:'inf', sp:'mj', st:[78,80,55,60,50] },
   gmu: { name:'고무(가상)', ch:'무', fac:'gog', cls:'cav', sp:'pg', st:[70,84,48,82,55] },
   asn: { name:'아신왕', ch:'신', fac:'bae', cls:'arc', st:[72,70,58,58,25] },
@@ -73,7 +73,7 @@ const H = {
   myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', st:[84,80,60,72,35] },
   dbw: { name:'동부여왕(가상)', ch:'부', fac:'dbu', cls:'inf', st:[86,76,55,50,35] },
   // ---- 연개소문·안시성주 편 ----
-  ykm: { name:'연개소문', ch:'개', fac:'gog', cls:'cav', sp:'cg', st:[94,88,86,76,88], kind:'valor' },
+  ykm: { name:'연개소문', ch:'개', fac:'gog', cls:'cav', sp:'dm', st:[94,88,86,76,88], kind:'valor' },
   yry: { name:'영류왕', ch:'류', fac:'yr', cls:'inf', st:[55,45,60,50,40] },
   dhs: { name:'당항성 수장(가상)', ch:'당', fac:'sil', cls:'inf', sp:'mj', st:[84,74,55,52,40] },
   sjb: { name:'소정방', ch:'정', fac:'tang', cls:'cav', st:[88,84,82,72,60] },

@@ -15,6 +15,9 @@ const SPEC = {
   gs: { n:'궁신',     base:'cav', min:2, max:4, atkB:2, critB:12, note:'말 탄 신궁. 기병 이동력, 사거리 2~4칸, 공격 +2, 치명타 +12%. 상성·지형은 기병과 같음.' },
   mj: { n:'맹장',     base:'inf', defB:3, atkB:1,               note:'보병보다 단단하고(방어 +2) 공격 +1.' },
   pg: { n:'질풍기병', base:'cav', mov:6,                        note:'이동 6칸의 빠른 기병.' },
+  ht: { n:'호태왕',   base:'cav', defB:2, atkB:3, critB:8,       note:'영락태왕. 공격 +3, 방어 +2, 치명타 +8%. 상성·지형은 기병과 같음.' },
+  dm: { n:'대막리지', base:'cav', defB:3, atkB:2, critB:6,       note:'고구려 최고 관직. 방어 +3, 공격 +2, 치명타 +6%. 상성·지형은 기병과 같음.' },
+  gn: { n:'군신',     base:'cav', min:1, max:2, atkB:1, defB:1,   note:'전쟁의 신이라 불린 지략가. 사거리 1~2칸, 공격 +1, 방어 +1. 상성·지형은 기병과 같음.' },
   cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' }
 };
 const clsOf = u => (u.sp && SPEC[u.sp]) ? { ...CLS[u.cls], ...SPEC[u.sp] } : CLS[u.cls];
