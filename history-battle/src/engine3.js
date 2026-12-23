@@ -406,6 +406,26 @@
     mini.addEventListener('pointermove', e => { if (md) miniJump(e); });
     window.addEventListener('pointerup', () => { md = false; });
   })();
+  // 책략 이펙트: 시전자 주변 빛 + 대상 칸 효과, 배경을 어둡게 해 두 부대만 돋보이게 한다
+  function playSpellFx() {
+    const L = SPFX.splice(0);
+    if (!L.length || FAST() || !pxOn()) return;
+    const bd = $('board'); bd.classList.add('spdim'); setTimeout(() => bd.classList.remove('spdim'), 380 + L.length * 520);
+    const mk = (cls, x, y, st, dur) => { const d = document.createElement('i'); d.className = 'sfx ' + cls; d.style.left = ((x + .5) / W * 100) + '%'; d.style.top = ((y + .5) / H_ * 100) + '%'; if (st) Object.assign(d.style, st); fxEl.appendChild(d); setTimeout(() => d.remove(), dur || 1100); return d; };
+    const rr = (a, b) => a + Math.random() * (b - a);
+    L.forEach((f, i) => setTimeout(() => {
+      const [tx, ty] = f.d, col = { fire: 'cast-r', water: 'cast-b', earth: 'cast-y', wind: 'cast-w', heal: 'cast-g', confuse: 'cast-v', weak: 'cast-p', shield: 'cast-b' }[f.id] || 'cast-w';
+      mk('cast ' + col, f.a[0], f.a[1], null, 800);
+      if (f.id === 'fire') for (let k = 0; k < 7; k++) mk('fl', tx, ty, { '--dx': rr(-.38, .38) + 'em', animationDelay: rr(0, .3) + 's' }, 1300);
+      else if (f.id === 'water') { mk('wv', tx, ty, null, 1100); mk('wv w2', tx, ty, { animationDelay: '.18s' }, 1200); }
+      else if (f.id === 'earth') for (let k = 0; k < 6; k++) mk('rk', tx, ty, { '--dx': rr(-.4, .4) + 'em', animationDelay: rr(0, .35) + 's' }, 1300);
+      else if (f.id === 'wind') for (let k = 0; k < 3; k++) mk('wd', tx, ty, { '--dy': rr(-.3, .3) + 'em', animationDelay: k * .12 + 's' }, 1000);
+      else if (f.kind === 'heal') for (let k = 0; k < 8; k++) mk('sp', tx, ty, { '--dx': rr(-.4, .4) + 'em', animationDelay: rr(0, .5) + 's' }, 1400);
+      else if (f.kind === 'conf') mk('cf', tx, ty, null, 1500);
+      else if (f.kind === 'weak') mk('fg', tx, ty, null, 1300);
+      else if (f.kind === 'shield') mk('sh', tx, ty, null, 1200);
+    }, i * 520));
+  }
   // 공격·피격·막기·회피·반격 연출(몸 전체를 움직이는 간단한 동작)
   function playMotions() {
     const list = MOT.splice(0);
@@ -461,6 +481,7 @@
     cellsEl.innerHTML = h;
     drawMini();
     playMotions();
+    playSpellFx();
     focusSel();
     infoEl.innerHTML = infoHtml(S.sel || S.inspect);
     if (!infoEl.__tg) { infoEl.__tg = 1; infoEl.addEventListener('click', () => infoEl.classList.toggle('open')); }
@@ -527,9 +548,10 @@
   function updateSub() {
     const n = t => UNITS.filter(u => u.team === t).length;
     $('sub').textContent = `${BATTLE.year} · ${BATTLE.side.p} ${UNITS.filter(u => u.team === 'p' && !u.res).length} 대 ${BATTLE.side.e} ${UNITS.filter(u => u.team === 'e' && !(u.res && u.at !== 1)).length}${UNITS.some(u => u.res && u.at > 1) ? ' (증원 이어짐)' : ''}`;
-    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 자동으로 벌어진다(아군의 승리: 적장은 병력이 크게 줄고 2턴간 혼란)` : '');
+    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 벌어진다. 아군이 이기면 ${tg.result === 'retreat' ? (S.units.find(u => u.id === tg.b && u.leader) ? '적 총대장이 물러나 전투가 끝난다' : '적장이 퇴각한다') : '적장은 병력이 크게 줄고 2턴간 혼란에 빠진다'}(결과는 일기토가 끝난 뒤 적용)` : '');
     const notes = (BATTLE.triggers || []).map(tg => `<br><b>${tg.type === 'duel' ? '일기토' : '이벤트'}</b> ${tgNote(tg)}`).join('');
-    $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}${notes}`;
+    const strat = (BATTLE.strategy || []).map(x => `<br><b>전략</b> ${x}`).join('');
+    $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}${strat}${notes}`;
   }
 
   /* =====================  전투 시작과 화면 전환  ===================== */
@@ -647,7 +669,7 @@
     const b = BATTLES[id], st = STORY[id] || {};
     $('brTitle').textContent = b.title; $('brYear').textContent = `${b.year} · ${b.side.p} 대 ${b.side.e}`;
     $('brIntro').textContent = st.intro || '';
-    $('brWin').innerHTML = '<b>승리 조건</b> ' + b.goalWin; $('brLose').innerHTML = '<b>패배 조건</b> ' + b.goalLose;
+    $('brWin').innerHTML = '<b>승리 조건</b> ' + b.goalWin + (b.strategy && b.strategy.length ? b.strategy.map(x => '<br><b>전략</b> ' + x).join('') : ''); $('brLose').innerHTML = '<b>패배 조건</b> ' + b.goalLose;
     $('brHist').textContent = st.history || '';
     $('brGo').dataset.id = id; $('brGo').dataset.nation = b.nation;
     $('brief').hidden = false; $('brGo').focus();

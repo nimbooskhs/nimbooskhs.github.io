@@ -144,10 +144,13 @@
     if (FAST() || !d) return Promise.resolve();
     return new Promise(resolve => {
       const cv = document.createElement('canvas'); cv.width = 640; cv.height = 360;
-      const c = cv.getContext && cv.getContext('2d'); if (!c) { resolve(); return; }
+      const h = cv.getContext && cv.getContext('2d'); if (!h) { resolve(); return; }
+      // 장면은 큰 그림판에 그린 뒤 작게 줄였다가 키워 도트처럼 보이게 한다(글자는 또렷하게 따로 그림)
+      const sc = document.createElement('canvas'); sc.width = 640; sc.height = 360; const c = sc.getContext('2d');
+      const tn = document.createElement('canvas'); tn.width = 213; tn.height = 120; const tc = tn.getContext('2d', { willReadFrequently: true });
       const ov = document.createElement('div'); ov.id = 'duelfx';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(6,5,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:manipulation';
-      cv.style.cssText = 'width:min(96vw,900px);aspect-ratio:16/9;border:3px solid #e3b341;border-radius:8px;box-shadow:0 6px 30px #000a;background:#000';
+      cv.style.cssText = 'width:min(96vw,900px);aspect-ratio:16/9;border:3px solid #d0a858;border-radius:3px;box-shadow:0 0 0 2px #4a2a14,0 6px 30px #000a;background:#000;image-rendering:pixelated';
       const sk = document.createElement('button'); sk.type = 'button'; sk.textContent = '건너뛰기 ▶▶';
       sk.style.cssText = 'padding:8px 18px;border-radius:20px;border:1px solid #e3b341;background:#2a2316;color:#f0d37a;font-size:15px;cursor:pointer';
       ov.appendChild(cv); ov.appendChild(sk); document.body.appendChild(ov);
@@ -211,17 +214,20 @@
         for (const p of pops) { const q = (t - p.t0) / 900; if (q > 1) continue; c.globalAlpha = 1 - q * q; c.font = '900 30px "Noto Serif KR","Nanum Myeongjo",serif'; c.lineWidth = 5; c.strokeStyle = '#000'; c.fillStyle = p.col; c.strokeText(p.txt, p.x, p.y - q * 36); c.fillText(p.txt, p.x, p.y - q * 36); c.globalAlpha = 1; }
         if (flash > 0.02) { c.fillStyle = `rgba(255,255,255,${flash * 0.45})`; c.fillRect(0, 0, 640, 360); flash *= 0.8; }
         c.restore();
+        tc.imageSmoothingEnabled = true; tc.drawImage(sc, 0, 0, 213, 120);
+        { const im = tc.getImageData(0, 0, 213, 120), dd = im.data; for (let i = 0; i < dd.length; i += 4) { dd[i] = Math.round(dd[i] / 20) * 20; dd[i + 1] = Math.round(dd[i + 1] / 20) * 20; dd[i + 2] = Math.round(dd[i + 2] / 20) * 20; } tc.putImageData(im, 0, 0); }
+        h.imageSmoothingEnabled = false; h.drawImage(tn, 0, 0, 213, 120, 0, 0, 640, 360); h.imageSmoothingEnabled = true;
         // 위쪽 표시줄: 초상화, 이름, 체력바
         for (const f of [A, B]) {
           const left = f === A, x0 = left ? 8 : 640 - 8 - 270, y0 = 8, im = imgs[f.s.id];
-          c.fillStyle = 'rgba(12,10,16,.82)'; c.fillRect(x0, y0, 270, 40); c.strokeStyle = '#e3b341'; c.lineWidth = 2; c.strokeRect(x0, y0, 270, 40);
-          const px = left ? x0 + 4 : x0 + 270 - 36; if (im && im.complete && im.naturalWidth) c.drawImage(im, px, y0 + 4, 32, 32);
-          const tx = left ? x0 + 44 : x0 + 8; c.textAlign = 'left'; c.fillStyle = '#f4ecd2'; c.font = '900 15px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText(f.s.name, tx, y0 + 25);
-          c.font = '12px sans-serif'; c.fillStyle = '#e3b341'; c.fillText(f.s.cn, tx + 112, y0 + 25);
+          h.fillStyle = 'rgba(12,10,16,.82)'; h.fillRect(x0, y0, 270, 40); h.strokeStyle = '#e3b341'; h.lineWidth = 2; h.strokeRect(x0, y0, 270, 40);
+          const px = left ? x0 + 4 : x0 + 270 - 36; if (im && im.complete && im.naturalWidth) h.drawImage(im, px, y0 + 4, 32, 32);
+          const tx = left ? x0 + 44 : x0 + 8; h.textAlign = 'left'; h.fillStyle = '#f4ecd2'; h.font = '900 15px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText(f.s.name, tx, y0 + 25);
+          h.font = '12px sans-serif'; h.fillStyle = '#e3b341'; h.fillText(f.s.cn, tx + 112, y0 + 25);
         }
-        c.textAlign = 'center'; c.fillStyle = '#e3b341'; c.font = '900 18px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText('일 기 토', 320, 28);
-        if (t < 900) { c.globalAlpha = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 650) / 250); c.fillStyle = '#000a'; c.fillRect(0, 150, 640, 60); c.fillStyle = '#ffd86a'; c.font = '900 40px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText('일기토!', 320 + (1 - Math.min(1, t / 250)) * 80, 195); c.globalAlpha = 1; }
-        if (t >= TF + 600) { c.globalAlpha = Math.min(1, (t - TF - 600) / 300); c.fillStyle = '#000b'; c.fillRect(0, 70, 640, 50); c.fillStyle = Wn === A ? '#ffd86a' : '#ff8472'; c.font = '900 30px "Noto Serif KR","Nanum Myeongjo",serif'; c.fillText(Wn.s.name + ' 승리', 320, 106); c.globalAlpha = 1; }
+        h.textAlign = 'center'; h.fillStyle = '#e3b341'; h.font = '900 18px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText('일 기 토', 320, 28);
+        if (t < 900) { h.globalAlpha = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 650) / 250); h.fillStyle = '#000a'; h.fillRect(0, 150, 640, 60); h.fillStyle = '#ffd86a'; h.font = '900 40px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText('일기토!', 320 + (1 - Math.min(1, t / 250)) * 80, 195); h.globalAlpha = 1; }
+        if (t >= TF + 600) { h.globalAlpha = Math.min(1, (t - TF - 600) / 300); h.fillStyle = '#000b'; h.fillRect(0, 70, 640, 50); h.fillStyle = Wn === A ? '#ffd86a' : '#ff8472'; h.font = '900 30px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText(Wn.s.name + ' 승리', 320, 106); h.globalAlpha = 1; }
         if (t > TEND) { finish(); return; }
         raf = requestAnimationFrame(frame);
       };

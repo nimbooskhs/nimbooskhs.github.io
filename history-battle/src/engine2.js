@@ -159,6 +159,7 @@
     endUnit();
   }
   function applySpell(u, sp, t) {
+    SPFX.push({ id: sp.id, kind: sp.kind, a: [u.x, u.y], d: [t.x, t.y] });
     if (sp.kind === 'heal') {
       const amt = Math.round(u.int * sp.pw), before = t.hp;
       t.hp = Math.min(t.maxHp, t.hp + amt);
@@ -240,17 +241,31 @@
         const pa = S.units.find(u => u.team === 'p' && alive(u) && !u.hid && !u.pc && H[u.id] && (!tg.a || tg.a.includes(u.id)) && manh(u.x, u.y, eb.x, eb.y) === 1);
         if (!pa) return;
         S.fired.add(key);
-        const sc = u => u.atk + u.def * 0.6 + (u.lv || 1) * 0.15 + rnd() * 6;
-        const win = pa, lose = eb;   // 일기토는 아군의 승리로 정해진 이벤트: 아군은 피해가 없고, 적장은 병력이 줄고 혼란에 빠진다
+        const win = pa, lose = eb;   // 일기토는 아군의 승리로 정해진 이벤트
+        const res = tg.result || 'debuff';          // debuff: 병력 감소+혼란, retreat: 퇴각(적 총대장이면 전투 종료)
         const hp0 = { [pa.id]: pa.hp, [eb.id]: eb.hp };
-        const dl = hurtPct(lose, 0.45), dw = 0;
-        lose.conf = 2; S.mor[win.team]++; S.mor[lose.team]--;
-        const sd = u => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1: u.hp, max: u.maxHp });
+        const dl0 = res === 'retreat' ? Math.round(lose.maxHp * 0.3) : Math.round(lose.maxHp * 0.45);
+        const hpAfter = Math.max(1, lose.hp - dl0);
+        const sd = (u, hp1) => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1, max: u.maxHp });
         const pre = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || [])];
-        const post = [N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 병력 ${dl}을(를) 잃고 혼란에 빠졌다. 두 턴 동안 움직이지 못한다.`),
-          ...(tg.win || [])];
-        addLog(`일기토: ${win.name} 승. ${lose.name} 병력 -${dl}, 혼란 2턴`);
-        S.pend.push(pre, { duel: { a: sd(pa), b: sd(eb), win: win === pa ? 'a' : 'b', tile: MAP[eb.y][eb.x] } }, post);
+        // 결과는 일기토 장면이 끝난 뒤에 유닛에게 반영한다
+        const apply = () => {
+          if (!alive(lose) || S.over) return;
+          if (res === 'retreat') {
+            S.mor[win.team]++; S.mor[lose.team]--;
+            pop(lose.x, lose.y, '퇴각!', 'crit'); addLog(`일기토: ${win.name} 승. ${lose.name} 퇴각`);
+            if (lose.leader) { finish(true, `${lose.name}이(가) 일기토에 패해 물러났습니다.`); return; }
+            lose.res = true; lose.esc = true; lose.hid = false;
+          } else {
+            const dl = hurtPct(lose, 0.45); lose.conf = 2; S.mor[win.team]++; S.mor[lose.team]--;
+            addLog(`일기토: ${win.name} 승. ${lose.name} 병력 -${dl}, 혼란 2턴`);
+          }
+          render();
+        };
+        const post = [N(res === 'retreat'
+          ? `일기토는 ${win.name}의 승리! ${lose.name}은(는) 크게 패해 전장에서 물러났다.${lose.leader ? ' 총대장이 물러나 전투가 끝난다.' : ''}`
+          : `일기토는 ${win.name}의 승리! ${lose.name}은(는) 병력을 크게 잃고 혼란에 빠졌다. 두 턴 동안 움직이지 못한다.`), ...(tg.win || [])];
+        S.pend.push(pre, { duel: { a: sd(pa, pa.hp), b: sd(eb, hpAfter), win: 'a', tile: MAP[eb.y][eb.x] } }, { fn: apply }, post);
       } else if (tg.type === 'dam') {
         const du = S.units.find(u => u.id === tg.unit && u.team === 'p' && alive(u)); if (!du) return;
         const [x1, y1, x2, y2] = tg.zone;
@@ -418,6 +433,7 @@
       const item = S.pend.shift();
       if (Array.isArray(item)) await playScene(item);
       else if (item && item.duel) await playDuel(item.duel);
+      else if (item && item.fn) item.fn();
       else if (item && item.narr && !FAST()) { /* 해설은 로그에 이미 기록됨 */ }
     }
   }

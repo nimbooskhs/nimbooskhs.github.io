@@ -3,3 +3,4 @@ const PXD = {"sw-jq":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAMA
 const pxPaint = () => !/[?&]paint=0/.test(location.search) && !(typeof BATTLE !== 'undefined' && BATTLE && BATTLE.paint === false);
 const pxOn = () => !/[?&]px=0/.test(location.search);
 const MOT = [];
+const SPFX = [];
