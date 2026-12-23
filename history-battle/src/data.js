@@ -566,7 +566,7 @@ const GW = (dx = 0, yb = 10) => [
 
 /* ---------- 광개토태왕 1: 관미성 공략 (392) ---------- */
 BATTLES.gwt_gwanmi = {
-  px: true, id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
+  px: true, theme: 'autumn', id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
   map: [
     "BBBBBBBBBBBBBBBB",
     "BBBBBBBBBBBBBBBB",

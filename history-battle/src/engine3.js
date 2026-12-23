@@ -272,6 +272,7 @@
     return null;
   }
   const spr = u => {
+    if (BATTLE && BATTLE.px && u.pc && u.look) return `assets/px/pc${u.look}.png`;
     if (BATTLE && BATTLE.px && !u.pc) {
       const k = pxKind(u), f = PXSET.has(u.fac) ? u.fac : null;
       if (k && f) return `assets/px/${k}-${f}.png`;

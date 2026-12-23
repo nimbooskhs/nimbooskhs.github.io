@@ -217,7 +217,15 @@ function buildTerrainPx() {
     for (let x = 0; x < NW; x++) { let a = 0; for (let y = -rad; y <= rad; y++) a += t[Math.min(NH - 1, Math.max(0, y)) * NW + x]; for (let y = 0; y < NH; y++) { o[y * NW + x] = a / k; a += t[Math.min(NH - 1, y + rad + 1) * NW + x] - t[Math.max(0, y - rad) * NW + x]; } }
     return o;
   };
-  const GR0 = hex('#4a6e36'), GR1 = hex('#86a65a'), DT0 = hex('#8e7650'), DT1 = hex('#b49a6c');
+  const THEMES = {
+    spring: { g0: '#4a6e36', g1: '#86a65a', d0: '#8e7650', d1: '#b49a6c', fb: [34, 62, 36], trees: [['#1c3f27', '#2d6234', '#437c42', '#6aa05a', '#8bc070']], rk: ['#c2b9a2', '#9a9180', '#6d675e', '#4c4741'], flow: 1 },
+    summer: { g0: '#3e6a30', g1: '#76a24c', d0: '#8a7450', d1: '#b09868', fb: [28, 58, 32], trees: [['#16381f', '#24582c', '#3a7a3c', '#5e9e52', '#82bc68']], rk: ['#bab29c', '#928a7a', '#665f56', '#47423d'], flow: 1 },
+    autumn: { g0: '#66683a', g1: '#a39a56', d0: '#8e7248', d1: '#b8985c', fb: [66, 58, 32], trees: [['#2a4a26', '#3e6a30', '#5a8a3c', '#7aa650', '#9cc468'], ['#6a2a1a', '#a24a22', '#cc7a2c', '#e6a640', '#f4c862'], ['#5a2a20', '#8a3a28', '#b25a30', '#d68840', '#eeb060']], rk: ['#c0b49c', '#978c7a', '#6a6258', '#4a443e'], flow: 0 },
+    winter: { g0: '#9aa8b0', g1: '#dfe8ee', d0: '#a09a8c', d1: '#c8c2b4', fb: [96, 120, 120], trees: [['#16302a', '#244a40', '#386458', '#a8c0c0', '#e8f2f4']], rk: ['#d4d8de', '#a4aab6', '#747c8c', '#50566a'], flow: 0 },
+    dry: { g0: '#78703c', g1: '#b8a862', d0: '#98804e', d1: '#c8aa72', fb: [74, 70, 36], trees: [['#2c3a1e', '#445428', '#66743a', '#8a9650', '#aab468']], rk: ['#cdb894', '#a48e6c', '#78664e', '#55483a'], flow: 0 }
+  };
+  const th = THEMES[(/[?&]theme=(\w+)/.exec(location.search) || [])[1]] || THEMES[(BATTLE && BATTLE.theme) || 'spring'] || THEMES.spring;
+  const GR0 = hex(th.g0), GR1 = hex(th.g1), DT0 = hex(th.d0), DT1 = hex(th.d1);
   const wf = field('WwB', 7), dpf = field('WB', 7), df = field('D', 6), ff = field('F', 7), mf = field('M', 6);
   // 땅
   for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
@@ -232,14 +240,14 @@ function buildTerrainPx() {
     const x = (R() * NW) | 0, y = (R() * NH) | 0, b = get(x, y), up = 8 + R() * 14, hh = 2 + (R() * 2 | 0);
     for (let k = 0; k < hh; k++) put(x, y - k, b.map(v => v + up));
   }
-  for (let n = 0; n < W * H_ * .7; n++) put(R() * NW, R() * NH, [[240, 236, 200], [236, 214, 90], [224, 130, 150]][(R() * 3) | 0]);
+  for (let n = 0; n < (th.flow ? W * H_ * .7 : 0); n++) put(R() * NW, R() * NH, [[240, 236, 200], [236, 214, 90], [224, 130, 150]][(R() * 3) | 0]);
   // 숲 바닥(어둡게)
-  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const a = ff[y * NW + x]; if (a > .35) { const c = get(x, y), k = Math.min(1, (a - .35) * 2.4); put(x, y, c.map((v, q) => v * (1 - k) + [34, 62, 36][q] * k)); } }
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const a = ff[y * NW + x]; if (a > .35) { const c = get(x, y), k = Math.min(1, (a - .35) * 2.4); put(x, y, c.map((v, q) => v * (1 - k) + th.fb[q] * k)); } }
   // 물
   const WA = [hex('#2a6a92'), hex('#3a86b0'), hex('#5aa6c8')], SAND = hex('#c4ae7a');
   for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
     const a = wf[y * NW + x], i = y * NW + x;
-    if (a > .62) { const dp = dpf[i] > .55; let c = dp ? WA[0] : WA[1]; if (a < .72) c = SAND; if (n2[i] > .8) c = WA[2]; if (((x * 3 + y * 5 + ((x >> 3) * 7)) % 31 === 0) && n1[i] > .5) c = [196, 228, 240]; put(x, y, c); }
+    if (a > .62) { const dp = dpf[i] > .55; let c = dp ? WA[0] : WA[1]; if (a < .72) c = SAND; if (((y + ((x >> 4) & 1) * 4) % 8 === 0) && (x % 8) < 4 && n1[i] > .38) c = WA[2]; put(x, y, c); }
     else if (a > .5) put(x, y, SAND.map(v => v * (.86 + n2[i] * .2)));
   }
   // 여울의 돌과 거품
@@ -249,31 +257,32 @@ function buildTerrainPx() {
   const trees = [];
   for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'F') for (let k = 0; k < 5; k++) trees.push([tx * P + 3 + R() * 26, ty * P + 7 + R() * 22, 6.5 + R() * 2.6]);
   trees.sort((a, b) => a[1] - b[1]);
-  const TC = [hex('#1c3f27'), hex('#2d6234'), hex('#437c42'), hex('#6aa05a'), hex('#8bc070')];
+  const TCS = th.trees.map(p => p.map(hex));
   for (const [x, y, r] of trees) {
+    const TC = TCS[(Math.abs((x * 7 + y * 13) | 0) >> 2) % TCS.length];
     for (let k = -r; k <= r; k++) put(x + k * .8, y + r + 1, [20, 36, 22], 150);
     rect((x | 0) - 1, (y + r - 2) | 0, (x | 0), (y + r + 1) | 0, [70, 48, 30]);
     disc(x, y, r + 1, [18, 34, 24]); disc(x, y, r, TC[1]); disc(x + r * .25, y + r * .3, r * .7, TC[0]); disc(x - r * .3, y - r * .3, r * .62, TC[2]); disc(x - r * .4, y - r * .45, r * .3, TC[3]); put(x - r * .5, y - r * .6, TC[4]);
   }
-  // 산: 바위 봉우리
-  const peaks = [];
-  for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'M') { const cx = tx * P + 16, by = ty * P + 28; peaks.push([cx - 7 + R() * 4, by - 2, 24 + R() * 8, 13]); peaks.push([cx + 7 + R() * 4, by, 20 + R() * 6, 11]); peaks.push([cx + R() * 6 - 3, by - 5, 32 + R() * 8, 15]); }
-  peaks.sort((a, b) => a[1] - b[1]);
-  const RK = [hex('#b3a890'), hex('#8c8372'), hex('#5e5850')];
-  for (const [bx, by, h, hw] of peaks) {
-    for (let x = -hw - 4; x <= hw + 4; x++) put(bx + x, by + 1, [24, 34, 22], 90);
-    for (let y = 0; y < h; y++) {
-      const f = y / h, half = hw * f;
-      for (let x = -half; x <= half; x++) {
-        const gx = Math.round(bx + x), gy = Math.round(by - h + y);
-        const side = x < -half * .12 ? 0 : x > half * .25 ? 2 : 1;
-        let c = RK[side].map(v => v + (R() - .5) * 16 + (side === 0 ? -f * 8 : 0));
-        if (y < h * .22) c = side === 2 ? [190, 202, 214] : [238, 242, 246];
-        if (x <= -half + 1 || x >= half - 1) c = [34, 30, 34];
-        put(gx, gy, c);
+  // 산: 이웃 칸과 이어지는 기복 지형(높이 지도를 빛으로 비춰 면을 나눈다)
+  {
+    const RK = th.rk.map(hex);
+    if (mf.some(v => v > .3)) {
+      const rn = vn(NW, NH, 30, 2), H2 = new Float32Array(NW * NH);
+      for (let i = 0; i < H2.length; i++) { const t = Math.max(0, Math.min(1, (mf[i] - .28) / .5)); H2[i] = t * t * (3 - 2 * t) * (.55 + .7 * (1 - Math.abs(2 * rn[i] - 1)) ** 1.5); }
+      for (let y = 1; y < NH - 1; y++) for (let x = 1; x < NW - 1; x++) {
+        const i = y * NW + x, h = H2[i]; if (mf[i] < .3 || h <= .02) continue;
+        const gx = H2[i + 1] - H2[i - 1], gy = H2[i + NW] - H2[i - NW], L = -(gx * .8 + gy * 1.0) * 9 + (h - .4) * .5;
+        const k = L > .5 ? 0 : L > .1 ? 1 : L > -.25 ? 2 : 3;
+        let c = RK[k].slice();
+        if (h < .16) c = c.map((v, q) => v * .55 + [60, 80, 50][q] * .45);
+        else if (h < .3 && k > 1) c = c.map((v, q) => v * .8 + [50, 70, 46][q] * .2);
+        if (Math.hypot(gx, gy) > .1 && k === 3) c = c.map(v => v * .8);
+        put(x, y, c);
       }
+      for (let n = 0; n < W * H_ * 1.2; n++) { const x = (R() * NW) | 0, y = (R() * NH) | 0, i = y * NW + x; if (H2[i] > .5) { put(x, y, RK[0]); put(x + 1, y, RK[0]); } }
+      for (let n = 0; n < W * H_ * 3; n++) { const x = 2 + ((R() * (NW - 4)) | 0), y = 4 + ((R() * (NH - 6)) | 0), i = y * NW + x; if (H2[i] > .03 && H2[i] < .2 && mf[i] > .3) { disc(x, y, 2, [30, 58, 34]); put(x - 1, y - 1, [78, 128, 64]); } }
     }
-    put(bx, by - h, [34, 30, 34]);
   }
   // 성벽·성루·성문
   const isW = (x, y) => isCh(x, y, 'XKG');
