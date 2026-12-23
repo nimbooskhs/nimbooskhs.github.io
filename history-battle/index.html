@@ -2943,7 +2943,7 @@ const CLS = {
   inf: { n:'보병', min:1, max:1, mov:4, defB:1 },
   arc: { n:'궁병', min:2, max:3, mov:4, defB:0 },
   cav: { n:'기병', min:1, max:1, mov:5, defB:0 },
-  sag: { n:'책사', min:1, max:1, mov:4, defB:-1 },
+  sag: { n:'책사', min:1, max:2, mov:4, defB:-1, intAtk:1 },
   nav: { n:'전함', min:1, max:2, mov:5, defB:1 },
   gm:  { n:'호국무사', min:1, max:2, mov:5, defB:0, spells:['heal','fire'], mpK:.3 }
 };
@@ -2970,7 +2970,7 @@ const SPEC = {
   ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
   jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
-  ks: { n:'기마책사', base:'gm', min:1, max:2, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
+  ks: { n:'기마책사', base:'gm', min:1, max:2, intAtk:1, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -3051,7 +3051,7 @@ function effSt(u) {
 function calcStats(u) {
   const [tong, mu, ji, min, haeng] = effSt(u), c = clsOf(u);
   u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5) * (c.hpK || 1));
-  u.atk = Math.round(mu * 0.18) + (c.atkB || 0);
+  u.atk = Math.round((c.intAtk ? Math.max(mu * 0.18, ji * 0.15) : mu * 0.18)) + (c.atkB || 0);
   u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
   u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
   u.int = ji;
@@ -4236,7 +4236,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     $('costTable').innerHTML = '<table><tr><th>지형</th>' + cols.map(c => `<th>${CLS[c].n}</th>`).join('') + '</tr>'
       + Object.keys(TERR).filter(k => k !== 'X').map(k => `<tr><th>${TERR[k].n}</th>${cols.map(c => `<td>${TERR[k].cost[c] >= NO ? '불가' : TERR[k].cost[c]}</td>`).join('')}</tr>`).join('') + '</table>'
       + '<p>숲은 방어 +2, 산·성루는 방어 +3, 성문은 +1입니다. 하천과 성벽은 건널 수 없고 여울·성문으로만 지나갑니다.</p>'
-      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸, 노병 2~3칸(제자리에서만 사격).</p>'
+      + '<p>사거리: 보병·기병 1칸, 책사 계열 1~2칸(기력이 없어도 지력으로 술법 타격), 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸, 노병 2~3칸(제자리에서만 사격).</p>'
       + '<p>전차병은 숲·산·여울·대하를 지나지 못하고, 도사는 약화계(적 공격 -2)와 둔갑(아군 방어 +2)을 2턴 동안 겁니다. 적 도사도 책략을 씁니다.</p>';
     $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
       + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
