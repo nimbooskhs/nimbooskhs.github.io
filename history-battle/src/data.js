@@ -69,7 +69,7 @@ const H = {
   gms: { name:'관미성 수장(가상)', ch:'관', fac:'bae', cls:'inf', sp:'sj', st:[86,72,52,50,35], kind:'wall' },
   pjk: { name:'패려 족장(가상)', ch:'패', fac:'pae', cls:'cav', sp:'pg', st:[86,86,40,72,35] },
   wjg: { name:'왜 장군(가상)', ch:'왜', fac:'wa', cls:'inf', st:[84,80,45,55,35] },
-  nmw: { name:'신라 구원군장(가상)', ch:'신', fac:'sil', cls:'inf', st:[70,68,56,52,45] },
+  nmw: { name:'내물 마립간', ch:'물', fac:'sil', cls:'inf', st:[66,60,62,70,68], kind:'guard' },
   myh: { name:'모용희', ch:'희', fac:'hy', cls:'cav', sp:'dg', st:[80,82,38,66,25], kind:'valor' },
   myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', sp:'dg', st:[84,80,60,72,35], kind:'valor' },
   dbw: { name:'동부여왕(가상)', ch:'부', fac:'dbu', cls:'inf', st:[86,76,55,50,35] },

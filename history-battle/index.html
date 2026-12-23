@@ -639,7 +639,7 @@ const H = {
   gms: { name:'관미성 수장(가상)', ch:'관', fac:'bae', cls:'inf', sp:'sj', st:[86,72,52,50,35], kind:'wall' },
   pjk: { name:'패려 족장(가상)', ch:'패', fac:'pae', cls:'cav', sp:'pg', st:[86,86,40,72,35] },
   wjg: { name:'왜 장군(가상)', ch:'왜', fac:'wa', cls:'inf', st:[84,80,45,55,35] },
-  nmw: { name:'신라 구원군장(가상)', ch:'신', fac:'sil', cls:'inf', st:[70,68,56,52,45] },
+  nmw: { name:'내물 마립간', ch:'물', fac:'sil', cls:'inf', st:[66,60,62,70,68], kind:'guard' },
   myh: { name:'모용희', ch:'희', fac:'hy', cls:'cav', sp:'dg', st:[80,82,38,66,25], kind:'valor' },
   myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', sp:'dg', st:[84,80,60,72,35], kind:'valor' },
   dbw: { name:'동부여왕(가상)', ch:'부', fac:'dbu', cls:'inf', st:[86,76,55,50,35] },
@@ -2393,10 +2393,10 @@ STORY.gwt_arisu = {
 STORY.gwt_jongbal = {
   summary: '왜군에 짓밟힌 신라를 구원하라. 임나가라 종발성까지 왜군을 쫓아라.',
   intro: '399년 신라의 왕이 고구려에 사신을 보내 왜의 침입을 알렸습니다. 400년 광개토태왕은 5만의 보병과 기병을 보내 신라를 구원했고, 쫓기는 왜군을 임나가라의 종발성까지 몰아붙였습니다.',
-  history: '광개토태왕릉비는 영락 10년(400년) 5만 군사로 신라를 구원하고 왜군을 임나가라 종발성까지 쫓았다고 전합니다. 이 판의 지형과 왜 장군은 게임을 위한 구성이며, 신라군의 지휘관 이름은 전하지 않습니다.',
+  history: '광개토태왕릉비는 영락 10년(400년) 5만 군사로 신라를 구원하고 왜군을 임나가라 종발성까지 쫓았다고 전합니다. 이 판의 지형과 왜 장군은 게임을 위한 구성이며, 신라군의 지휘관 이름은 전하지 않습니다. 당시 신라 왕은 내물 마립간(재위 356~402)이며, 그가 직접 출전했다는 기록은 없어 이 판의 출전은 게임을 위한 설정입니다.',
   log: '왜군이 종발성에 틀어박혔다. 신라군과 함께 성문을 열어라.',
   pre: [
-    D('nmw', '고구려의 도움이 없었다면 신라는 이미 무너졌을 것입니다. 힘을 보태겠습니다.'),
+    D('nmw', '고구려의 도움이 없었다면 신라는 이미 무너졌을 것이오. 과인도 군사를 이끌고 힘을 보태겠소.'),
     D('gwt', '신라와 함께 선다. 왜군이 성 위에서 활을 쏘니 성문 앞에서 대열을 정비하라.'),
     D('wjg', '고구려가 이 먼 곳까지 올 줄이야. 성을 지켜라, 증원이 올 것이다.'),
     D('jm', '(주인공에게) 이 땅은 훗날 신라와 가야와 백제가 얽히는 곳이다. 오늘의 싸움을 기억해 두어라.')
@@ -2407,7 +2407,7 @@ STORY.gwt_jongbal = {
   ],
   win: [
     N('종발성이 항복하자 왜군은 물러났고 신라는 한숨을 돌렸다. 신라는 이후 고구려의 영향 아래 놓이게 되었다.'),
-    D('nmw', '이 은혜를 잊지 않겠습니다. 그러나… 신라는 홀로 서는 날을 기약할 것입니다.')
+    D('nmw', '이 은혜를 잊지 않겠소. 신라는 이 위기를 딛고 다시 일어설 것이오.')
   ],
   lose: [N('성문 앞에서 진격이 막히고 신라 구원군이 흩어졌다.')],
   after: '신라 구원으로 고구려는 남쪽에 큰 영향력을 얻었습니다. 그러나 서쪽의 후연이 이 틈을 노려 요동을 압박해 옵니다.'
@@ -3578,19 +3578,23 @@ for (const c of BGSK_CFG) {
   NATION_STORY.sg.done = '고구려와 백제의 길, 그리고 두 나라의 천계를 모두 걸었습니다.\n\n현재 버전은 여기까지입니다. 이어지는 이야기(신라, 천계(신라편), 천계(총집합))는 준비 중입니다. 조금만 기다려 주세요.';
 })();
 
-/* ---- 후처리: 나라 고유 병종(개마무사·수사)과 일반 병종 특성·이름 ---- */
+/* ---- 후처리: 나라 고유 병종(개마무사·수사)과 일반 병종 특성·이름 (보병 6:창병 4, 중기병·경기병 1:1) ---- */
 (() => {
-  const NM = { gog: { inf:'고구려 창병', arc:'고구려 맥궁병', cav:'고구려 경기병' }, bae: { inf:'백제 도부수', arc:'백제 장궁병', cav:'백제 경기병' } };
-  const DEF = { inf:'lsp', arc:'lar', cav:'lcv' }, LAB = { inf:'창병', arc:'궁병', cav:'경기병' };
-  for (const b of Object.values(BATTLES)) for (const u of b.units) {
-    if (u.team === 'e' && u.cls === 'cav' && !u.sp && (u.fac === 'gog' || u.fac === 'bae')) {
-      u.sp = u.fac === 'gog' ? 'km' : 'ss';
-      if (u.name === FAC[u.fac] + ' ' + CN.cav) u.name = u.fac === 'gog' ? '고구려 개마무사' : '백제 수사';
-    }
-    if (!H[u.id] && !u.sp && DEF[u.cls]) {
+  const NM = { gog: { lsw:'고구려 보병', lsp:'고구려 창병', lar:'고구려 맥궁병', hcv:'고구려 중기병', lcv:'고구려 경기병' }, bae: { lsw:'백제 도부수', lsp:'백제 창병', lar:'백제 장궁병', hcv:'백제 중기병', lcv:'백제 경기병' } };
+  const LAB = { lsw:'보병', lsp:'창병', lar:'궁병', hcv:'중기병', lcv:'경기병' };
+  for (const b of Object.values(BATTLES)) {
+    const cnt = {};
+    for (const u of b.units) {
+      if (u.team === 'e' && u.cls === 'cav' && !u.sp && (u.fac === 'gog' || u.fac === 'bae')) {
+        u.sp = u.fac === 'gog' ? 'km' : 'ss';
+        if (u.name === FAC[u.fac] + ' ' + CN.cav) u.name = u.fac === 'gog' ? '고구려 개마무사' : '백제 수사';
+      }
+      if (H[u.id] || u.sp || !['inf', 'arc', 'cav'].includes(u.cls)) continue;
+      const k = u.team + u.fac + u.cls, i = cnt[k] = (cnt[k] || 0) + 1;
+      const sp = u.cls === 'arc' ? 'lar' : u.cls === 'inf' ? (i % 5 < 3 ? 'lsw' : 'lsp') : (i % 3 === 1 ? 'hcv' : 'lcv');
       const dn = u.name === FAC[u.fac] + ' ' + CN[u.cls];
-      u.sp = DEF[u.cls];
-      if (dn) u.name = (NM[u.fac] && NM[u.fac][u.cls]) || FAC[u.fac] + ' ' + LAB[u.cls];
+      u.sp = sp;
+      if (dn) u.name = (NM[u.fac] && NM[u.fac][sp]) || FAC[u.fac] + ' ' + LAB[sp];
     }
   }
 })();
@@ -3698,7 +3702,9 @@ const SPEC = {
   gsd: { n:'결사대장', base:'inf', atkB:1, defB:2, gritB:3, note:'죽음을 각오한 결사대. 공격 +1, 방어 +1, 병력이 30% 이하가 되면 방어 +3.' },
   hm: { n:'호국무사', base:'gm', atkB:1, defB:1, note:'나라를 지키는 무사. 공격 +1, 방어 +1, 회복계와 화계를 쓸 수 있음.' },
   ks: { n:'기마책사', base:'gm', min:1, max:2, intAtk:1, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
-  lsp: { n:'창병', base:'inf', antiCav:.2, note:'창을 세워 기병을 막는 보병. 기병이 바로 붙어 공격할 때 피해 20% 감소.' },
+  lsp: { n:'창병', base:'inf', antiCav:.2, noCavEdge:1, note:'창을 세워 기병을 막는 보병. 기병이 공격해도 상성 이득이 없고 피해 20% 감소. 궁병에게는 약하다.' },
+  lsw: { n:'보병', base:'inf', rangedDef:.15, defB:1, note:'방패를 든 보병. 방어 +1, 2칸 이상 떨어진 곳에서 쏘는 공격의 피해 15% 감소.' },
+  hcv: { n:'중기병', base:'cav', note:'갑주를 두른 정규 기병. 경기병보다 단단하고 느리다.' },
   lar: { n:'궁병', base:'arc', forestDef:1, note:'숲과 산을 끼고 쏘는 궁수. 숲·산 위에서는 방어 +1.' },
   lcv: { n:'경기병', base:'cav', movB:1, defB:-1, note:'가볍게 달리는 기병. 이동 +1, 방어 -1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
@@ -4212,9 +4218,12 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     return v;
   }
   function damage(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
-    let v = Math.max(1, Math.round(rawAtk(a, ax, ay) * mult(a, d, dx, dy, ax, ay) - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
-    const ac = clsOf(d).antiCav;
-    if (ac && a.cls === 'cav' && manh(ax, ay, dx, dy) <= 1) v = Math.max(1, Math.round(v * (1 - ac)));
+    const cd = clsOf(d), dist = manh(ax, ay, dx, dy);
+    let m = mult(a, d, dx, dy, ax, ay);
+    if (cd.noCavEdge && a.cls === 'cav' && m > 1) m = 1;
+    let v = Math.max(1, Math.round(rawAtk(a, ax, ay) * m - d.def - T(dx, dy).def - auraDef(d, dx, dy)));
+    if (cd.antiCav && a.cls === 'cav' && dist <= 1) v = Math.max(1, Math.round(v * (1 - cd.antiCav)));
+    if (cd.rangedDef && dist > 1) v = Math.max(1, Math.round(v * (1 - cd.rangedDef)));
     return v;
   }
   function afterDamage(u) {
