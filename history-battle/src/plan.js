@@ -3,6 +3,18 @@
   const B = BATTLES;
   // 1) 일기토 정리: 같은 인물이 반복되는 전투와 소규모 전투에서는 일기토를 뺀다
   for (const id of ['gwt_daebang', 'bae_mahan', 'bae_paeha', 'bae_dhs']) if (B[id]) B[id].triggers = (B[id].triggers || []).filter(t => t.type !== 'duel');
+  // 일기토 추가 (사료상의 대결 + 가상의 대결)
+  const addDuel = (id, b, a, l) => { if (!B[id]) return; if (!DUEL_L[b]) DUEL_L[b] = l; const t = DUEL(b, a); B[id].triggers = [...(B[id].triggers || []), t]; };
+  addDuel('bae_hws', 'gc', ['gb'], ['신라의 화랑 관창이다! 계백 장군, 한 수 청합니다!', '아직 어리구나… 허나 그 용기는 가상하다.', '신라의 화랑은 물러서지 않는다!']);
+  addDuel('sil_hws', 'gb', ['gc'], ['백제의 계백이다! 어린 화랑이 덤비는가!', '살아서 돌려보내겠다… 다시 오너라.', '내 칼은 아직 녹슬지 않았다!']);
+  addDuel('bae_baekgang', 'sis', ['jss'], ['당의 손인사다. 백제 부흥군 따위가 막겠느냐!', '주류성의 사나이를 얕봤구나…', '부흥군의 끝이다!']);
+  addDuel('gog_ansi', 'jsm', ['asj'], ['당의 장손무기다. 안시성주, 항복하라!', '성이 이리 단단할 줄이야…', '성문은 열리지 않는다!']);
+  addDuel('ykm_jupil', 'jsm', ['gys'], ['당의 장손무기다. 고연수, 산에서 내려오라!', '산 위의 기세가 보통이 아니군…', '내려오지 않겠다!']);
+  addDuel('bae_gajam', 'cdk', ['bmw'], ['신라의 찬덕이다! 이 성은 죽어도 내주지 않는다!', '성을 지키지 못하다니…', '신라의 성은 쉽게 열리지 않는다!']);
+  addDuel('bae_pyeongyang', 'ggw', ['gg'], ['고구려의 고국원왕이다! 백제의 태자가 덤비는가!', '허… 젊은 장수의 창이 매섭구나.', '고구려의 기세를 보여 주마!']);
+  addDuel('sil_gibolpo', 'sir', ['sd'], ['당의 설인귀다. 신라의 장수여, 덤벼라!', '신라에도 이런 장수가…', '백포 장군의 창을 받아라!']);
+  addDuel('bae_wirye', 'mjh', ['ojo'], ['말갈의 대추장이다! 위례성을 짓밟아 주마!', '크윽… 물러난다!', '말갈의 말발굽을 막을 수 없다!']);
+  if (B.bgsk_wu1) { B.bgsk_wu1.triggers = (B.bgsk_wu1.triggers || []).filter(t => t.b !== 'zhg2'); addDuel('bgsk_wu1', 'zts', null, ['동래의 태사자다! 호국의 혼이여, 승부를 내자!', '이런 용사가 시간을 넘어오다니…', '의리를 걸고 싸운다!']); }
   // 한 전투의 일기토는 최대 2회
   for (const b of Object.values(B)) { let n = 0; b.triggers = (b.triggers || []).filter(t => t.type !== 'duel' || ++n <= 2); }
   // 2) 결과 유형: 총대장이 아닌 장수는 퇴각, 총대장은 부족 전투(초기 정벌)만 퇴각(=전투 종료), 나머지는 병력 감소+혼란
@@ -40,5 +52,16 @@
     if (HAND[id]) { st.unshift(...HAND[id]); for (let i = st.length - 1; i >= HAND[id].length; i--) if (/복병|수공|둑/.test(st[i]) && !/숨어 있다/.test(st[i])) st.splice(i, 1); else if (/숨어 있다|둑이 터져/.test(st[i])) st.splice(i, 1); }
     else for (let i = st.length - 1; i >= 0; i--) if (/복병/.test(st[i]) && !/숨어 있다/.test(st[i]) && amb.length) st.splice(i, 1);
     b.strategy = [...new Set(st.map(s => s.replace(/\.$/, '')))];
+    // 유인 후 복병: 숨은 부대 주변 구역에 상대 부대가 모이면 복병이 한꺼번에 일어선다
+    const ambT = ['p', 'e'].filter(tm => amb.some(u => u.team === tm) && !(b.triggers || []).some(t => t.type === 'dam'));
+    for (const tm of ambT) {
+      const a = amb.filter(u => u.team === tm), W = b.map[0].length, Hh = b.map.length;
+      const x1 = Math.max(0, Math.min(...a.map(u => u.x)) - 3), x2 = Math.min(W - 1, Math.max(...a.map(u => u.x)) + 3);
+      const y1 = Math.max(0, Math.min(...a.map(u => u.y)) - 3), y2 = Math.min(Hh - 1, Math.max(...a.map(u => u.y)) + 3);
+      const cnt = a.length >= 3 ? 2 : 1;
+      const msg = tm === 'p' ? '유인에 걸렸다! 숨어 있던 복병이 일제히 일어나 적의 옆구리를 친다!' : '적의 함정이다! 숨어 있던 복병이 일제히 일어났다!';
+      b.triggers = [...(b.triggers || []), { type: 'lure', by: tm, r: 4, count: cnt, msg, note: `${tm === 'p' ? '적' : '아군'} ${cnt}부대 이상이 숨은 부대 4칸 안에 들어서면 복병이 한꺼번에 일어선다` }];
+      b.strategy.push(tm === 'p' ? `유인 후 복병: 복병 근처로 적을 끌어들이면 ${cnt}부대부터 복병이 일제히 일어난다` : `적의 함정: 숨은 적 근처에 ${cnt}부대가 들어서면 복병이 한꺼번에 나타난다`);
+    }
   }
 })();

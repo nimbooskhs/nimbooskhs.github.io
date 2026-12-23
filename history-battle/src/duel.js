@@ -18,6 +18,30 @@
   const easeO = p => 1 - (1 - p) * (1 - p);
 
   function duelFighter(c, f, t) {
+    if (f.img && f.img.complete && f.img.naturalWidth) { duelSprite(c, f, t); return; }
+    duelFighterVec(c, f, t);
+  }
+  // 병종 도트 조형을 크게 키워 그린다 (공격·피격·쓰러짐은 기울임과 이동으로 표현)
+  function duelSprite(c, f, t) {
+    const im = f.img, S = 4.4, w = im.naturalWidth * S, hh = im.naturalHeight * S, mounted = f.type === 'cav' || f.type === 'ac' || f.type === 'km';
+    c.save(); c.imageSmoothingEnabled = false;
+    const bob = f.moving ? Math.abs(Math.sin(t * 0.03)) * 8 : Math.sin(t * 0.004 + f.x) * 1.5;
+    c.translate(f.x + f.off, f.y + f.sink - bob + 36);
+    c.scale(f.dir, 1);
+    const lean = f.swing * 0.22 - f.fall * 1.3 + (f.glow ? -0.08 : 0);
+    c.translate(0, -2); c.rotate(lean);
+    if (f.glow) { c.shadowColor = '#ffe79a'; c.shadowBlur = 26 * f.glow; }
+    if (f.draw) c.translate(-f.draw * 8, 0);
+    c.drawImage(im, -w / 2, -hh, w, hh);
+    c.shadowBlur = 0;
+    // 휘두르는 순간의 궤적
+    if (!f.fall && f.swing > 0.15 && f.type !== 'arc' && f.type !== 'sag' && f.type !== 'ac') {
+      c.globalAlpha = Math.min(0.7, f.swing); c.strokeStyle = '#fff6c8'; c.lineWidth = 8; c.lineCap = 'round';
+      c.beginPath(); c.arc(w * 0.2, -hh * 0.55, mounted ? 120 : 90, -1.2, 0.5 + f.swing * 0.6); c.stroke();
+    }
+    c.restore();
+  }
+  function duelFighterVec(c, f, t) {
     const st = DUEL_STYLE[f.s.id], [main, acc] = st ? [st.main, st.acc] : f.col, mounted = f.type === 'cav' || f.type === 'ac' || f.type === 'km', bow = f.type === 'arc' || f.type === 'ac';
     c.save();
     c.translate(f.x + f.off, f.y + f.sink);
@@ -155,7 +179,8 @@
       sk.style.cssText = 'padding:8px 18px;border-radius:20px;border:1px solid #e3b341;background:#2a2316;color:#f0d37a;font-size:15px;cursor:pointer';
       ov.appendChild(cv); ov.appendChild(sk); document.body.appendChild(ov);
       const imgs = {}; for (const s of [d.a, d.b]) { const im = new Image(); im.src = pSrc(s.id); imgs[s.id] = im; }
-      const mk = (s, x, dir) => ({ s, x, dir, y: 262, off: 0, sink: 0, fall: 0, swing: 0, draw: 0, glow: 0, shot: false, moving: false, type: duelType(s), col: DUEL_COL[s.fac] || DUEL_COL.hero, hp: s.hp0 });
+      const mkImg = s => { if (!s.img) return null; const im = new Image(); im.src = s.img; return im; };
+      const mk = (s, x, dir) => ({ s, x, dir, y: 262, off: 0, sink: 0, fall: 0, swing: 0, draw: 0, glow: 0, shot: false, moving: false, img: mkImg(s), type: duelType(s), col: DUEL_COL[s.fac] || DUEL_COL.hero, hp: s.hp0 });
       const A = mk(d.a, 180, 1), B = mk(d.b, 460, -1);
       const Wn = d.win === 'a' ? A : B, Ls = Wn === A ? B : A;
       const dL = d.win === 'a' ? d.b.hp0 - d.b.hp1 : d.a.hp0 - d.a.hp1, dW = d.win === 'a' ? d.a.hp0 - d.a.hp1 : d.b.hp0 - d.b.hp1;
@@ -204,26 +229,28 @@
         duelScene(c, 640, 360, d.tile, t);
         for (const f of [A, B]) { c.save(); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(f.x + f.off, f.y + 2, (f.type === 'inf' || f.type === 'arc' || f.type === 'sag') ? 26 : 56, 7, 0, 0, 7); c.fill(); c.restore(); }
         const order = (Wn.swing > 0.2 || (t < TF && rounds[Math.max(0, Math.min(rounds.length - 1, Math.floor((t - T0) / RD)))].att === A)) ? [B, A] : [A, B];
-        for (const f of order) duelFighter(c, f, t);
-        for (const a of arrows) { c.strokeStyle = DK; if (a.orb) { c.fillStyle = '#ffe79a'; c.beginPath(); c.arc(a.x, a.y, 8, 0, 7); c.fill(); } else { c.lineWidth = 3; c.strokeStyle = '#6a4a2c'; c.beginPath(); c.moveTo(a.x - a.dir * 18, a.y); c.lineTo(a.x + a.dir * 12, a.y); c.stroke(); c.fillStyle = '#dfe3ea'; c.beginPath(); c.moveTo(a.x + a.dir * 12, a.y - 3); c.lineTo(a.x + a.dir * 20, a.y); c.lineTo(a.x + a.dir * 12, a.y + 3); c.fill(); } }
-        for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.l -= 0.04; }
-        for (let i = parts.length - 1; i >= 0; i--) if (parts[i].l <= 0) parts.splice(i, 1);
-        for (const p of parts) { c.globalAlpha = Math.max(0, p.l); c.fillStyle = p.col; c.fillRect(p.x, p.y, 4, 4); }
-        c.globalAlpha = 1;
-        c.textAlign = 'center';
-        for (const p of pops) { const q = (t - p.t0) / 900; if (q > 1) continue; c.globalAlpha = 1 - q * q; c.font = '900 30px "Noto Serif KR","Nanum Myeongjo",serif'; c.lineWidth = 5; c.strokeStyle = '#000'; c.fillStyle = p.col; c.strokeText(p.txt, p.x, p.y - q * 36); c.fillText(p.txt, p.x, p.y - q * 36); c.globalAlpha = 1; }
-        if (flash > 0.02) { c.fillStyle = `rgba(255,255,255,${flash * 0.45})`; c.fillRect(0, 0, 640, 360); flash *= 0.8; }
         c.restore();
         tc.imageSmoothingEnabled = true; tc.drawImage(sc, 0, 0, 213, 120);
         { const im = tc.getImageData(0, 0, 213, 120), dd = im.data; for (let i = 0; i < dd.length; i += 4) { dd[i] = Math.round(dd[i] / 20) * 20; dd[i + 1] = Math.round(dd[i + 1] / 20) * 20; dd[i + 2] = Math.round(dd[i + 2] / 20) * 20; } tc.putImageData(im, 0, 0); }
         h.imageSmoothingEnabled = false; h.drawImage(tn, 0, 0, 213, 120, 0, 0, 640, 360); h.imageSmoothingEnabled = true;
+        h.save(); if (sh) h.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh);
+        for (const f of order) duelFighter(h, f, t);
+        for (const a of arrows) { h.strokeStyle = DK; if (a.orb) { h.fillStyle = '#ffe79a'; h.beginPath(); h.arc(a.x, a.y, 8, 0, 7); h.fill(); } else { h.lineWidth = 3; h.strokeStyle = '#6a4a2c'; h.beginPath(); h.moveTo(a.x - a.dir * 18, a.y); h.lineTo(a.x + a.dir * 12, a.y); h.stroke(); h.fillStyle = '#dfe3ea'; h.beginPath(); h.moveTo(a.x + a.dir * 12, a.y - 3); h.lineTo(a.x + a.dir * 20, a.y); h.lineTo(a.x + a.dir * 12, a.y + 3); h.fill(); } }
+        for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.l -= 0.04; }
+        for (let i = parts.length - 1; i >= 0; i--) if (parts[i].l <= 0) parts.splice(i, 1);
+        for (const p of parts) { h.globalAlpha = Math.max(0, p.l); h.fillStyle = p.col; h.fillRect(p.x, p.y, 4, 4); }
+        h.globalAlpha = 1;
+        h.textAlign = 'center';
+        for (const p of pops) { const q = (t - p.t0) / 900; if (q > 1) continue; h.globalAlpha = 1 - q * q; h.font = '900 30px "Noto Serif KR","Nanum Myeongjo",serif'; h.lineWidth = 5; h.strokeStyle = '#000'; h.fillStyle = p.col; h.strokeText(p.txt, p.x, p.y - q * 36); h.fillText(p.txt, p.x, p.y - q * 36); h.globalAlpha = 1; }
+        if (flash > 0.02) { h.fillStyle = `rgba(255,255,255,${flash * 0.45})`; h.fillRect(0, 0, 640, 360); flash *= 0.8; }
+        h.restore();
         // 위쪽 표시줄: 초상화, 이름, 체력바
         for (const f of [A, B]) {
           const left = f === A, x0 = left ? 8 : 640 - 8 - 270, y0 = 8, im = imgs[f.s.id];
           h.fillStyle = 'rgba(12,10,16,.82)'; h.fillRect(x0, y0, 270, 40); h.strokeStyle = '#e3b341'; h.lineWidth = 2; h.strokeRect(x0, y0, 270, 40);
           const px = left ? x0 + 4 : x0 + 270 - 36; if (im && im.complete && im.naturalWidth) h.drawImage(im, px, y0 + 4, 32, 32);
           const tx = left ? x0 + 44 : x0 + 8; h.textAlign = 'left'; h.fillStyle = '#f4ecd2'; h.font = '900 15px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText(f.s.name, tx, y0 + 25);
-          h.font = '12px sans-serif'; h.fillStyle = '#e3b341'; h.fillText(f.s.cn, tx + 112, y0 + 25);
+          h.font = '12px sans-serif'; h.fillStyle = '#e3b341'; h.textAlign = 'right'; h.fillText(f.s.cn, left ? x0 + 262 : x0 + 226, y0 + 25); h.textAlign = 'left';
         }
         h.textAlign = 'center'; h.fillStyle = '#e3b341'; h.font = '900 18px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText('일 기 토', 320, 28);
         if (t < 900) { h.globalAlpha = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 650) / 250); h.fillStyle = '#000a'; h.fillRect(0, 150, 640, 60); h.fillStyle = '#ffd86a'; h.font = '900 40px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText('일기토!', 320 + (1 - Math.min(1, t / 250)) * 80, 195); h.globalAlpha = 1; }

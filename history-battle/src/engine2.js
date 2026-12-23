@@ -246,7 +246,7 @@
         const hp0 = { [pa.id]: pa.hp, [eb.id]: eb.hp };
         const dl0 = res === 'retreat' ? Math.round(lose.maxHp * 0.3) : Math.round(lose.maxHp * 0.45);
         const hpAfter = Math.max(1, lose.hp - dl0);
-        const sd = (u, hp1) => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1, max: u.maxHp });
+        const sd = (u, hp1) => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1, max: u.maxHp, img: spr(u) });
         const pre = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || [])];
         // 결과는 일기토 장면이 끝난 뒤에 유닛에게 반영한다
         const apply = () => {
@@ -266,6 +266,16 @@
           ? `일기토는 ${win.name}의 승리! ${lose.name}은(는) 크게 패해 전장에서 물러났다.${lose.leader ? ' 총대장이 물러나 전투가 끝난다.' : ''}`
           : `일기토는 ${win.name}의 승리! ${lose.name}은(는) 병력을 크게 잃고 혼란에 빠졌다. 두 턴 동안 움직이지 못한다.`), ...(tg.win || [])];
         S.pend.push(pre, { duel: { a: sd(pa, pa.hp), b: sd(eb, hpAfter), win: 'a', tile: MAP[eb.y][eb.x] } }, { fn: apply }, post);
+      } else if (tg.type === 'lure') {
+        const foe = tg.by === 'p' ? 'e' : 'p';
+        const hid = S.units.filter(u => u.team === tg.by && alive(u) && u.hid); if (!hid.length) return;
+        const inZ = S.units.filter(u => u.team === foe && alive(u) && !u.hid && hid.some(h => manh(h.x, h.y, u.x, u.y) <= (tg.r || 4)));
+        if (inZ.length < (tg.count || 2)) return;
+        S.fired.add(key);
+        for (const h of hid) { h.hid = false; pop(h.x, h.y, '복병!', 'crit'); }
+        S.mor[tg.by]++; S.mor[foe]--;
+        addLog(tg.msg);
+        S.pend.push([N(tg.msg), ...(tg.lines || [])]);
       } else if (tg.type === 'dam') {
         const du = S.units.find(u => u.id === tg.unit && u.team === 'p' && alive(u)); if (!du) return;
         const [x1, y1, x2, y2] = tg.zone;
