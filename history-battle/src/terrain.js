@@ -311,6 +311,22 @@ function buildTerrainPx() {
     rect((x | 0) - 1, (y + r - 2) | 0, (x | 0), (y + r + 1) | 0, [70, 48, 30]);
     disc(x, y, r + 1, [18, 34, 24]); disc(x, y, r, TC[1]); disc(x + r * .25, y + r * .3, r * .7, TC[0]); disc(x - r * .3, y - r * .3, r * .62, TC[2]); disc(x - r * .4, y - r * .45, r * .3, TC[3]); put(x - r * .5, y - r * .6, TC[4]);
   }
+  // 숲 속 느낌: 숲 칸마다 앞쪽 나무를 따로 모아 유닛 위에 한 번 더 겹쳐 그린다
+  let OV = null;
+  if (PAINT) {
+    OV = new Uint8ClampedArray(NW * NH * 4);
+    const snap = D.slice(), front = [];
+    for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'F') {
+      front.push([tx * P + 7 + R() * 5, ty * P + 17 + R() * 4, 5.2 + R() * 1.2]);
+      front.push([tx * P + 23 + R() * 5, ty * P + 18 + R() * 4, 5.2 + R() * 1.2]);
+    }
+    front.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, r] of front) {
+      const TC = TCS[(Math.abs((x * 7 + y * 13) | 0) >> 2) % TCS.length];
+      disc(x, y, r + 1, [18, 34, 24]); disc(x, y, r, TC[1]); disc(x + r * .25, y + r * .3, r * .7, TC[0]); disc(x - r * .3, y - r * .3, r * .62, TC[2]); disc(x - r * .4, y - r * .45, r * .3, TC[3]); put(x - r * .5, y - r * .6, TC[4]);
+    }
+    for (let i = 0; i < NW * NH * 4; i += 4) if (D[i] !== snap[i] || D[i + 1] !== snap[i + 1] || D[i + 2] !== snap[i + 2]) { OV[i] = D[i]; OV[i + 1] = D[i + 1]; OV[i + 2] = D[i + 2]; OV[i + 3] = 255; }
+  }
   // 산: 칸마다 봉우리를 세우되, 이웃 칸의 봉우리와 겹치고 능선·기슭이 이어지게 한다
   {
     const RK = th.rk.map(hex), snow = th.snow;
@@ -380,5 +396,9 @@ function buildTerrainPx() {
   $('board').style.background = '#4a6e36';
   el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
   el.innerHTML = `<image href="${cv.toDataURL('image/png')}" width="${NW}" height="${NH}" style="image-rendering:pixelated"/>`;
+  let cy = $('canopy');
+  if (!cy) { cy = document.createElement('img'); cy.id = 'canopy'; cy.alt = ''; $('board').appendChild(cy); }
+  if (OV) { const oc = document.createElement('canvas'); oc.width = NW; oc.height = NH; oc.getContext('2d').putImageData(new ImageData(OV, NW, NH), 0, 0); cy.src = oc.toDataURL('image/png'); cy.style.display = 'block'; }
+  else cy.style.display = 'none';
 }
 const GO_ = [226, 178, 64];

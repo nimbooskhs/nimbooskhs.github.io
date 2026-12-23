@@ -170,7 +170,7 @@ BATTLES.gog_ansi = {
 
 /* ---------- 고구려 3: 평양성 (668) ---------- */
 BATTLES.gog_pyeongyang = {
-  id: 'gog_pyeongyang', nation: 'gog', title: '평양성 전투', year: '668년', side: { p: '고구려', e: '당·신라' }, lvRange: [38, 44],
+  theme: 'autumn', id: 'gog_pyeongyang', nation: 'gog', title: '평양성 전투', year: '668년', side: { p: '고구려', e: '당·신라' }, lvRange: [38, 44],
   map: [
     "............",
     ".F.......F..",
@@ -208,7 +208,7 @@ BATTLES.gog_pyeongyang = {
 /* ---------- 백제 1: 평양성 (371) ---------- */
 BATTLES.bae_pyeongyang = {
   join: ['gch'],
-  id: 'bae_pyeongyang', nation: 'bae', title: '평양성 전투', year: '371년', side: { p: '백제', e: '고구려' },
+  theme: 'autumn', id: 'bae_pyeongyang', nation: 'bae', title: '평양성 전투', year: '371년', side: { p: '백제', e: '고구려' },
   map: [
     "..XXXXXXXX..",
     "..XKKKKKKX..",
@@ -311,7 +311,7 @@ BATTLES.bae_baekgang = {
 /* ---------- 신라 1: 관산성 (554) ---------- */
 BATTLES.sil_gwansan = {
   join: ['kmr'],
-  id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
+  theme: 'summer', id: 'sil_gwansan', nation: 'sil', title: '관산성 전투', year: '554년', side: { p: '신라', e: '백제' },
   map: [
     "MMMF....FMMM",
     "MF...C....FM",
@@ -821,7 +821,7 @@ BATTLES.gwt_dongbuyeo = {
 
 /* =====================  고구려 중기: 을지문덕 편 (612)  ===================== */
 BATTLES.ejm_yodong = {
-  id: 'ejm_yodong', nation: 'gog', title: '요동성 방어', year: '612년', side: { p: '고구려', e: '수' }, time: 'day', lvRange: [22, 28],
+  theme: 'summer', id: 'ejm_yodong', nation: 'gog', title: '요동성 방어', year: '612년', side: { p: '고구려', e: '수' }, time: 'day', lvRange: [22, 28],
   map: [
     "..F......F......",
     "................",
@@ -856,7 +856,7 @@ BATTLES.ejm_yodong = {
 };
 
 BATTLES.ejm_yuin = {
-  id: 'ejm_yuin', nation: 'gog', title: '유인과 후퇴', year: '612년', side: { p: '고구려', e: '수' }, time: 'day', lvRange: [24, 30],
+  theme: 'summer', id: 'ejm_yuin', nation: 'gog', title: '유인과 후퇴', year: '612년', side: { p: '고구려', e: '수' }, time: 'day', lvRange: [24, 30],
   map: [
     "F....M......F...",
     "..F.......F.....",
@@ -897,7 +897,7 @@ const YK = (yb = 9) => [
 ];
 
 BATTLES.ykm_coup = {
-  id: 'ykm_coup', nation: 'gog', title: '연개소문의 정변', year: '642년', side: { p: '연개소문', e: '영류왕' }, time: 'night', lvRange: [28, 34],
+  theme: 'autumn', id: 'ykm_coup', nation: 'gog', title: '연개소문의 정변', year: '642년', side: { p: '연개소문', e: '영류왕' }, time: 'night', lvRange: [28, 34],
   map: [
     "..F..........F..",
     "................",
@@ -930,7 +930,7 @@ BATTLES.ykm_coup = {
 };
 
 BATTLES.ykm_dangsung = {
-  id: 'ykm_dangsung', nation: 'gog', title: '당항성 공략', year: '643년', side: { p: '고구려', e: '신라' }, time: 'day', lvRange: [30, 36],
+  theme: 'autumn', id: 'ykm_dangsung', nation: 'gog', title: '당항성 공략', year: '643년', side: { p: '고구려', e: '신라' }, time: 'day', lvRange: [30, 36],
   map: [
     "MM..F.......F.MM",
     "M...............",
@@ -960,7 +960,7 @@ BATTLES.ykm_dangsung = {
 };
 
 BATTLES.ykm_jupil = {
-  id: 'ykm_jupil', nation: 'gog', title: '주필산 전투', year: '645년', side: { p: '고구려', e: '당' }, time: 'day', lvRange: [32, 38],
+  theme: 'summer', id: 'ykm_jupil', nation: 'gog', title: '주필산 전투', year: '645년', side: { p: '고구려', e: '당' }, time: 'day', lvRange: [32, 38],
   map: [
     "MM...F......F.MM",
     "M..............M",
@@ -994,7 +994,7 @@ BATTLES.ykm_jupil = {
 };
 
 BATTLES.ykm_sasu = {
-  id: 'ykm_sasu', nation: 'gog', title: '사수 대첩', year: '662년', side: { p: '고구려', e: '당' }, time: 'day', lvRange: [36, 42],
+  theme: 'winter', id: 'ykm_sasu', nation: 'gog', title: '사수 대첩', year: '662년', side: { p: '고구려', e: '당' }, time: 'day', lvRange: [36, 42],
   join: ['ykm', 'asj'],
   map: [
     "M...F.......F..M",

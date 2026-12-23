@@ -191,3 +191,13 @@ body.pxui img.s,body.pxui .uleg img{image-rendering:pixelated}
   body.pxui #info .sub{display:block}
   body.pxui .dock .hint{display:none}
 }
+
+.board.paint .tok .spr{transform-origin:50% 100%}
+.board.paint .tok.k-cb .spr{transform:scale(1.2)}
+.board.paint .tok.k-bw .spr{transform:scale(1.12)}
+.board.paint .tok.k-sg .spr{transform:scale(1.08)}
+.board.paint .tok .chip{display:none!important}
+.board.paint .tok.hero .hp{left:14%!important}
+
+#canopy{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:4;display:none}
+.board.paint .tok.infor .spr{filter:brightness(.86) saturate(.9)}
