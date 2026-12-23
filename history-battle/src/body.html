@@ -120,8 +120,8 @@
       <button type="button" id="bEnd">턴 종료</button>
     </div>
     </div>
-    <div class="card rules">
-      <b>전투 규칙</b>
+    <details class="card rules" id="rulesCard">
+      <summary><b>전투 규칙</b> <small>탭하면 펼쳐집니다</small></summary>
       <div class="uleg">
         <span><img src="assets/units/inf-sil.svg" alt="">보병</span><em>›</em>
         <span><img src="assets/units/arc-sil.svg" alt="">궁병</span><em>›</em>
@@ -138,7 +138,7 @@
       <p>복병은 숲·산에 숨어 적에게 보이지 않습니다. 숨은 채 첫 공격을 하면 기습이 되어 피해 1.5배, 회피·반격이 없습니다. 숲·산을 벗어나면 모습이 드러납니다.</p>
       <details><summary>병종별 지형 이동 비용</summary><div id="costTable"></div></details>
       <details><summary>책략 종류</summary><div id="spellTable"></div></details>
-    </div>
+    </details>
     <ol class="log" id="log" aria-live="polite"></ol>
   </aside>
 </main>

@@ -859,3 +859,5 @@
   }
 })();
 </script>
+
+try { const rc = document.getElementById('rulesCard'); if (rc) rc.open = window.innerWidth >= 900; } catch (_) {}
