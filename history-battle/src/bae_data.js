@@ -29,7 +29,7 @@ Object.assign(H, {
   jjd: { name:'죽죽', ch:'죽', fac:'sil', cls:'inf', sp:'mj', st:[72,76,46,56,45], kind:'last' }
 });
 PORT_IDS.push('stk','hsd','mhs','ojo','ogn','mrj','eum','bmw','ssc','ejw','yc','mjh','nkt','mgk','mhk','gjb','gsg','ksn','chh','cdk','nch','kps','jjd');
-// 고구려 인물 특성 재고: 추모성왕은 신궁, 광개토태왕은 정복의 기세
+// 고구려 인물 특성 재고: 동명성왕은 신궁, 광개토태왕은 정복의 기세
 H.jm.kind = 'archer'; H.gwt.kind = 'conqueror';
 
 // 병종·인물 특성 보강 (아군/적군)

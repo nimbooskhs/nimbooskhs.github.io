@@ -262,32 +262,37 @@ function buildTerrainPx() {
       for (let y = 0; y < NH; y++) { let a = 0; for (let x = -r; x <= r; x++) a += A[y * NW + Math.min(NW - 1, Math.max(0, x))]; for (let x = 0; x < NW; x++) { t[y * NW + x] = a / k; a += A[y * NW + Math.min(NW - 1, x + r + 1)] - A[y * NW + Math.max(0, x - r)]; } }
       for (let x = 0; x < NW; x++) { let a = 0; for (let y = -r; y <= r; y++) a += t[Math.min(NH - 1, Math.max(0, y)) * NW + x]; for (let y = 0; y < NH; y++) { o[y * NW + x] = a / k; a += t[Math.min(NH - 1, y + r + 1) * NW + x] - t[Math.max(0, y - r) * NW + x]; } }
       return o; };
-    const nm = vn(NW, NH, 26, 2), ffs = bl(ff, 6), mfs = bl(mf, 6);
+    const nm = vn(NW, NH, 26, 2), ffs = bl(bl(ff, 8), 5), mfs = bl(bl(mf, 8), 5);
     const FA = new Float32Array(NW * NH), MA = new Float32Array(NW * NH);
-    for (let i = 0; i < NW * NH; i++) { FA[i] = ffs[i] * 1.25 + (n1[i] - .5) * .55 + (nm[i] - .5) * .75 + (n2[i] - .5) * .2 - .1; MA[i] = mfs[i] * 1.25 + (n1[i] - .5) * .5 + (nm[i] - .5) * .7 + (n2[i] - .5) * .22 - .1; }
+    for (let i = 0; i < NW * NH; i++) { FA[i] = ffs[i] * 1.55 + (n1[i] - .5) * .42 + (nm[i] - .5) * .5 + (n2[i] - .5) * .12 - .14; MA[i] = mfs[i] * 1.55 + (n1[i] - .5) * .4 + (nm[i] - .5) * .46 + (n2[i] - .5) * .14 - .14; }
     const at = (A, x, y) => A[Math.max(0, Math.min(NH - 1, y)) * NW + Math.max(0, Math.min(NW - 1, x))];
     const CAN = [[30, 54, 32], [44, 76, 40], [64, 102, 50], [96, 134, 66], [128, 160, 88]];
     const RKp = [[168, 158, 138], [136, 126, 110], [102, 96, 86], [72, 68, 64]], MOSS = [74, 94, 52];
+    const sstep = (v, e0, e1) => Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+    const mix = (a, b, k) => a.map((v, q) => v * (1 - k) + b[q] * k);
     for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
       const i = y * NW + x, c0 = get(x, y);
-      const fs = at(FA, x - 5, y - 4);
-      if (fs > .5 && FA[i] <= .5) put(x, y, c0.map(v => v * .72));                 // 숲 그림자(오른쪽 아래)
-      const ms = at(MA, x - 4, y - 3);
-      if (ms > .5 && MA[i] <= .5) put(x, y, c0.map(v => v * .7));
-      if (FA[i] > .5) {
-        const lit = (at(FA, x - 3, y - 3) - at(FA, x + 3, y + 3)) * 3 + (cn[i] - .5) * 1.6 + (n2[i] - .5) * .5;
-        let k = lit > .5 ? 4 : lit > .22 ? 3 : lit > -.05 ? 2 : lit > -.4 ? 1 : 0;
-        let c = CAN[k].slice(); if (FA[i] < .55) c = c.map(v => v * .62);
-        if (th.snow) c = c.map((v, q) => v * .55 + [232, 240, 244][q] * .45 * (lit > 0 ? 1 : .4));
-        put(x, y, c);
-      } else if (MA[i] > .5) {
-        const sl = (at(MA, x - 3, y - 3) - at(MA, x + 3, y + 3)) * 3.2 + (nm[i] - .5) * 1.6 + (n2[i] - .5) * .9 + (cn[i] - .5) * .5;
-        const k = sl > .45 ? 0 : sl > .05 ? 1 : sl > -.4 ? 2 : 3;
-        let c = RKp[k].slice(); const low = Math.max(0, Math.min(1, (1.16 - MA[i]) * 3.4));
-        c = c.map((v, q) => v * (1 - low * .78) + MOSS[q] * low * .78);
-        if (th.snow && sl > .1) c = [236, 242, 248];
-        put(x, y, c);
+      let c = c0;
+      const fsh = sstep(at(FA, x - 5, y - 4), .46, .56) * (1 - sstep(FA[i], .46, .56));
+      const msh = sstep(at(MA, x - 4, y - 3), .46, .56) * (1 - sstep(MA[i], .46, .56));
+      c = mix(c, c.map(v => v * .68), Math.max(fsh, msh));
+      const fc = sstep(FA[i], .47, .53), mc = sstep(MA[i], .47, .53);
+      if (mc > 0) {
+        const sl = (at(MA, x + 3, y + 3) - at(MA, x - 3, y - 3)) * 3 + (nm[i] - .5) * 1.5 + (n2[i] - .5) * .8 + (cn[i] - .5) * .5;
+        const k = sl > .5 ? 0 : sl > .12 ? 1 : sl > -.3 ? 2 : 3;
+        let r = RKp[k].slice(); const low = sstep(1.3 - MA[i], .1, .6);
+        r = mix(r, mix(MOSS, CAN[2], .35), low * .8);
+        if (th.snow && sl > .1) r = [236, 242, 248];
+        c = mix(c, r, mc);
       }
+      if (fc > 0) {
+        const lit = (at(FA, x + 3, y + 3) - at(FA, x - 3, y - 3)) * 3 + (cn[i] - .5) * 1.6 + (n2[i] - .5) * .5;
+        const k = lit > .5 ? 4 : lit > .22 ? 3 : lit > -.05 ? 2 : lit > -.4 ? 1 : 0;
+        let r = CAN[k].slice(); if (FA[i] < .56) r = r.map(v => v * .7);
+        if (th.snow) r = r.map((v, q) => v * .55 + [232, 240, 244][q] * .45 * (lit > 0 ? 1 : .4));
+        c = mix(c, r, fc);
+      }
+      if (c !== c0) put(x, y, c);
     }
   }
   // 숲: 나무

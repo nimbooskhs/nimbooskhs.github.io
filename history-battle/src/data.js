@@ -49,8 +49,8 @@ const H = {
   jss: { name:'지수신', ch:'신', fac:'bur', cls:'arc', st:[74,72,60,60,50] },
   abe: { name:'아베노히라부', ch:'아', fac:'wa', cls:'nav', st:[70,68,50,60,35] },
   ech: { name:'에치노타쿠쓰', ch:'에', fac:'wa', cls:'nav', st:[64,70,40,60,25] },
-  // ---- 고구려 건국기 (추모성왕 편) ----
-  jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'cav', sp:'gs', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
+  // ---- 고구려 건국기 (동명성왕 편) ----
+  jm:  { name:'동명성왕', ch:'동', fac:'gog', cls:'cav', sp:'gs', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
   oi:  { name:'오이',   ch:'오', fac:'gog', cls:'inf', sp:'mj', st:[74,78,48,60,50], kind:'grit' },
   mr:  { name:'마리',   ch:'마', fac:'gog', cls:'inf', sp:'mj', st:[70,76,45,58,45], kind:'ambush' },
   hb:  { name:'협보',   ch:'협', fac:'gog', cls:'sag', sp:'cm', st:[60,45,76,50,45], kind:'scheme' },
@@ -430,14 +430,14 @@ grow('gog_ansi', {
 });
 
 
-/* =====================  고구려 건국기: 추모성왕 편 (기원전 37~28)  ===================== */
+/* =====================  고구려 건국기: 동명성왕 편 (기원전 37~28)  ===================== */
 const JM_FRONT = (x0 = 0) => [
   hr('p','jm',6,8,{ leader:true }), hr('p','oi',4,8), hr('p','mr',8,8), hr('p','sso',5,9), hr('p','hb',7,9),
   P('gog','inf',3,8), P('gog','inf',5,8), P('gog','inf',7,8), P('gog','inf',9,8),
   P('gog','arc',3,9), P('gog','arc',6,9), P('gog','arc',9,9), P('gog','cav',2,8), P('gog','cav',10,8)
 ];
 
-/* ---------- 추모성왕 1: 말갈 격퇴 ---------- */
+/* ---------- 동명성왕 1: 말갈 격퇴 ---------- */
 BATTLES.jm_malgal = {
   id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
   map: [
@@ -454,7 +454,7 @@ BATTLES.jm_malgal = {
   ],
   mode: 'leader', limit: 10,
   goalWin: '말갈 추장을 쓰러뜨리기. 숲에 숨은 복병으로 적 기병의 옆구리를 치자',
-  goalLose: '추모성왕이 쓰러지거나, 고구려군이 전멸하거나, 10턴이 지나면 패배',
+  goalLose: '동명성왕이 쓰러지거나, 고구려군이 전멸하거나, 10턴이 지나면 패배',
   units: [
     ...JM_FRONT(),
     P('gog','cav',10,5,'n',{ amb:true }), P('gog','inf',1,6,'n',{ amb:true }),
@@ -466,7 +466,7 @@ BATTLES.jm_malgal = {
   ]
 };
 
-/* ---------- 추모성왕 2: 비류국 병합 ---------- */
+/* ---------- 동명성왕 2: 비류국 병합 ---------- */
 BATTLES.jm_biryu = {
   id: 'jm_biryu', nation: 'gog', title: '비류국 병합', year: '기원전 36년', side: { p: '고구려', e: '비류국' }, time: 'day', lvRange: [2, 8],
   map: [
@@ -483,7 +483,7 @@ BATTLES.jm_biryu = {
   ],
   mode: 'leader', limit: 14,
   goalWin: '비류국왕 송양을 쓰러뜨리기. 비류수의 여울은 두 곳뿐이다. 건너는 적을 여울에서 막자',
-  goalLose: '추모성왕이 쓰러지거나, 고구려군이 전멸하거나, 14턴이 지나면 패배',
+  goalLose: '동명성왕이 쓰러지거나, 고구려군이 전멸하거나, 14턴이 지나면 패배',
   units: [
     ...JM_FRONT().map(u => ({ ...u, y: u.y })),
     P('gog','cav',9,7,'n',{ amb:true }), P('gog','arc',1,7,'n',{ amb:true }),
@@ -495,7 +495,7 @@ BATTLES.jm_biryu = {
   ]
 };
 
-/* ---------- 추모성왕 3: 행인국 정벌 (오이·부분노) ---------- */
+/* ---------- 동명성왕 3: 행인국 정벌 (오이·부분노) ---------- */
 BATTLES.jm_haeng = {
   paint: true, id: 'jm_haeng', nation: 'gog', title: '행인국 정벌', year: '기원전 32년', side: { p: '고구려', e: '행인국' }, time: 'day', lvRange: [3, 9],
   map: [
@@ -512,7 +512,7 @@ BATTLES.jm_haeng = {
   ],
   mode: 'leader', limit: 12,
   goalWin: '산속 성채의 행인국왕을 쓰러뜨리기. 산길 숲에는 적의 복병이 숨어 있다',
-  goalLose: '추모성왕이 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
+  goalLose: '동명성왕이 쓰러지거나, 고구려군이 전멸하거나, 12턴이 지나면 패배',
   units: [
     hr('p','jm',5,7,{ leader:true }), hr('p','oi',6,8), hr('p','bbn',5,9), hr('p','mr',7,9),
     P('gog','inf',4,8), P('gog','inf',5,8), P('gog','inf',7,8), P('gog','inf',8,8,'e'),
@@ -525,7 +525,7 @@ BATTLES.jm_haeng = {
   ]
 };
 
-/* ---------- 추모성왕 4: 북옥저 정벌 (부위염) ---------- */
+/* ---------- 동명성왕 4: 북옥저 정벌 (부위염) ---------- */
 BATTLES.jm_okjeo = {
   id: 'jm_okjeo', nation: 'gog', title: '북옥저 정벌', year: '기원전 28년', side: { p: '고구려', e: '북옥저' }, time: 'day', lvRange: [4, 10],
   join: ['jm'],
