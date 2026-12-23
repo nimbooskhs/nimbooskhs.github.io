@@ -5220,7 +5220,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
 
   window.__g = {
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
-    loadBattle, spawnReserves, healAt, applySpell, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
+    loadBattle, playDuel, spawnReserves, healAt, applySpell, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
     get SAVE() { return SAVE; }, get GAME() { return GAME; }, setGame, enterGame, showCreate, openSlots, showCamp, prepareUnits, gainExp, commitWin, showNation, showBrief, startBattle, showTitle
   };
   fillRules();
@@ -5250,16 +5250,20 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     X: { sky:['#c98a5e','#f0d9a8'], gr:'#8b857a', far:'#6d675c', wall:1 }
   };
   ['G', 'K', 'R', 'C'].forEach(k => { DUEL_BG[k] = DUEL_BG.X; });
+  // 영웅 전용 조형: 일기토 장면에서 갑옷·머리 장식·활·말을 따로 그린다
+  const DUEL_STYLE = {
+    jm: { main:'#2a2129', acc:'#b5262a', gold:'#e3b341', skin:'#e0ad83', band:'#c43a35', horse:'#3a271e', bd:1, bow:'gak' }
+  };
   const duelType = u => u.cls === 'sag' ? 'sag' : u.cls === 'arc' ? 'arc' : u.cls === 'cav' ? (u.sp === 'ac' || u.sp === 'gs' ? 'ac' : u.sp === 'km' ? 'km' : 'cav') : 'inf';
   const DK = '#1b1620', SKIN = '#f1cfa6';
   const easeO = p => 1 - (1 - p) * (1 - p);
 
   function duelFighter(c, f, t) {
-    const [main, acc] = f.col, mounted = f.type === 'cav' || f.type === 'ac' || f.type === 'km', bow = f.type === 'arc' || f.type === 'ac';
+    const st = DUEL_STYLE[f.s.id], [main, acc] = st ? [st.main, st.acc] : f.col, mounted = f.type === 'cav' || f.type === 'ac' || f.type === 'km', bow = f.type === 'arc' || f.type === 'ac';
     c.save();
     c.translate(f.x + f.off, f.y + f.sink);
     c.scale(f.dir * 1.22, 1.22);
-    const HH = [...String(f.s.id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), hv = HH % 3, bd = (HH >> 3) % 4, skin = ['#f1cfa6', '#e6b98a', '#d9a173', '#f4d9b8'][(HH >> 5) % 4], oldh = (HH >> 7) % 4 === 0;
+    const HH = [...String(f.s.id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), hv = st ? 0 : HH % 3, bd = st ? st.bd : (HH >> 3) % 4, skin = st ? st.skin : ['#f1cfa6', '#e6b98a', '#d9a173', '#f4d9b8'][(HH >> 5) % 4], oldh = (HH >> 7) % 4 === 0;
     c.rotate(-f.fall * 1.35);
     c.lineJoin = c.lineCap = 'round';
     const ln = (x1, y1, x2, y2, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
@@ -5267,7 +5271,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     const run = f.moving ? t * 0.018 : 0, bob = f.moving ? Math.sin(t * 0.03) * 2 : Math.sin(t * 0.004) * 1;
     let by = 0;                    // 몸통을 올리는 높이(말 위)
     if (mounted) {
-      const steel = f.type === 'km', hc = steel ? '#9aa3b2' : '#5b3b26';
+      const steel = f.type === 'km', hc = steel ? '#9aa3b2' : st && st.horse ? st.horse : '#5b3b26';
       by = -44;
       for (const [lx, ph] of [[-30, 0], [-18, 2.6], [22, 1.3], [34, 3.9]]) {
         const a = Math.sin(run + ph) * (f.moving ? 0.7 : 0.08);
@@ -5296,11 +5300,23 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     c.closePath(); fl(main);
     if (f.type === 'km' || f.type === 'arc' || f.type === 'inf') { c.beginPath(); c.rect(-14, ty - 38, 28, 12); c.fillStyle = 'rgba(255,255,255,.18)'; c.fill(); }
     c.beginPath(); c.rect(-14, ty - 4, 28, 5); fl(acc, 1.5);
+    if (st) { for (let k = 0; k < 4; k++) ln(-13, ty - 30 + k * 8, 13, ty - 30 + k * 8, 1.1, 'rgba(210,200,222,.4)'); ln(0, ty - 38, 0, ty - 5, 3, st.acc); ln(-14, ty - 38, 14, ty - 38, 2.6, st.gold); ln(-14, ty - 5, 14, ty - 5, 2, st.gold); }
     c.beginPath(); c.arc(2, ty - 52, 12.5, 0, 7); fl(skin);
+    if (st) {
+      // 머리카락·상투·붉은 머리띠·금 장식
+      c.beginPath(); c.moveTo(-11, ty - 50); c.quadraticCurveTo(-13, ty - 68, 2, ty - 69); c.quadraticCurveTo(15, ty - 68, 14, ty - 54); c.quadraticCurveTo(6, ty - 60, -11, ty - 50); c.closePath(); fl('#14100f', 2);
+      c.beginPath(); c.arc(-1, ty - 75, 6.5, 0, 7); fl('#14100f', 2);
+      ln(-9, ty - 76, 7, ty - 76, 2.6, st.gold); c.beginPath(); c.arc(-9, ty - 76, 1.8, 0, 7); c.fillStyle = st.gold; c.fill(); c.beginPath(); c.arc(7, ty - 76, 1.8, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(-12, ty - 57); c.quadraticCurveTo(2, ty - 66, 15, ty - 58); c.lineTo(15, ty - 53); c.quadraticCurveTo(2, ty - 60, -12, ty - 51); c.closePath(); fl(st.band, 1.8);
+      c.beginPath(); c.arc(8, ty - 58, 3.2, 0, 7); fl(st.gold, 1.2);
+      const fw = Math.sin(t * 0.012) * 3 + (f.moving ? 5 : 0);
+      c.beginPath(); c.moveTo(-11, ty - 55); c.quadraticCurveTo(-24 - fw, ty - 58 + fw * 0.4, -34 - fw, ty - 50); c.quadraticCurveTo(-24, ty - 52, -11, ty - 51); c.closePath(); fl(st.band, 1.4);
+    } else {
     c.beginPath();
     if (f.type === 'sag') { c.moveTo(-11, ty - 55); c.lineTo(-9, ty - 72); c.lineTo(13, ty - 72); c.lineTo(13, ty - 55); c.lineTo(2, ty - 60); } else { c.moveTo(-10, ty - 53); c.quadraticCurveTo(-10, ty - 70, 2, ty - 70); c.quadraticCurveTo(14, ty - 70, 14, ty - 53); c.quadraticCurveTo(6, ty - 58, -10, ty - 53); }
     c.closePath(); fl(f.type === 'km' ? '#b7bfcc' : f.type === 'sag' ? '#27304f' : acc, 2);
     if (f.type !== 'sag') { c.beginPath(); c.moveTo(2, ty - 70); c.lineTo(5, ty - 82); c.lineTo(-1, ty - 70); fl('#c8392f', 1.5); }
+    }
     c.beginPath(); c.arc(8, ty - 52, 1.6, 0, 7); c.fillStyle = DK; c.fill();
     // 장수 개성: 눈썹·수염·투구 장식·어깨 갑옷
     ln(5, ty - 57.5, 13, ty - 56, 2.4, DK);
@@ -5319,10 +5335,16 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (bow) {
       const pull = f.draw, bx = sx + 26, by2 = sy + 2;
       ln(sx, sy, bx, by2, 6, SKIN);
-      c.beginPath(); c.moveTo(bx - 6, by2 - 30); c.quadraticCurveTo(bx + 16, by2, bx - 6, by2 + 30); c.lineWidth = 4; c.strokeStyle = '#8a5a2a'; c.stroke();
+      const gak = st && st.bow === 'gak', tX = gak ? bx - 2 : bx - 6, tY = gak ? 34 : 30;
+      if (gak) {
+        c.beginPath(); c.moveTo(bx - 2, by2 - 34); c.quadraticCurveTo(bx - 12, by2 - 24, bx - 6, by2 - 14); c.bezierCurveTo(bx + 24, by2 - 8, bx + 24, by2 + 8, bx - 6, by2 + 14); c.quadraticCurveTo(bx - 12, by2 + 24, bx - 2, by2 + 34);
+        c.lineWidth = 6.4; c.strokeStyle = DK; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#7a4224'; c.stroke();
+        for (const dy of [-22, -11, 11, 22]) ln(bx + (Math.abs(dy) > 15 ? -8 : 3) , by2 + dy - 2, bx + (Math.abs(dy) > 15 ? -8 : 3), by2 + dy + 2, 4.4, st.gold);
+        ln(bx + 7, by2 - 4, bx + 7, by2 + 4, 5.4, st.acc);
+      } else { c.beginPath(); c.moveTo(bx - 6, by2 - 30); c.quadraticCurveTo(bx + 16, by2, bx - 6, by2 + 30); c.lineWidth = 4; c.strokeStyle = '#8a5a2a'; c.stroke(); }
       const px = bx - 4 - pull * 24;
-      ln(bx - 6, by2 - 30, px, by2, 1.4, '#efe6cc'); ln(px, by2, bx - 6, by2 + 30, 1.4, '#efe6cc');
-      if (pull > 0.05 && !f.shot) { ln(px, by2, bx + 22, by2, 2, '#6a4a2c'); ln(bx + 22, by2, bx + 28, by2, 3, '#dfe3ea'); }
+      ln(tX, by2 - tY, px, by2, 1.4, '#efe6cc'); ln(px, by2, tX, by2 + tY, 1.4, '#efe6cc');
+      if (pull > 0.05 && !f.shot) { ln(px, by2, bx + 22, by2, 2, '#6a4a2c'); ln(bx + 22, by2, bx + 28, by2, 3, '#dfe3ea'); if (gak) { ln(px, by2, px + 7, by2 - 3.4, 1.8, '#c8392f'); ln(px, by2, px + 7, by2 + 3.4, 1.8, '#c8392f'); ln(px + 3, by2, px + 11, by2, 2.4, '#efe6cc'); } }
       ln(sx - 2, sy, px, by2, 5, SKIN);
     } else if (f.type === 'sag') {
       const a = -1.2 + sw * 1.2;
