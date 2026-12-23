@@ -154,6 +154,7 @@ GS('gsk_han2', {
   a:'막북을 넘었습니다. 천계의 길은 마지막, 백등산으로 이어집니다.' });
 
 NATION_STORY.gsk.done = '고구려의 천계 길을 모두 걸었습니다. 이제 천계의 길은 백제의 시간으로 이어집니다.';
+DUEL_L.xzl = ['위의 장료다! 팔백으로 십만을 흩었던 이 칼을 받아 보아라!', '허… 천계의 왕이 이토록 강하다니. 내가 졌다.', '아직 멀었다! 장료의 이름을 기억하라!'];
 for (const c of GSK_CFG) {
   for (const id of c.duels) if (!DUEL_L[id]) DUEL_L[id] = [H[id].name + '이(가) 상대한다! 덤벼라!', '내가 졌다… 천계의 군이 이토록 강하다니.', '약하다! 물러서라!'];
   BATTLES[c.id].triggers = [...(BATTLES[c.id].triggers || []), ...c.duels.map(b => DUEL(b))];

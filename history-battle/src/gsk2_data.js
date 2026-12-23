@@ -18,6 +18,7 @@ Object.assign(H, {
   xjh:  { name:'장합', ch:'합', fac:'wei', cls:'cav', sp:'pg', st:[86,86,78,84,60], kind:'ambush' },
   xjhg: { name:'조홍', ch:'홍', fac:'wei', cls:'inf', sp:'mj', st:[80,84,56,58,55], kind:'guard' },
   xjin: { name:'조인', ch:'인', fac:'wei', cls:'inf', sp:'sj', st:[84,82,64,60,58], kind:'wall' },
+  xzl:  { name:'장료', ch:'료', fac:'wei', cls:'cav', sp:'cg', st:[90,92,76,80,66], kind:'valor' },
   xhj:  { name:'허저', ch:'저', fac:'wei', cls:'inf', sp:'mj', st:[70,98,30,62,50], kind:'valor' },
   xlsu: { name:'유수(광무제)', ch:'수', fac:'hh', cls:'cav', sp:'dj', st:[92,84,90,72,85], kind:'cmd' },
   xdu:  { name:'등우', ch:'우', fac:'hh', cls:'sag', sp:'ms', st:[86,50,90,56,66], kind:'scheme' },
@@ -33,7 +34,7 @@ Object.assign(H, {
   xgo:  { name:'공손오', ch:'오', fac:'han', cls:'inf', st:[74,76,56,60,50] },
   xsj:  { name:'소건', ch:'건', fac:'han', cls:'cav', sp:'pg', st:[78,76,60,70,55], kind:'grit' }
 });
-PORT_IDS.push(...['xwgn','xydy','xwyg','xpbl','xmhw','xmgk','xmss','xmpy','xsmy','xdye','xwjn','xgjc','xjjo','xhhd','xsh','xjh','xjhg','xjin','xhj','xlsu','xdu','xow','xwp','xwmg','xwy','xwsh','xmd','xzhw','xyhw','xwc','xgo','xsj']);
+PORT_IDS.push(...['xwgn','xydy','xwyg','xpbl','xmhw','xmgk','xmss','xmpy','xsmy','xdye','xwjn','xgjc','xjjo','xhhd','xsh','xjh','xjhg','xjin','xhj','xzl','xlsu','xdu','xow','xwp','xwmg','xwy','xwsh','xmd','xzhw','xyhw','xwc','xgo','xsj']);
 
 /* ----- 지도 틀 (16×14) ----- */
 const GMAPS = {
@@ -122,9 +123,9 @@ const GSK_CFG = [
  { id:'gsk_wei3', title:'사곡 전투 · 위', year:'219년 (천계)', sideE:'위', fac:'wei', map:'pass', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xjh','flank'],['xjhg','front']],
    mix:{ jj:3, inf:3, nb:5, arc:3, cg:2, ms:2, ds:1 }, res:{ at:6, mix:{ jj:2, nb:2, arc:2 }, msg:'한중의 위군 후속 부대가 산길로 내려왔다!' },
    goalWin:'산길 위의 요새를 넘어 위의 조조를 쓰러뜨리기. 좁은 길목의 쇠뇌를 조심하자', duels:['xjh','xjhg'] },
- { id:'gsk_wei2', title:'적벽 전투 · 위', year:'208년 (천계)', sideE:'위', fac:'wei', map:'river', leader:'xjjo', heroes:[['xjin','front'],['xsh','flank'],['xhhd','flank']],
+ { id:'gsk_wei2', title:'적벽 전투 · 위', year:'208년 (천계)', sideE:'위', fac:'wei', map:'river', leader:'xjjo', heroes:[['xjin','front'],['xsh','flank'],['xhhd','flank'],['xzl','flank']],
    mix:{ inf:4, jj:2, nb:4, arc:3, cg:3, ms:2, ds:1 }, res:{ at:5, mix:{ inf:3, nb:2, arc:2 }, msg:'조조의 후방 부대가 강가에 도착했다!' },
-   goalWin:'위의 조조를 쓰러뜨리기. 후방을 지키던 조인도 나와 있으니 서두르지 말고 여울목을 막자', duels:['xjin','xsh'] },
+   goalWin:'위의 조조를 쓰러뜨리기. 후방을 지키던 조인도 나와 있으니 서두르지 말고 여울목을 막자', duels:['xjin','xzl'] },
  { id:'gsk_wei1', title:'관도 전투 · 위', year:'200년 (천계)', sideE:'위', fac:'wei', map:'field', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xhj','front']], names:{ cj:'벽력거' },
    mix:{ inf:4, cj:3, nb:4, arc:3, cg:3, ms:2 }, res:{ at:5, mix:{ inf:2, cg:2, nb:2 }, msg:'조조의 후속 부대가 들판 저편에 모습을 드러냈다!' },
    goalWin:'위의 조조를 쓰러뜨리기. 벽력거와 쇠뇌의 대열은 이동한 턴에는 쏘지 못하는 쇠뇌를 노려 가까이 붙자', duels:['xhhd','xhj'] },
