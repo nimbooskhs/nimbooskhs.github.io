@@ -148,6 +148,32 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 /* 레트로 도트 시험판 */
 .board.px .spr{image-rendering:pixelated;filter:none;top:auto;bottom:-4%;height:122%}
 .board.px .terrain{image-rendering:pixelated}
+/* 레트로 화면 틀(시험판): 어두운 가죽 바탕 + 청동 테두리 + 붉은 버튼 */
+body.pxui{background:radial-gradient(ellipse at 50% 0,#2a1c1a 0,#140e10 70%);--panel:#241a1a;--line:#8a6a32}
+body.pxui #vBattle h1{color:#f2dca0;text-shadow:0 2px 0 #3a1612,0 0 12px #a8741840;letter-spacing:.04em}
+body.pxui #vBattle .top p{color:#c9b48a}
+body.pxui #vBattle .turn{background:linear-gradient(#5a2a22,#321512);color:#f6e6c0;border:2px solid #c9a050;border-radius:4px;box-shadow:inset 0 0 0 1px #2a1008}
+body.pxui #vBattle .turn.p{color:#cfe2ff}
+body.pxui #vBattle .turn.e{color:#ffc4b8}
+body.pxui #vBattle .mor{background:#2a1c10;border-color:#c9a050;color:#f6dc90;border-radius:3px}
+body.pxui #vBattle .card{background:linear-gradient(#2b201e,#1b1315);border:2px solid #a07a38;border-radius:4px;box-shadow:inset 0 0 0 1px #3a2412,inset 0 0 18px #0008,0 3px 0 #0a0608}
+body.pxui #vBattle .hint{color:#f0e2bc;text-shadow:0 1px 0 #000a}
+body.pxui #vBattle .board{border:3px solid #b98e42;border-radius:3px;box-shadow:0 0 0 2px #4a2a14,0 0 0 4px #a07a38,0 6px 18px #000a}
+body.pxui #vBattle .btns button{background:linear-gradient(#8a3228 0,#5c201a 55%,#3a1210 100%);color:#fbebc4;border:2px solid #d0a858;border-radius:4px;box-shadow:inset 0 1px 0 #ffffff30,0 2px 0 #0a0405;text-shadow:0 1px 0 #000a;font-weight:700;letter-spacing:.04em}
+body.pxui #vBattle .btns button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 4px #0008}
+body.pxui #vBattle .btns button:disabled{filter:grayscale(.6)}
+body.pxui #vBattle #bWait,body.pxui #vBattle #bSpell,body.pxui #vBattle #bEnd{border-color:#d0a858}
+body.pxui #vBattle #bEnd{background:linear-gradient(#a8872e,#6e5416);color:#fff3cc}
+body.pxui #vBattle .spells button{background:linear-gradient(#3a2a48,#241830);border:2px solid #b69be8;border-radius:4px}
+body.pxui #vBattle .nm .sw{border:2px solid #d0a858;border-radius:3px;box-shadow:0 0 0 2px #3a2412}
+body.pxui #vBattle .nm b{color:#f6e2a8;font-family:var(--serif)}
+body.pxui #vBattle .st dt{color:#c9b48a}
+body.pxui #vBattle .st dd{color:#fbeec8}
+body.pxui #vBattle .bar{background:#0c0708;border:1px solid #6a4c22;border-radius:2px}
+body.pxui #vBattle .rules,body.pxui #vBattle .log{color:#d6c6a0}
+body.pxui #vBattle .zoombar{color:#c9b48a}
+body.pxui #vBattle .zoombar button,body.pxui #vBattle .ghost{background:linear-gradient(#3a2a22,#241814);color:#f0e2bc;border:2px solid #a07a38;border-radius:3px}
+body.pxui #vBattle .zoombar button.on{background:linear-gradient(#8a3228,#5c201a);border-color:#e0bc68;color:#fff3cc}
 .view[hidden]{display:none}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1040px;margin:0 auto 12px}
 .ghost{background:var(--panel);color:var(--text);border:1px solid #4a4f5e;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation}
@@ -3992,7 +4018,7 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
   }
   function buildTerrain() {
     const on = (BATTLE && BATTLE.px) || /[?&]px=1/.test(location.search);
-    $('board').classList.toggle('px', !!on);
+    $('board').classList.toggle('px', !!on); document.body.classList.toggle('pxui', !!on);
     if (on) { try { return buildTerrainPx(); } catch (e) { console.error(e); } }
     return buildTerrainSvg();
   }
@@ -4041,7 +4067,7 @@ function buildTerrainPx() {
     spring: { g0: '#4a6e36', g1: '#86a65a', d0: '#8e7650', d1: '#b49a6c', fb: [34, 62, 36], trees: [['#1c3f27', '#2d6234', '#437c42', '#6aa05a', '#8bc070']], rk: ['#c2b9a2', '#9a9180', '#6d675e', '#4c4741'], flow: 1 },
     summer: { g0: '#3e6a30', g1: '#76a24c', d0: '#8a7450', d1: '#b09868', fb: [28, 58, 32], trees: [['#16381f', '#24582c', '#3a7a3c', '#5e9e52', '#82bc68']], rk: ['#bab29c', '#928a7a', '#665f56', '#47423d'], flow: 1 },
     autumn: { g0: '#66683a', g1: '#a39a56', d0: '#8e7248', d1: '#b8985c', fb: [66, 58, 32], trees: [['#2a4a26', '#3e6a30', '#5a8a3c', '#7aa650', '#9cc468'], ['#6a2a1a', '#a24a22', '#cc7a2c', '#e6a640', '#f4c862'], ['#5a2a20', '#8a3a28', '#b25a30', '#d68840', '#eeb060']], rk: ['#c0b49c', '#978c7a', '#6a6258', '#4a443e'], flow: 0 },
-    winter: { g0: '#9aa8b0', g1: '#dfe8ee', d0: '#a09a8c', d1: '#c8c2b4', fb: [96, 120, 120], trees: [['#16302a', '#244a40', '#386458', '#a8c0c0', '#e8f2f4']], rk: ['#d4d8de', '#a4aab6', '#747c8c', '#50566a'], flow: 0 },
+    winter: { snow: 1, g0: '#9aa8b0', g1: '#dfe8ee', d0: '#a09a8c', d1: '#c8c2b4', fb: [96, 120, 120], trees: [['#16302a', '#244a40', '#386458', '#a8c0c0', '#e8f2f4']], rk: ['#d4d8de', '#a4aab6', '#747c8c', '#50566a'], flow: 0 },
     dry: { g0: '#78703c', g1: '#b8a862', d0: '#98804e', d1: '#c8aa72', fb: [74, 70, 36], trees: [['#2c3a1e', '#445428', '#66743a', '#8a9650', '#aab468']], rk: ['#cdb894', '#a48e6c', '#78664e', '#55483a'], flow: 0 }
   };
   const th = THEMES[(/[?&]theme=(\w+)/.exec(location.search) || [])[1]] || THEMES[(BATTLE && BATTLE.theme) || 'spring'] || THEMES.spring;
@@ -4084,24 +4110,42 @@ function buildTerrainPx() {
     rect((x | 0) - 1, (y + r - 2) | 0, (x | 0), (y + r + 1) | 0, [70, 48, 30]);
     disc(x, y, r + 1, [18, 34, 24]); disc(x, y, r, TC[1]); disc(x + r * .25, y + r * .3, r * .7, TC[0]); disc(x - r * .3, y - r * .3, r * .62, TC[2]); disc(x - r * .4, y - r * .45, r * .3, TC[3]); put(x - r * .5, y - r * .6, TC[4]);
   }
-  // 산: 이웃 칸과 이어지는 기복 지형(높이 지도를 빛으로 비춰 면을 나눈다)
+  // 산: 칸마다 봉우리를 세우되, 이웃 칸의 봉우리와 겹치고 능선·기슭이 이어지게 한다
   {
-    const RK = th.rk.map(hex);
-    if (mf.some(v => v > .3)) {
-      const rn = vn(NW, NH, 30, 2), H2 = new Float32Array(NW * NH);
-      for (let i = 0; i < H2.length; i++) { const t = Math.max(0, Math.min(1, (mf[i] - .28) / .5)); H2[i] = t * t * (3 - 2 * t) * (.55 + .7 * (1 - Math.abs(2 * rn[i] - 1)) ** 1.5); }
-      for (let y = 1; y < NH - 1; y++) for (let x = 1; x < NW - 1; x++) {
-        const i = y * NW + x, h = H2[i]; if (mf[i] < .3 || h <= .02) continue;
-        const gx = H2[i + 1] - H2[i - 1], gy = H2[i + NW] - H2[i - NW], L = -(gx * .8 + gy * 1.0) * 9 + (h - .4) * .5;
-        const k = L > .5 ? 0 : L > .1 ? 1 : L > -.25 ? 2 : 3;
-        let c = RK[k].slice();
-        if (h < .16) c = c.map((v, q) => v * .55 + [60, 80, 50][q] * .45);
-        else if (h < .3 && k > 1) c = c.map((v, q) => v * .8 + [50, 70, 46][q] * .2);
-        if (Math.hypot(gx, gy) > .1 && k === 3) c = c.map(v => v * .8);
-        put(x, y, c);
+    const RK = th.rk.map(hex), snow = th.snow;
+    // 기슭: 산 칸 주변을 바위+풀 섞은 둔덕으로 깔아 한 덩어리로 보이게 한다
+    for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+      const a = mf[y * NW + x]; if (a < .28) continue;
+      const k = Math.min(1, (a - .28) * 2.2), c = get(x, y);
+      put(x, y, c.map((v, q) => v * (1 - k * .75) + (RK[2][q] * .5 + [58, 78, 50][q] * .5) * k * .75 + (n2[y * NW + x] - .5) * 10));
+    }
+    const peaks = [];
+    for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'M') {
+      const cx = tx * P + 16, by = ty * P + 29, up = isCh(tx, ty - 1, 'M'), side = isCh(tx - 1, ty, 'M') || isCh(tx + 1, ty, 'M');
+      const big = 26 + R() * 10 + (up ? 4 : 0);
+      peaks.push([cx + R() * 6 - 3, by - 3, big, 15 + R() * 3]);
+      peaks.push([cx - 11 + R() * 4, by + 1, 17 + R() * 6, 11 + R() * 2]);
+      peaks.push([cx + 11 + R() * 4, by + 1, 15 + R() * 6, 10 + R() * 2]);
+      if (side) peaks.push([cx + 16 * (isCh(tx + 1, ty, 'M') ? 1 : -1), by - 6, 20 + R() * 6, 11]);
+    }
+    peaks.sort((p, q) => p[1] - q[1]);
+    for (const [bx, by, h, hw] of peaks) {
+      const crest = bx + (R() - .5) * hw * .5;
+      for (let y = 0; y < h; y++) {
+        const f = y / h, half = hw * Math.pow(f, .85) + (y === 0 ? 0 : .5), gy = Math.round(by - h + y);
+        for (let x = -half; x <= half; x++) {
+          const gx = Math.round(bx + x), i = Math.min(NW - 1, Math.max(0, gx)) + Math.min(NH - 1, Math.max(0, gy)) * NW, nz = n2[i];
+          const u = (gx - crest) / Math.max(1, half);
+          let k = u < -.08 ? (nz > .58 ? 0 : 1) : (nz < .36 ? 3 : 2);
+          if (Math.abs(u) < .06 && f > .12) k = 3;                    // 능선의 어두운 골
+          if (u < -.5 && f > .4 && nz > .7) k = 0;
+          let c = RK[k].slice();
+          if (snow && f < .26 + nz * .08 && u < .5) c = u < -.05 ? [240, 244, 248] : [186, 198, 212];
+          if (f > .86) c = c.map((v, q) => v * .72 + [58, 80, 52][q] * .28);   // 기슭은 풀빛
+          if (x <= -half + .8 || x >= half - .8 || y === 0) c = [30, 26, 30];
+          put(gx, gy, c);
+        }
       }
-      for (let n = 0; n < W * H_ * 1.2; n++) { const x = (R() * NW) | 0, y = (R() * NH) | 0, i = y * NW + x; if (H2[i] > .5) { put(x, y, RK[0]); put(x + 1, y, RK[0]); } }
-      for (let n = 0; n < W * H_ * 3; n++) { const x = 2 + ((R() * (NW - 4)) | 0), y = 4 + ((R() * (NH - 6)) | 0), i = y * NW + x; if (H2[i] > .03 && H2[i] < .2 && mf[i] > .3) { disc(x, y, 2, [30, 58, 34]); put(x - 1, y - 1, [78, 128, 64]); } }
     }
   }
   // 성벽·성루·성문

@@ -134,3 +134,29 @@ h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,4.5vw,30px);mar
 /* 레트로 도트 시험판 */
 .board.px .spr{image-rendering:pixelated;filter:none;top:auto;bottom:-4%;height:122%}
 .board.px .terrain{image-rendering:pixelated}
+/* 레트로 화면 틀(시험판): 어두운 가죽 바탕 + 청동 테두리 + 붉은 버튼 */
+body.pxui{background:radial-gradient(ellipse at 50% 0,#2a1c1a 0,#140e10 70%);--panel:#241a1a;--line:#8a6a32}
+body.pxui #vBattle h1{color:#f2dca0;text-shadow:0 2px 0 #3a1612,0 0 12px #a8741840;letter-spacing:.04em}
+body.pxui #vBattle .top p{color:#c9b48a}
+body.pxui #vBattle .turn{background:linear-gradient(#5a2a22,#321512);color:#f6e6c0;border:2px solid #c9a050;border-radius:4px;box-shadow:inset 0 0 0 1px #2a1008}
+body.pxui #vBattle .turn.p{color:#cfe2ff}
+body.pxui #vBattle .turn.e{color:#ffc4b8}
+body.pxui #vBattle .mor{background:#2a1c10;border-color:#c9a050;color:#f6dc90;border-radius:3px}
+body.pxui #vBattle .card{background:linear-gradient(#2b201e,#1b1315);border:2px solid #a07a38;border-radius:4px;box-shadow:inset 0 0 0 1px #3a2412,inset 0 0 18px #0008,0 3px 0 #0a0608}
+body.pxui #vBattle .hint{color:#f0e2bc;text-shadow:0 1px 0 #000a}
+body.pxui #vBattle .board{border:3px solid #b98e42;border-radius:3px;box-shadow:0 0 0 2px #4a2a14,0 0 0 4px #a07a38,0 6px 18px #000a}
+body.pxui #vBattle .btns button{background:linear-gradient(#8a3228 0,#5c201a 55%,#3a1210 100%);color:#fbebc4;border:2px solid #d0a858;border-radius:4px;box-shadow:inset 0 1px 0 #ffffff30,0 2px 0 #0a0405;text-shadow:0 1px 0 #000a;font-weight:700;letter-spacing:.04em}
+body.pxui #vBattle .btns button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 4px #0008}
+body.pxui #vBattle .btns button:disabled{filter:grayscale(.6)}
+body.pxui #vBattle #bWait,body.pxui #vBattle #bSpell,body.pxui #vBattle #bEnd{border-color:#d0a858}
+body.pxui #vBattle #bEnd{background:linear-gradient(#a8872e,#6e5416);color:#fff3cc}
+body.pxui #vBattle .spells button{background:linear-gradient(#3a2a48,#241830);border:2px solid #b69be8;border-radius:4px}
+body.pxui #vBattle .nm .sw{border:2px solid #d0a858;border-radius:3px;box-shadow:0 0 0 2px #3a2412}
+body.pxui #vBattle .nm b{color:#f6e2a8;font-family:var(--serif)}
+body.pxui #vBattle .st dt{color:#c9b48a}
+body.pxui #vBattle .st dd{color:#fbeec8}
+body.pxui #vBattle .bar{background:#0c0708;border:1px solid #6a4c22;border-radius:2px}
+body.pxui #vBattle .rules,body.pxui #vBattle .log{color:#d6c6a0}
+body.pxui #vBattle .zoombar{color:#c9b48a}
+body.pxui #vBattle .zoombar button,body.pxui #vBattle .ghost{background:linear-gradient(#3a2a22,#241814);color:#f0e2bc;border:2px solid #a07a38;border-radius:3px}
+body.pxui #vBattle .zoombar button.on{background:linear-gradient(#8a3228,#5c201a);border-color:#e0bc68;color:#fff3cc}

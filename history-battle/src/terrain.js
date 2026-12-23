@@ -172,7 +172,7 @@
   }
   function buildTerrain() {
     const on = (BATTLE && BATTLE.px) || /[?&]px=1/.test(location.search);
-    $('board').classList.toggle('px', !!on);
+    $('board').classList.toggle('px', !!on); document.body.classList.toggle('pxui', !!on);
     if (on) { try { return buildTerrainPx(); } catch (e) { console.error(e); } }
     return buildTerrainSvg();
   }
@@ -221,7 +221,7 @@ function buildTerrainPx() {
     spring: { g0: '#4a6e36', g1: '#86a65a', d0: '#8e7650', d1: '#b49a6c', fb: [34, 62, 36], trees: [['#1c3f27', '#2d6234', '#437c42', '#6aa05a', '#8bc070']], rk: ['#c2b9a2', '#9a9180', '#6d675e', '#4c4741'], flow: 1 },
     summer: { g0: '#3e6a30', g1: '#76a24c', d0: '#8a7450', d1: '#b09868', fb: [28, 58, 32], trees: [['#16381f', '#24582c', '#3a7a3c', '#5e9e52', '#82bc68']], rk: ['#bab29c', '#928a7a', '#665f56', '#47423d'], flow: 1 },
     autumn: { g0: '#66683a', g1: '#a39a56', d0: '#8e7248', d1: '#b8985c', fb: [66, 58, 32], trees: [['#2a4a26', '#3e6a30', '#5a8a3c', '#7aa650', '#9cc468'], ['#6a2a1a', '#a24a22', '#cc7a2c', '#e6a640', '#f4c862'], ['#5a2a20', '#8a3a28', '#b25a30', '#d68840', '#eeb060']], rk: ['#c0b49c', '#978c7a', '#6a6258', '#4a443e'], flow: 0 },
-    winter: { g0: '#9aa8b0', g1: '#dfe8ee', d0: '#a09a8c', d1: '#c8c2b4', fb: [96, 120, 120], trees: [['#16302a', '#244a40', '#386458', '#a8c0c0', '#e8f2f4']], rk: ['#d4d8de', '#a4aab6', '#747c8c', '#50566a'], flow: 0 },
+    winter: { snow: 1, g0: '#9aa8b0', g1: '#dfe8ee', d0: '#a09a8c', d1: '#c8c2b4', fb: [96, 120, 120], trees: [['#16302a', '#244a40', '#386458', '#a8c0c0', '#e8f2f4']], rk: ['#d4d8de', '#a4aab6', '#747c8c', '#50566a'], flow: 0 },
     dry: { g0: '#78703c', g1: '#b8a862', d0: '#98804e', d1: '#c8aa72', fb: [74, 70, 36], trees: [['#2c3a1e', '#445428', '#66743a', '#8a9650', '#aab468']], rk: ['#cdb894', '#a48e6c', '#78664e', '#55483a'], flow: 0 }
   };
   const th = THEMES[(/[?&]theme=(\w+)/.exec(location.search) || [])[1]] || THEMES[(BATTLE && BATTLE.theme) || 'spring'] || THEMES.spring;
@@ -264,24 +264,42 @@ function buildTerrainPx() {
     rect((x | 0) - 1, (y + r - 2) | 0, (x | 0), (y + r + 1) | 0, [70, 48, 30]);
     disc(x, y, r + 1, [18, 34, 24]); disc(x, y, r, TC[1]); disc(x + r * .25, y + r * .3, r * .7, TC[0]); disc(x - r * .3, y - r * .3, r * .62, TC[2]); disc(x - r * .4, y - r * .45, r * .3, TC[3]); put(x - r * .5, y - r * .6, TC[4]);
   }
-  // 산: 이웃 칸과 이어지는 기복 지형(높이 지도를 빛으로 비춰 면을 나눈다)
+  // 산: 칸마다 봉우리를 세우되, 이웃 칸의 봉우리와 겹치고 능선·기슭이 이어지게 한다
   {
-    const RK = th.rk.map(hex);
-    if (mf.some(v => v > .3)) {
-      const rn = vn(NW, NH, 30, 2), H2 = new Float32Array(NW * NH);
-      for (let i = 0; i < H2.length; i++) { const t = Math.max(0, Math.min(1, (mf[i] - .28) / .5)); H2[i] = t * t * (3 - 2 * t) * (.55 + .7 * (1 - Math.abs(2 * rn[i] - 1)) ** 1.5); }
-      for (let y = 1; y < NH - 1; y++) for (let x = 1; x < NW - 1; x++) {
-        const i = y * NW + x, h = H2[i]; if (mf[i] < .3 || h <= .02) continue;
-        const gx = H2[i + 1] - H2[i - 1], gy = H2[i + NW] - H2[i - NW], L = -(gx * .8 + gy * 1.0) * 9 + (h - .4) * .5;
-        const k = L > .5 ? 0 : L > .1 ? 1 : L > -.25 ? 2 : 3;
-        let c = RK[k].slice();
-        if (h < .16) c = c.map((v, q) => v * .55 + [60, 80, 50][q] * .45);
-        else if (h < .3 && k > 1) c = c.map((v, q) => v * .8 + [50, 70, 46][q] * .2);
-        if (Math.hypot(gx, gy) > .1 && k === 3) c = c.map(v => v * .8);
-        put(x, y, c);
+    const RK = th.rk.map(hex), snow = th.snow;
+    // 기슭: 산 칸 주변을 바위+풀 섞은 둔덕으로 깔아 한 덩어리로 보이게 한다
+    for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+      const a = mf[y * NW + x]; if (a < .28) continue;
+      const k = Math.min(1, (a - .28) * 2.2), c = get(x, y);
+      put(x, y, c.map((v, q) => v * (1 - k * .75) + (RK[2][q] * .5 + [58, 78, 50][q] * .5) * k * .75 + (n2[y * NW + x] - .5) * 10));
+    }
+    const peaks = [];
+    for (let ty = 0; ty < H_; ty++) for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 'M') {
+      const cx = tx * P + 16, by = ty * P + 29, up = isCh(tx, ty - 1, 'M'), side = isCh(tx - 1, ty, 'M') || isCh(tx + 1, ty, 'M');
+      const big = 26 + R() * 10 + (up ? 4 : 0);
+      peaks.push([cx + R() * 6 - 3, by - 3, big, 15 + R() * 3]);
+      peaks.push([cx - 11 + R() * 4, by + 1, 17 + R() * 6, 11 + R() * 2]);
+      peaks.push([cx + 11 + R() * 4, by + 1, 15 + R() * 6, 10 + R() * 2]);
+      if (side) peaks.push([cx + 16 * (isCh(tx + 1, ty, 'M') ? 1 : -1), by - 6, 20 + R() * 6, 11]);
+    }
+    peaks.sort((p, q) => p[1] - q[1]);
+    for (const [bx, by, h, hw] of peaks) {
+      const crest = bx + (R() - .5) * hw * .5;
+      for (let y = 0; y < h; y++) {
+        const f = y / h, half = hw * Math.pow(f, .85) + (y === 0 ? 0 : .5), gy = Math.round(by - h + y);
+        for (let x = -half; x <= half; x++) {
+          const gx = Math.round(bx + x), i = Math.min(NW - 1, Math.max(0, gx)) + Math.min(NH - 1, Math.max(0, gy)) * NW, nz = n2[i];
+          const u = (gx - crest) / Math.max(1, half);
+          let k = u < -.08 ? (nz > .58 ? 0 : 1) : (nz < .36 ? 3 : 2);
+          if (Math.abs(u) < .06 && f > .12) k = 3;                    // 능선의 어두운 골
+          if (u < -.5 && f > .4 && nz > .7) k = 0;
+          let c = RK[k].slice();
+          if (snow && f < .26 + nz * .08 && u < .5) c = u < -.05 ? [240, 244, 248] : [186, 198, 212];
+          if (f > .86) c = c.map((v, q) => v * .72 + [58, 80, 52][q] * .28);   // 기슭은 풀빛
+          if (x <= -half + .8 || x >= half - .8 || y === 0) c = [30, 26, 30];
+          put(gx, gy, c);
+        }
       }
-      for (let n = 0; n < W * H_ * 1.2; n++) { const x = (R() * NW) | 0, y = (R() * NH) | 0, i = y * NW + x; if (H2[i] > .5) { put(x, y, RK[0]); put(x + 1, y, RK[0]); } }
-      for (let n = 0; n < W * H_ * 3; n++) { const x = 2 + ((R() * (NW - 4)) | 0), y = 4 + ((R() * (NH - 6)) | 0), i = y * NW + x; if (H2[i] > .03 && H2[i] < .2 && mf[i] > .3) { disc(x, y, 2, [30, 58, 34]); put(x - 1, y - 1, [78, 128, 64]); } }
     }
   }
   // 성벽·성루·성문
