@@ -95,4 +95,5 @@ BATTLES.gsk_sui2 = {
   ]
 };
 
-NATIONS.push({ id: 'gsk', name: '천계 · 호국천정', color: '#9b7be0', battles: ['gsk_sui1', 'gsk_sui2'] });
+NATIONS.push({ id: 'gsk', name: '천계 (고구려편)', color: '#9b7be0', battles: ['gsk_sui1', 'gsk_sui2'] });
+NATIONS.push({ id: 'gskb', name: '천계 (백제편)', color: '#9b7be0', battles: [] }, { id: 'gsks', name: '천계 (신라편)', color: '#9b7be0', battles: [] }, { id: 'gska', name: '천계 (총집합)', color: '#9b7be0', battles: [] });
