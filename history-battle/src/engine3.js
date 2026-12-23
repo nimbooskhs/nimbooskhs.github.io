@@ -188,6 +188,7 @@
     render();
     for (const e of S.units.filter(u => u.team === 'e' && alive(u))) {
       if (e.hid) continue;
+      if (e.conf > 0) { e.conf--; addLog(`${e.name}은(는) 혼란에 빠져 움직이지 못한다`); continue; }
       await sleep(380);
       if (S.over) return;
       if (!alive(e)) continue;
@@ -233,7 +234,7 @@
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -437,7 +438,7 @@
   function updateSub() {
     const n = t => UNITS.filter(u => u.team === t).length;
     $('sub').textContent = `${BATTLE.year} · ${BATTLE.side.p} ${UNITS.filter(u => u.team === 'p' && !u.res).length} 대 ${BATTLE.side.e} ${UNITS.filter(u => u.team === 'e' && !(u.res && u.at !== 1)).length}${UNITS.some(u => u.res && u.at > 1) ? ' (증원 이어짐)' : ''}`;
-    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 자동으로 벌어진다` : '');
+    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 자동으로 벌어진다(아군의 승리: 적장은 병력이 크게 줄고 2턴간 혼란)` : '');
     const notes = (BATTLE.triggers || []).map(tg => `<br><b>${tg.type === 'duel' ? '일기토' : '이벤트'}</b> ${tgNote(tg)}`).join('');
     $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}${notes}`;
   }

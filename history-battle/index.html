@@ -3050,16 +3050,15 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
         if (!pa) return;
         S.fired.add(key);
         const sc = u => u.atk + u.def * 0.6 + (u.lv || 1) * 0.15 + rnd() * 6;
-        const sa = sc(pa), se = sc(eb), win = pa, lose = eb;   // 일기토는 아군이 이긴다(실력 차에 따라 압승·접전)
-        const wpct = sa - se >= 4 ? 0.05 : sa - se >= 0 ? 0.12 : 0.22;
+        const win = pa, lose = eb;   // 일기토는 아군의 승리로 정해진 이벤트: 아군은 피해가 없고, 적장은 병력이 줄고 혼란에 빠진다
         const hp0 = { [pa.id]: pa.hp, [eb.id]: eb.hp };
-        const dl = hurtPct(lose, 0.45), dw = hurtPct(win, wpct);
-        S.mor[win.team]++;
+        const dl = hurtPct(lose, 0.45), dw = 0;
+        lose.conf = 2; S.mor[win.team]++; S.mor[lose.team]--;
         const sd = u => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1: u.hp, max: u.maxHp });
         const pre = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || [])];
-        const post = [N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 큰 상처를 입었다. (${lose.name} -${dl}, ${win.name} -${dw})`),
-          ...((win === pa ? tg.win : tg.lose) || [])];
-        addLog(`일기토: ${win.name} 승`);
+        const post = [N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 병력 ${dl}을(를) 잃고 혼란에 빠졌다. 두 턴 동안 움직이지 못한다.`),
+          ...(tg.win || [])];
+        addLog(`일기토: ${win.name} 승. ${lose.name} 병력 -${dl}, 혼란 2턴`);
         S.pend.push(pre, { duel: { a: sd(pa), b: sd(eb), win: win === pa ? 'a' : 'b', tile: MAP[eb.y][eb.x] } }, post);
       } else if (tg.type === 'dam') {
         const du = S.units.find(u => u.id === tg.unit && u.team === 'p' && alive(u)); if (!du) return;
@@ -3422,6 +3421,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     render();
     for (const e of S.units.filter(u => u.team === 'e' && alive(u))) {
       if (e.hid) continue;
+      if (e.conf > 0) { e.conf--; addLog(`${e.name}은(는) 혼란에 빠져 움직이지 못한다`); continue; }
       await sleep(380);
       if (S.over) return;
       if (!alive(e)) continue;
@@ -3467,7 +3467,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -3671,7 +3671,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   function updateSub() {
     const n = t => UNITS.filter(u => u.team === t).length;
     $('sub').textContent = `${BATTLE.year} · ${BATTLE.side.p} ${UNITS.filter(u => u.team === 'p' && !u.res).length} 대 ${BATTLE.side.e} ${UNITS.filter(u => u.team === 'e' && !(u.res && u.at !== 1)).length}${UNITS.some(u => u.res && u.at > 1) ? ' (증원 이어짐)' : ''}`;
-    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 자동으로 벌어진다` : '');
+    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 자동으로 벌어진다(아군의 승리: 적장은 병력이 크게 줄고 2턴간 혼란)` : '');
     const notes = (BATTLE.triggers || []).map(tg => `<br><b>${tg.type === 'duel' ? '일기토' : '이벤트'}</b> ${tgNote(tg)}`).join('');
     $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}${notes}`;
   }
@@ -4104,7 +4104,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
       const Wn = d.win === 'a' ? A : B, Ls = Wn === A ? B : A;
       const dL = d.win === 'a' ? d.b.hp0 - d.b.hp1 : d.a.hp0 - d.a.hp1, dW = d.win === 'a' ? d.a.hp0 - d.a.hp1 : d.b.hp0 - d.b.hp1;
       const T0 = 1200, RD = 780;
-      const rounds = [{ att: Wn, hit: 1, to: Ls, dmg: Math.round(dL * 0.45) }, { att: Ls, hit: 1, to: Wn, dmg: dW }, { att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 1, to: Ls, dmg: dL - Math.round(dL * 0.45) }];
+      const rounds = [{ att: Wn, hit: 1, to: Ls, dmg: Math.round(dL * 0.45) }, { att: Ls, hit: dW > 0 ? 1 : 0, to: Wn, dmg: dW }, { att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 1, to: Ls, dmg: dL - Math.round(dL * 0.45) }];
       const TF = T0 + rounds.length * RD, TEND = TF + 2600;
       const parts = [], pops = []; let shake = 0, flash = 0, done = false, raf = 0, t0 = 0;
       const fired = new Set();

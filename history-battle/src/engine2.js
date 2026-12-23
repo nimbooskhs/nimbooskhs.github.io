@@ -183,16 +183,15 @@
         if (!pa) return;
         S.fired.add(key);
         const sc = u => u.atk + u.def * 0.6 + (u.lv || 1) * 0.15 + rnd() * 6;
-        const sa = sc(pa), se = sc(eb), win = pa, lose = eb;   // 일기토는 아군이 이긴다(실력 차에 따라 압승·접전)
-        const wpct = sa - se >= 4 ? 0.05 : sa - se >= 0 ? 0.12 : 0.22;
+        const win = pa, lose = eb;   // 일기토는 아군의 승리로 정해진 이벤트: 아군은 피해가 없고, 적장은 병력이 줄고 혼란에 빠진다
         const hp0 = { [pa.id]: pa.hp, [eb.id]: eb.hp };
-        const dl = hurtPct(lose, 0.45), dw = hurtPct(win, wpct);
-        S.mor[win.team]++;
+        const dl = hurtPct(lose, 0.45), dw = 0;
+        lose.conf = 2; S.mor[win.team]++; S.mor[lose.team]--;
         const sd = u => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1: u.hp, max: u.maxHp });
         const pre = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || [])];
-        const post = [N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 큰 상처를 입었다. (${lose.name} -${dl}, ${win.name} -${dw})`),
-          ...((win === pa ? tg.win : tg.lose) || [])];
-        addLog(`일기토: ${win.name} 승`);
+        const post = [N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 병력 ${dl}을(를) 잃고 혼란에 빠졌다. 두 턴 동안 움직이지 못한다.`),
+          ...(tg.win || [])];
+        addLog(`일기토: ${win.name} 승. ${lose.name} 병력 -${dl}, 혼란 2턴`);
         S.pend.push(pre, { duel: { a: sd(pa), b: sd(eb), win: win === pa ? 'a' : 'b', tile: MAP[eb.y][eb.x] } }, post);
       } else if (tg.type === 'dam') {
         const du = S.units.find(u => u.id === tg.unit && u.team === 'p' && alive(u)); if (!du) return;

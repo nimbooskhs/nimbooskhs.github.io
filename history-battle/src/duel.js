@@ -120,7 +120,7 @@
       const Wn = d.win === 'a' ? A : B, Ls = Wn === A ? B : A;
       const dL = d.win === 'a' ? d.b.hp0 - d.b.hp1 : d.a.hp0 - d.a.hp1, dW = d.win === 'a' ? d.a.hp0 - d.a.hp1 : d.b.hp0 - d.b.hp1;
       const T0 = 1200, RD = 780;
-      const rounds = [{ att: Wn, hit: 1, to: Ls, dmg: Math.round(dL * 0.45) }, { att: Ls, hit: 1, to: Wn, dmg: dW }, { att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 1, to: Ls, dmg: dL - Math.round(dL * 0.45) }];
+      const rounds = [{ att: Wn, hit: 1, to: Ls, dmg: Math.round(dL * 0.45) }, { att: Ls, hit: dW > 0 ? 1 : 0, to: Wn, dmg: dW }, { att: Wn, hit: 0, to: Ls, dmg: 0 }, { att: Ls, hit: 0, to: Wn, dmg: 0 }, { att: Wn, hit: 1, to: Ls, dmg: dL - Math.round(dL * 0.45) }];
       const TF = T0 + rounds.length * RD, TEND = TF + 2600;
       const parts = [], pops = []; let shake = 0, flash = 0, done = false, raf = 0, t0 = 0;
       const fired = new Set();
