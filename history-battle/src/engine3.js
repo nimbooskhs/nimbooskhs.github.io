@@ -388,6 +388,7 @@
     window.addEventListener('pointerup', () => { md = false; });
   })();
   function render() {
+    revealLoyal();
     sizeBoard();
     let h = '';
     cellsEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`;

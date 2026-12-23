@@ -52,16 +52,26 @@
     if (BEATS[d.cls] === a.cls) return 0.75;
     return 1;
   }
-  const near = (u, x, y, kind, r) => S.units.find(v => hasK(v, kind) && alive(v) && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
+  const near = (u, x, y, kind, r) => S.units.find(v => hasK(v, kind) && alive(v) && !v.flee && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
+  const nearAny = (u, x, y, kind, r) => S.units.find(v => hasK(v, kind) && alive(v) && !v.flee && v.team === u.team && manh(v.x, v.y, x, y) <= r);
+  const foeNear = (u, x, y, kind, r) => S.units.find(v => hasK(v, kind) && alive(v) && !v.flee && !v.hid && v.team !== u.team && manh(v.x, v.y, x, y) <= r);
+  function revealLoyal() {
+    if (!S || S.over) return;
+    for (const w of S.units) {
+      if (w.kind !== 'loyal' || !alive(w) || w.flee) continue;
+      for (const e of S.units) if (e.team !== w.team && alive(e) && e.hid && manh(e.x, e.y, w.x, w.y) <= 5) { e.hid = false; addLog(`${w.name}의 충간으로 ${e.name}의 복병을 간파했다`); }
+    }
+  }
   function rawAtk(a, ax = a.x, ay = a.y) {
     let v = a.atk * (a.atkMul || 1);
     if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
     v += S.mor[a.team] * 2;
-    if (a.kind !== 'virtue' && S.units.some(w => w.kind === 'virtue' && alive(w) && w.team === a.team)) v += 2;
+    if (a.kind !== 'virtue' && S.units.some(w => w.kind === 'virtue' && alive(w) && !w.flee && w.team === a.team)) v += 2;
+    if (foeNear(a, ax, ay, 'majesty', 5)) v -= 1;
     if (near(a, ax, ay, 'divine', 3)) v += 2;
     if (near(a, ax, ay, 'cmd', 3)) v += 1;
     if (a.wk > 0) v -= 2;
-    if (S.units.some(w => alive(w) && !w.hid && w.team !== a.team && w.sp && SPEC[w.sp] && SPEC[w.sp].weak && manh(w.x, w.y, ax, ay) <= 3)) v -= 1;
+    if (S.units.some(w => alive(w) && !w.flee && !w.hid && w.team !== a.team && w.sp && SPEC[w.sp] && SPEC[w.sp].weak && manh(w.x, w.y, ax, ay) <= 3)) v -= 1;
     return v;
   }
   function auraDef(d, dx, dy) {
@@ -70,6 +80,9 @@
     if (d.kind === 'grit' && d.hp <= d.maxHp * 0.3) v += 3;
     const hc = clsOf(d); if (hc.hold && 'GKRC'.includes(MAP[dy][dx])) v += hc.hold;
     if (d.shd > 0) v += 2;
+    if (nearAny(d, dx, dy, 'founder', 3)) v += 1;
+    if (hc.gritB && d.hp <= d.maxHp * 0.3) v += hc.gritB;
+    if (hc.forestDef && 'FM'.includes(MAP[dy][dx])) v += hc.forestDef;
     if (near(d, dx, dy, 'guard', 2)) v += 1;
     if (near(d, dx, dy, 'wall', 3)) v += 1;
     return v;
@@ -100,12 +113,15 @@
     const chg = !counter && clsOf(a).charge && Number.isFinite(a.sx) && manh(a.x, a.y, a.sx, a.sy) >= 3;
     if (chg) { const cmul = clsOf(a).charge; dm = Math.round(dm * (cmul > 1 ? cmul : 1.3)); }
     if (sur) dm = Math.round(dm * (a.kind === 'ambush' ? 1.8 : 1.5));
-    if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
+    if (a.kind === 'weakspot' && d.hp <= d.maxHp * 0.5) dm = Math.round(dm * 1.3);
+    if (clsOf(a).siege && 'GKRC'.includes(MAP[d.y][d.x])) dm = Math.round(dm * clsOf(a).siege);
+    if (rnd() * 100 < a.crit + (nearAny(a, a.x, a.y, 'majesty', 3) ? 10 : 0)) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
     pop(d.x, d.y, (sur ? '기습 ' : chg ? '돌격 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
     addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${chg ? ' (돌격)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     afterDamage(d);
+    if (a.kind === 'conqueror' && d.hp <= 0 && !a.flee) { const hh = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * 0.2)); if (hh > 0) { a.hp += hh; pop(a.x, a.y, '+' + hh, 'heal'); } }
     if (a.team === 'p') gainExp(a, d.hp <= 0 ? killExp(a, d) : counter ? Math.ceil(hitExp(a, d) / 2) : hitExp(a, d));
   }
   function combat(a, d) {
@@ -184,7 +200,18 @@
       addLog(`${u.name}이(가) ${t.n}에서 병력 ${dh}${dm ? '·기력 ' + dm : ''} 회복`);
     }
     for (const m of S.units) {
-      if (m.team !== team || !alive(m) || !(SPEC[m.sp] && SPEC[m.sp].heal)) continue;
+      const hf = m.kind === 'founder' ? 0.03 : m.kind === 'mireuk' ? 0.05 : 0;
+      if (m.team !== team || !alive(m) || m.flee || !hf) continue;
+      for (const u of S.units) {
+        if (u.team !== team || !alive(u) || manh(u.x, u.y, m.x, m.y) > 3 || u.hp >= u.maxHp) continue;
+        const dh = Math.min(u.maxHp - u.hp, Math.max(1, Math.round(u.maxHp * hf)));
+        u.hp += dh;
+        if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
+        addLog(`${m.name}의 ${KIND[m.kind].n}으로 ${u.name} 병력 ${dh} 회복`);
+      }
+    }
+    for (const m of S.units) {
+      if (m.team !== team || !alive(m) || m.flee || !(SPEC[m.sp] && SPEC[m.sp].heal)) continue;
       for (const u of S.units) {
         if (u.team !== team || !alive(u) || manh(u.x, u.y, m.x, m.y) > 2 || u.hp >= u.maxHp) continue;
         const dh = Math.min(u.maxHp - u.hp, Math.max(1, Math.round(u.maxHp * SPEC[m.sp].heal)));

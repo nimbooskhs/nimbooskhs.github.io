@@ -31,6 +31,12 @@ const SPEC = {
   ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
   jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
+  ojg: { n:'개국궁장', base:'cav', min:2, max:3, forestDef:1, note:'건국기의 기마 궁수. 사거리 2~3칸이고, 숲·산에서 방어 +1.' },
+  jcg: { n:'정복왕 철기병', base:'cav', defB:2, charge:1.3, note:'중갑을 두른 철기병. 방어 +2, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
+  tsb: { n:'태자 선봉기병', base:'cav', atkB:1, movB:1, note:'선봉을 서는 기병. 이동 +1, 공격 +1.' },
+  gsc: { n:'공성 충차병', base:'inf', movB:-1, siege:1.3, note:'충차로 성을 부수는 병사. 이동 -1, 성문·성루·요새·성채 위의 적에게 피해 30% 증가.' },
+  jp:  { n:'좌평 참모', base:'sag', ak:'guard', note:'백제의 좌평급 참모. 혼란계와 회복계를 쓰고, 2칸 안의 아군은 방어 +1.' },
+  gsd: { n:'결사대장', base:'inf', atkB:1, defB:2, gritB:3, note:'죽음을 각오한 결사대. 공격 +1, 방어 +1, 병력이 30% 이하가 되면 방어 +3.' },
   hm: { n:'호국무사', base:'gm', atkB:1, defB:1, note:'나라를 지키는 무사. 공격 +1, 방어 +1, 회복계와 화계를 쓸 수 있음.' },
   ks: { n:'기마책사', base:'gm', min:1, max:2, intAtk:1, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','water','earth','wind','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화수지풍 4계·혼란계·약화계·둔갑 등 책략 8종을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
@@ -60,7 +66,14 @@ const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));
 const canCast = u => u.cls === 'sag' || !!clsOf(u).spells;
 const spellsOf = u => u.cls === 'sag' ? SPELLS.filter(s => !s.only || s.only.includes(u.sp)) : SPELLS.filter(s => (clsOf(u).spells || []).includes(s.id));
 const KIND = {
-  last:   { n:'결사대장',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
+  last:   { n:'결사항전',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
+  founder:  { n:'개국의 군주', note:'3칸 안 아군은 방어 +1, 매 턴 시작에 병력 3% 회복.' },
+  majesty:  { n:'칠지도의 위엄', note:'3칸 안 아군은 치명타 +10%, 5칸 안 적은 공격 -1.' },
+  weakspot: { n:'빈틈 노리기', note:'병력이 절반 이하인 적에게 피해 30% 증가.' },
+  mireuk:   { n:'미륵 서원', note:'3칸 안 아군은 매 턴 시작에 병력 5% 회복.' },
+  loyal:    { n:'충간', note:'5칸 안에 숨은 적의 복병을 간파해 드러냅니다.' },
+  archer:   { n:'주몽의 신궁', note:'치명타 확률 +15%.' },
+  conqueror:{ n:'정복의 기세', note:'적을 쓰러뜨리면 자신의 병력이 20% 회복됩니다.' },
   divine: { n:'신장',      note:'3칸 안의 아군은 공격 +2.' },
   cmd:    { n:'지휘',      note:'3칸 안의 아군은 공격 +1.' },
   guard:  { n:'진형',      note:'2칸 안의 아군은 방어 +1.' },
@@ -78,7 +91,7 @@ const SPELLS = [
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
   { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
   { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' },
-  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn','ds'], pw:0, where:'3칸 안의 적(모사·군신·도사 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' },
+  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn','ds','jp'], pw:0, where:'3칸 안의 적(모사·군신·도사·좌평 참모 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' },
   { id:'weak',   n:'약화계', mp:9,  kind:'weak',   terr:null, only:['ds'], pw:0, where:'3칸 안의 적(도사 전용)', fx:'적의 공격이 2턴 동안 2 줄어듭니다.' },
   { id:'shield', n:'둔갑',   mp:9,  kind:'shield', terr:null, only:['ds'], pw:0, where:'3칸 안의 아군(도사 전용)', fx:'아군의 방어가 2턴 동안 2 오릅니다.' }
 ];
@@ -115,10 +128,10 @@ function calcStats(u) {
   u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5) * (c.hpK || 1));
   u.atk = Math.round((c.intAtk ? Math.max(mu * 0.18, ji * 0.15) : mu * 0.18)) + (c.atkB || 0);
   u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
-  u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
+  u.mov = c.mov + (c.movB || 0) + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
   u.int = ji;
   u.mpMax = u.cls === 'sag' ? Math.round(ji * 0.4) : (c.mpK ? Math.round(ji * c.mpK) : 0);
-  u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0) + (c.critB || 0)); u.dodge = pct(min); u.block = pct(tong);
+  u.crit = Math.min(35, pct(haeng) + (u.kind === 'valor' ? 10 : 0) + (u.kind === 'archer' ? 15 : 0) + (c.critB || 0)); u.dodge = pct(min); u.block = pct(tong);
 }
 function derive(src) {
   const u = { ...src };
