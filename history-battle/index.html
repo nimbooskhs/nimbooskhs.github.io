@@ -296,7 +296,7 @@ html{-webkit-text-size-adjust:100%}
   #info .st dt{font-size:11px}
   #info .st dd{font-size:13.5px}
   #info .sub{grid-column:1/-1;margin:0;font-size:11px;line-height:1.4;letter-spacing:-.02em}
-  #info .note{display:none}
+  #info .note{display:block;grid-column:1/-1;margin:2px 0 0;font-size:11px;line-height:1.4;letter-spacing:-.02em}
   #info .lb{display:inline}
   #info .lb::before{content:" · "}
 }
@@ -320,7 +320,10 @@ html{-webkit-text-size-adjust:100%}
 .crl{display:flex;align-items:center;gap:8px;font-weight:700}
 .crl input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid #5a5f70;background:#0e1016;color:var(--text);font-size:16px}
 .crl .left{margin-left:auto;color:#f0d37a;font-weight:400}
-.looks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.looks{display:block}
+.lkrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lkh{margin:10px 0 6px;color:#e6c26a;font-size:13px}
+.lkn{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#cfc7ae}
 .look{padding:0;border:2px solid transparent;border-radius:10px;background:#1b1e27;overflow:hidden;aspect-ratio:1}
 .look img{width:100%;height:100%;display:block}
 .look.on{border-color:#e6c26a;box-shadow:0 0 0 2px #e6c26a55}
@@ -2962,6 +2965,7 @@ const SPEC = {
   ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
   jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
+  ks: { n:'기마책사', base:'gm', min:1, max:2, mov:6, defB:-1, atkB:-2, hpK:.7, mpK:.55, ak:'guard', spells:['heal','fire','confuse','weak','shield'], note:'말 탄 책사. 이동 6칸, 병력·공격·방어는 낮지만 기력이 많고 회복·화계·혼란계·약화계·둔갑을 모두 씁니다. 2칸 안의 아군은 방어 +1.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -3041,7 +3045,7 @@ function effSt(u) {
 }
 function calcStats(u) {
   const [tong, mu, ji, min, haeng] = effSt(u), c = clsOf(u);
-  u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5));
+  u.maxHp = Math.round(tong * (u.pc ? 0.8 : 0.5) * (c.hpK || 1));
   u.atk = Math.round(mu * 0.18) + (c.atkB || 0);
   u.def = Math.max(1, Math.round(tong * 0.08) + c.defB) + (u.kind === 'kaema' ? 2 : 0);
   u.mov = c.mov + (min >= 85 ? 1 : 0) - (min <= 30 ? 1 : 0) - (u.kind === 'kaema' ? 1 : 0);
@@ -3235,7 +3239,8 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
 
 /* =====================  주인공·레벨·저장  ===================== */
 const SLOT_N = 3, SLOT_K = 'krhist.v2.slot', META_K = 'krhist.v2.meta';
-const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 6;
+const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 10, LOOK_SCH = 7;  // 1~6 무관(호국무사), 7~10 문관(기마책사)
+const pcSp = look => look >= LOOK_SCH ? 'ks' : undefined;
 const CLEAR_BONUS = [1, 1, 1, 1, 1], WIN_XP = 40;
 const STAT_NAMES = ['통솔', '무력', '지력', '민첩', '행운'];
 let GAME = null;
@@ -3248,7 +3253,7 @@ function makeGame(name, look, alloc) {
 }
 const pcStats = g => g.pc.base.map((v, i) => v + g.pc.bonus[i]);
 function pcUnit() {
-  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sprite: 'pc' + (GAME.look >= 1 && GAME.look <= 6 ? GAME.look : 1), team: 'p',
+  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sp: pcSp(GAME.look), sprite: 'pc' + (GAME.look >= 1 && GAME.look <= LOOKS ? GAME.look : 1), team: 'p',
     st: pcStats(GAME), lv: GAME.pc.lv, lv0: 1, xp: GAME.pc.xp, look: GAME.look };
 }
 // 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균
@@ -4405,14 +4410,16 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   $('toStart').addEventListener('click', showStart);
 
   /* ---------- 새 게임: 주인공 만들기 ---------- */
+  const LOK_W = LOOK_SCH - 1;
   let cr = { look: 1, alloc: [0, 0, 0, 0, 0] };
   function showCreate() { cr = { look: 1, alloc: [0, 0, 0, 0, 0] }; $('crName').value = ''; view('vCreate'); renderCreate(); }
   function renderCreate() {
     const left = PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0);
-    $('crLooks').innerHTML = Array.from({ length: LOOKS }, (_, i) => `<button type="button" class="look ${cr.look === i + 1 ? 'on' : ''}" data-l="${i + 1}"><img src="${looksSrc(i + 1)}" alt="모습 ${i + 1}"></button>`).join('');
+    const lk = i => `<button type="button" class="look ${cr.look === i ? 'on' : ''}" data-l="${i}"><img src="${looksSrc(i)}" alt="모습 ${i}"></button>`;
+    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${Array.from({ length: LOK_W }, (_, i) => lk(i + 1)).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${Array.from({ length: LOOKS - LOK_W }, (_, i) => lk(LOK_W + i + 1)).join('')}</div><p class="lkn">${SPEC[pcSp(cr.look) || ''] ? SPEC.ks.note : '칼과 창을 든 호국무사. 이동 5칸, 사거리 1~2칸, 회복계와 화계를 씁니다.'}</p>`;
     $('crStats').innerHTML = STAT_NAMES.map((n, i) => `<div class="strow"><span>${n}</span><button type="button" data-s="${i}" data-d="-5">−5</button><button type="button" data-s="${i}" data-d="-1">−</button><b>${PC_BASE + cr.alloc[i]}</b><button type="button" data-s="${i}" data-d="1">+</button><button type="button" data-s="${i}" data-d="5">+5</button></div>`).join('');
     $('crLeft').textContent = left;
-    const u = { cls: 'gm', st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);
+    const u = { cls: 'gm', sp: pcSp(cr.look), st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);
     $('crPrev').textContent = `병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax} · 치명타 ${u.crit}% · 회피 ${u.dodge}% · 막기 ${u.block}%`;
     $('crGo').disabled = left !== 0;
   }
@@ -4492,9 +4499,9 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   /* ---------- 진영 정보 ---------- */
   function showCamp() {
     const g = SAVE, st = pcStats(g);
-    const u = { cls: 'gm', st, lv: g.pc.lv, lv0: 1 }; calcStats(u);
+    const u = { cls: 'gm', sp: pcSp(g.look), st, lv: g.pc.lv, lv0: 1 }; calcStats(u);
     const eff = effSt(u);
-    let h = `<div class="cpc"><img src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>호국무사 Lv ${g.pc.lv}</em><div class="xpbar"><u style="width:${g.pc.xp}%"></u></div><small>경험치 ${g.pc.xp} / ${XP_PER_LV}</small></div></div>`;
+    let h = `<div class="cpc"><img src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>${pcSp(g.look) ? '기마책사' : '호국무사'} Lv ${g.pc.lv}</em><div class="xpbar"><u style="width:${g.pc.xp}%"></u></div><small>경험치 ${g.pc.xp} / ${XP_PER_LV}</small></div></div>`;
     h += `<dl class="st">${STAT_NAMES.map((n, i) => `<div><dt>${n}</dt><dd>${eff[i]}</dd></div>`).join('')}</dl>`;
     h += `<p class="sub">병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax}</p>`;
     h += '<h3>동료 위인</h3>';
