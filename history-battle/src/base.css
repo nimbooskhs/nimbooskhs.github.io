@@ -160,3 +160,8 @@ body.pxui #vBattle .rules,body.pxui #vBattle .log{color:#d6c6a0}
 body.pxui #vBattle .zoombar{color:#c9b48a}
 body.pxui #vBattle .zoombar button,body.pxui #vBattle .ghost{background:linear-gradient(#3a2a22,#241814);color:#f0e2bc;border:2px solid #a07a38;border-radius:3px}
 body.pxui #vBattle .zoombar button.on{background:linear-gradient(#8a3228,#5c201a);border-color:#e0bc68;color:#fff3cc}
+/* 범위 칸 색: 이동=노랑, 공격=빨강, 회복=초록 */
+body.pxui .c.mv::after{background:rgba(255,214,64,.30);outline:2px solid rgba(255,230,120,.95);outline-offset:-2px}
+body.pxui .c.tg::after{background:rgba(230,60,50,.30);outline:2px solid #ff7260;outline-offset:-2px}
+body.pxui .c.hl::after{background:rgba(80,220,140,.28);outline:2px solid #8fe0a8;outline-offset:-2px}
+body.pxui img.s,body.pxui .uleg img{image-rendering:pixelated}

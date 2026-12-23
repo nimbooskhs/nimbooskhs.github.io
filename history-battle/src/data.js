@@ -100,7 +100,7 @@ const BATTLES = {};
 /* ---------- 고구려 1: 살수대첩 (612) ---------- */
 BATTLES.gog_salsu = {
   join: ['ejm'], lvRange: [26, 32],
-  id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
+  theme: 'summer', id: 'gog_salsu', nation: 'gog', title: '살수대첩', year: '612년', side: { p: '고구려', e: '수' },
   map: [
     "V.F....F..R.",
     ".F......M...",
@@ -133,7 +133,7 @@ BATTLES.gog_salsu = {
 
 /* ---------- 고구려 2: 안시성 (645) ---------- */
 BATTLES.gog_ansi = {
-  id: 'gog_ansi', nation: 'gog', title: '안시성 전투', year: '645년', side: { p: '고구려', e: '당' }, lvRange: [34, 40],
+  theme: 'summer', id: 'gog_ansi', nation: 'gog', title: '안시성 전투', year: '645년', side: { p: '고구려', e: '당' }, lvRange: [34, 40],
   map: [
     "..F....F....",
     "............",
@@ -264,7 +264,7 @@ const HWS_BAE = (team, hold) => [
 
 /* ---------- 백제 2: 황산벌 (660, 백제판) ---------- */
 BATTLES.bae_hws = {
-  id: 'bae_hws', nation: 'bae', title: '황산벌 전투', year: '660년', side: { p: '백제', e: '신라' },
+  theme: 'summer', id: 'bae_hws', nation: 'bae', title: '황산벌 전투', year: '660년', side: { p: '백제', e: '신라' },
   map: HWS_MAP, mode: 'waves', maxTurn: 12, goalWaves: 4,
   goalWin: '신라군의 4차 공세를 막아내거나 12턴 버티기',
   goalLose: '계백이 쓰러지거나, 백제군이 전멸하면 패배',
@@ -294,7 +294,7 @@ const SEA = [
   "..FwBBBBBBBB"
 ];
 BATTLES.bae_baekgang = {
-  id: 'bae_baekgang', nation: 'bae', title: '백강 전투', year: '663년', side: { p: '백제 부흥군·왜', e: '당' },
+  theme: 'summer', id: 'bae_baekgang', nation: 'bae', title: '백강 전투', year: '663년', side: { p: '백제 부흥군·왜', e: '당' },
   map: SEA, mode: 'leader', limit: 10,
   goalWin: '당의 수군 지휘관 유인궤를 쓰러뜨리기',
   goalLose: '부여풍이 쓰러지거나, 부흥군·왜군이 전멸하거나, 10턴이 지나면 패배',
@@ -376,7 +376,7 @@ const GIBOL = [
   "..BBBBBBBBBB"
 ];
 BATTLES.sil_gibolpo = {
-  id: 'sil_gibolpo', nation: 'sil', title: '기벌포 전투', year: '676년', side: { p: '신라', e: '당' },
+  theme: 'autumn', id: 'sil_gibolpo', nation: 'sil', title: '기벌포 전투', year: '676년', side: { p: '신라', e: '당' },
   map: GIBOL, mode: 'leader', limit: 12,
   goalWin: '당의 수군 총사령 설인귀를 쓰러뜨리기',
   goalLose: '시득이 쓰러지거나, 신라군이 전멸하거나, 12턴이 지나면 패배',
@@ -439,7 +439,7 @@ const JM_FRONT = (x0 = 0) => [
 
 /* ---------- 추모성왕 1: 말갈 격퇴 ---------- */
 BATTLES.jm_malgal = {
-  px: true, id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
+  id: 'jm_malgal', nation: 'gog', title: '말갈 격퇴', year: '기원전 37년', side: { p: '고구려', e: '말갈' }, time: 'day', lvRange: [1, 6],
   map: [
     "MM..F.....MM",
     "M..F...F..FM",
@@ -566,7 +566,7 @@ const GW = (dx = 0, yb = 10) => [
 
 /* ---------- 광개토태왕 1: 관미성 공략 (392) ---------- */
 BATTLES.gwt_gwanmi = {
-  px: true, theme: 'autumn', id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
+  theme: 'autumn', id: 'gwt_gwanmi', nation: 'gog', title: '관미성 공략', year: '392년', side: { p: '고구려', e: '백제' }, time: 'day', lvRange: [8, 14],
   map: [
     "BBBBBBBBBBBBBBBB",
     "BBBBBBBBBBBBBBBB",

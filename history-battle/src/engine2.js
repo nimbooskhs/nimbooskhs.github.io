@@ -110,7 +110,7 @@
     const lbl = counter ? '반격' : '공격';
     const sur = !counter && !!a.surp;
     if (!sur && rnd() * 100 < d.dodge) {
-      pop(d.x, d.y, '회피', 'miss');
+      pop(d.x, d.y, '회피', 'miss'); MOT.push({ t: 'miss', a: [a.x, a.y], d: [d.x, d.y] });
       addLog(`${a.name}의 ${lbl}. ${d.name}에게는 빗나갔다`);
       return;
     }
@@ -126,6 +126,7 @@
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
     pop(d.x, d.y, (sur ? '기습 ' : chg ? '돌격 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
     addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${chg ? ' (돌격)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
+    MOT.push({ t: blk ? 'blk' : 'hit', k: crit, a: [a.x, a.y], d: [d.x, d.y] });
     afterDamage(d);
     if (a.kind === 'conqueror' && d.hp <= 0 && !a.flee) { const hh = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * 0.2)); if (hh > 0) { a.hp += hh; pop(a.x, a.y, '+' + hh, 'heal'); } }
     if (a.team === 'p') gainExp(a, d.hp <= 0 ? killExp(a, d) : counter ? Math.ceil(hitExp(a, d) / 2) : hitExp(a, d));

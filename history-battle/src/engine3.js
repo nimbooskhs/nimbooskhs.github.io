@@ -261,21 +261,21 @@
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
   const sprOld = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj', 'ss'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
-  // 레트로 도트 병사(시험판): 전투에 px 표시가 있을 때만 쓴다
-  const PXSET = new Set(['gog','bae','sil','sui','tang','wa','bur','mal','bir','hae','buk','pae','hy','dbu','yr','wei','wu','shu','hh','hg','dt','wm','han','xn','oc','ny','jn','jy','jq','hj','bw','ln','bz','tk','gx','ws','hn','mh','mjk','gyebaek']);
+  // 레트로 도트 병사: 내장 그림(PXD)이 있으면 쓰고, 없으면 예전 그림을 쓴다
+  const PXFAC = new Set(Object.keys(PXD).filter(k => k.startsWith('sw-')).map(k => k.slice(3)));
   function pxKind(u) {
     const hero = !!(u.id && H[u.id]);
-    if (u.cls === 'cav') return hero ? 'cL' : (['hcv','km','ss','cg','jcg','cj','dj','tc','ht','dm'].includes(u.sp) ? 'ch' : 'cl');
+    if (u.cls === 'cav' || u.cls === 'gm') return hero || u.cls === 'gm' ? 'cL' : (['hcv','km','ss','cg','jcg','cj','dj','tc','ht','dm'].includes(u.sp) ? 'ch' : 'cl');
     if (u.cls === 'inf') return hero ? 'ld' : (['jj','mj','sj','gsd','gsc'].includes(u.sp) ? 'hv' : u.sp === 'lsp' ? 'sp' : 'sw');
     if (u.cls === 'arc') return 'bw';
     if (u.cls === 'sag') return 'sg';
+    if (u.cls === 'nav') return 'nv';
     return null;
   }
   const spr = u => {
-    if (BATTLE && BATTLE.px && u.pc && u.look) return `assets/px/pc${u.look}.png`;
-    if (BATTLE && BATTLE.px && !u.pc) {
-      const k = pxKind(u), f = PXSET.has(u.fac) ? u.fac : null;
-      if (k && f) return `assets/px/${k}-${f}.png`;
+    if (pxOn()) {
+      if (u.pc && u.look && PXD['pc' + u.look]) return PXD['pc' + u.look];
+      if (!u.pc) { const k = pxKind(u), f = PXFAC.has(u.fac) ? u.fac : null; if (k && f && PXD[k + '-' + f]) return PXD[k + '-' + f]; }
     }
     return sprOld(u);
   };
@@ -405,6 +405,22 @@
     mini.addEventListener('pointermove', e => { if (md) miniJump(e); });
     window.addEventListener('pointerup', () => { md = false; });
   })();
+  // 공격·피격·막기·회피·반격 연출(몸 전체를 움직이는 간단한 동작)
+  function playMotions() {
+    const list = MOT.splice(0);
+    if (!list.length || !pxOn() || FAST()) return;
+    const tk = p => cellsEl.querySelector(`.c[data-x="${p[0]}"][data-y="${p[1]}"] .tok`);
+    list.forEach((m, i) => {
+      const base = i * 560, a = tk(m.a), d = tk(m.d);
+      const sx = Math.sign(m.d[0] - m.a[0]), sy = Math.sign(m.d[1] - m.a[1]) || 0;
+      if (a && a.animate) a.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${sx * 55}%,${sy * 55}%) scale(1.1)`, offset: .4 }, { transform: 'translate(0,0)' }], { duration: 360, delay: base, easing: 'ease-out' });
+      if (!d || !d.animate) return;
+      const t0 = base + 150;
+      if (m.t === 'miss') d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${sy ? 28 : 0}%,${sy ? 0 : 28}%)`, opacity: .6, offset: .4 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 340, delay: t0 });
+      else if (m.t === 'blk') d.animate([{ transform: 'translate(0,0) scale(1)', filter: 'none' }, { transform: `translate(${sx * 5}%,${sy * 5}%) scale(1.14)`, filter: 'brightness(1.5) drop-shadow(0 0 5px #9fd0ff)', offset: .3 }, { transform: 'translate(0,0) scale(1)', filter: 'none' }], { duration: 420, delay: t0 });
+      else d.animate([{ transform: 'translate(0,0)', filter: 'none' }, { transform: `translate(${sx * 14}%,${sy * 14}%)`, filter: 'brightness(2.4) saturate(.2)', offset: .2 }, { transform: `translate(${sx * -6}%,${sy * -6}%)`, offset: .5 }, { transform: `translate(${sx * 4}%,${sy * 4}%)`, offset: .75 }, { transform: 'translate(0,0)', filter: 'none' }], { duration: m.k ? 460 : 340, delay: t0 });
+    });
+  }
   function render() {
     revealLoyal();
     sizeBoard();
@@ -424,6 +440,7 @@
     }
     cellsEl.innerHTML = h;
     drawMini();
+    playMotions();
     infoEl.innerHTML = infoHtml(S.sel || S.inspect);
     hintEl.textContent = hintText();
     if (S.mode === 'spell' && S.sel) { spellsEl.hidden = false; spellsEl.innerHTML = spellMenuHtml(); } else { spellsEl.hidden = true; spellsEl.innerHTML = ''; }

@@ -171,7 +171,7 @@
     el.innerHTML = o;
   }
   function buildTerrain() {
-    const on = (BATTLE && BATTLE.px) || /[?&]px=1/.test(location.search);
+    const on = pxOn();
     $('board').classList.toggle('px', !!on); document.body.classList.toggle('pxui', !!on);
     if (on) { try { return buildTerrainPx(); } catch (e) { console.error(e); } }
     return buildTerrainSvg();
