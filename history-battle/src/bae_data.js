@@ -32,6 +32,23 @@ PORT_IDS.push('stk','hsd','mhs','ojo','ogn','mrj','eum','bmw','ssc','ejw','yc','
 // 고구려 인물 특성 재고: 추모성왕은 신궁, 광개토태왕은 정복의 기세
 H.jm.kind = 'archer'; H.gwt.kind = 'conqueror';
 
+// 병종·인물 특성 보강 (아군/적군)
+Object.assign(H.sg,  { sp:'cm', kind:'guard' });
+Object.assign(H.mgh, { sp:'cm', kind:'scheme' });
+Object.assign(H.cs,  { sp:'jj', kind:'grit' });
+Object.assign(H.sy,  { sp:'nb' });
+Object.assign(H.ogn, { sp:'jj' });
+Object.assign(H.ejw, { sp:'jy' });
+Object.assign(H.ggw, { sp:'km', kind:'cmd' });
+Object.assign(H.ys,  { sp:'dj' });
+Object.assign(H.mjh, { kind:'valor' });
+Object.assign(H.nkt, { sp:'cg' });
+Object.assign(H.mgk, { sp:'dj' });
+Object.assign(H.mhs, { sp:'jj', kind:'guard' });
+Object.assign(H.gsg, { sp:'jj', kind:'valor' });
+Object.assign(H.chh, { sp:'jj', kind:'guard' });
+Object.assign(H.kps, { sp:'sj', kind:'cmd' });
+
 function baeBattle(c) {
   const M = GMAPS[c.map], map = M.m, used = new Set(), units = [];
   const ok = (x, y) => { const t = map[y][x]; return t !== 'W' && t !== 'X' && !used.has(x + ',' + y); };
@@ -87,10 +104,10 @@ const BAE_CFG = [
    leader:'mgk', heroes:[['mhs','front']], mix:{ inf:5, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:2, cav:2 }, msg:'마한의 소국 연합군이 강 건너에서 달려왔다!' },
    goalWin:'한강을 건너 마한 목지국왕을 쓰러뜨리기. 여울목에서 기병이 느려지니 건너오는 적을 활로 꺾자', duels:['mhs'], join:['ojo'] },
  // ---- 근초고왕 ----
- { id:'bae_mahan', title:'마한 정복', year:'369년', sideE:'마한', fac:'mh', map:'pass', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복왕 철기병'],
+ { id:'bae_mahan', title:'마한 정복', year:'369년', sideE:'마한', fac:'mh', map:'pass', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복기병'],
    leader:'mhk', heroes:[['mhs','flank']], mix:{ inf:5, jj:2, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, arc:2 }, msg:'남쪽 마한 잔여 세력이 산길로 모여들었다!' },
    goalWin:'마한 침미다례의 수장을 쓰러뜨리기. 철기병의 돌격(3칸 이상 달려 공격)을 살려 산길 아래서 한 부대씩 꺾자', duels:['mhs'] },
- { id:'bae_hanseong', title:'한성 방어', year:'369년', sideE:'고구려', fac:'gog', map:'field', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복왕 철기병'],
+ { id:'bae_hanseong', title:'한성 방어', year:'369년', sideE:'고구려', fac:'gog', map:'field', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복기병'],
    leader:'ggw', heroes:[['gjb','flank']], mix:{ inf:5, arc:4, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, cav:2 }, msg:'고구려 후속 부대가 북쪽에서 내려왔다!' },
    goalWin:'한성 북쪽에서 고구려 고국원왕을 쓰러뜨리기. 칠지도의 위엄이 적의 공격을 떨어뜨리니 근초고왕 곁에 군을 모으자', duels:['gjb'], join:['gch'] },
  // ---- 근구수왕 ----
@@ -134,4 +151,4 @@ Object.assign(BATTLES.bae_hws, { nation:'sg', lvRange:[54 + 13, 62 + 13], scale:
 
 // 옛 전투 데이터 속 근초고왕·근구수·계백에게 새 병종·특성 적용
 for (const id of ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'])
-  for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }
+  for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb', 'cs', 'sy', 'sg', 'mgh', 'ggw', 'ys'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }

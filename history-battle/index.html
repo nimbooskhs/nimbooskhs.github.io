@@ -1894,6 +1894,23 @@ PORT_IDS.push('stk','hsd','mhs','ojo','ogn','mrj','eum','bmw','ssc','ejw','yc','
 // 고구려 인물 특성 재고: 추모성왕은 신궁, 광개토태왕은 정복의 기세
 H.jm.kind = 'archer'; H.gwt.kind = 'conqueror';
 
+// 병종·인물 특성 보강 (아군/적군)
+Object.assign(H.sg,  { sp:'cm', kind:'guard' });
+Object.assign(H.mgh, { sp:'cm', kind:'scheme' });
+Object.assign(H.cs,  { sp:'jj', kind:'grit' });
+Object.assign(H.sy,  { sp:'nb' });
+Object.assign(H.ogn, { sp:'jj' });
+Object.assign(H.ejw, { sp:'jy' });
+Object.assign(H.ggw, { sp:'km', kind:'cmd' });
+Object.assign(H.ys,  { sp:'dj' });
+Object.assign(H.mjh, { kind:'valor' });
+Object.assign(H.nkt, { sp:'cg' });
+Object.assign(H.mgk, { sp:'dj' });
+Object.assign(H.mhs, { sp:'jj', kind:'guard' });
+Object.assign(H.gsg, { sp:'jj', kind:'valor' });
+Object.assign(H.chh, { sp:'jj', kind:'guard' });
+Object.assign(H.kps, { sp:'sj', kind:'cmd' });
+
 function baeBattle(c) {
   const M = GMAPS[c.map], map = M.m, used = new Set(), units = [];
   const ok = (x, y) => { const t = map[y][x]; return t !== 'W' && t !== 'X' && !used.has(x + ',' + y); };
@@ -1949,10 +1966,10 @@ const BAE_CFG = [
    leader:'mgk', heroes:[['mhs','front']], mix:{ inf:5, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:2, cav:2 }, msg:'마한의 소국 연합군이 강 건너에서 달려왔다!' },
    goalWin:'한강을 건너 마한 목지국왕을 쓰러뜨리기. 여울목에서 기병이 느려지니 건너오는 적을 활로 꺾자', duels:['mhs'], join:['ojo'] },
  // ---- 근초고왕 ----
- { id:'bae_mahan', title:'마한 정복', year:'369년', sideE:'마한', fac:'mh', map:'pass', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복왕 철기병'],
+ { id:'bae_mahan', title:'마한 정복', year:'369년', sideE:'마한', fac:'mh', map:'pass', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복기병'],
    leader:'mhk', heroes:[['mhs','flank']], mix:{ inf:5, jj:2, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, arc:2 }, msg:'남쪽 마한 잔여 세력이 산길로 모여들었다!' },
    goalWin:'마한 침미다례의 수장을 쓰러뜨리기. 철기병의 돌격(3칸 이상 달려 공격)을 살려 산길 아래서 한 부대씩 꺾자', duels:['mhs'] },
- { id:'bae_hanseong', title:'한성 방어', year:'369년', sideE:'고구려', fac:'gog', map:'field', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복왕 철기병'],
+ { id:'bae_hanseong', title:'한성 방어', year:'369년', sideE:'고구려', fac:'gog', map:'field', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복기병'],
    leader:'ggw', heroes:[['gjb','flank']], mix:{ inf:5, arc:4, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, cav:2 }, msg:'고구려 후속 부대가 북쪽에서 내려왔다!' },
    goalWin:'한성 북쪽에서 고구려 고국원왕을 쓰러뜨리기. 칠지도의 위엄이 적의 공격을 떨어뜨리니 근초고왕 곁에 군을 모으자', duels:['gjb'], join:['gch'] },
  // ---- 근구수왕 ----
@@ -1996,7 +2013,7 @@ Object.assign(BATTLES.bae_hws, { nation:'sg', lvRange:[54 + 13, 62 + 13], scale:
 
 // 옛 전투 데이터 속 근초고왕·근구수·계백에게 새 병종·특성 적용
 for (const id of ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'])
-  for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }
+  for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb', 'cs', 'sy', 'sg', 'mgh', 'ggw', 'ys'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }
 
 /* =====================  시나리오와 대사 (사용자와 함께 고쳐 쓰는 파일)  =====================
    N(글)         : 해설
@@ -3134,7 +3151,7 @@ BS('bae_mahan', {
   s:'마한의 마지막 땅. 근초고왕이 철기병을 앞세워 침미다례 수장을 꺾는다.',
   i:'369년 근초고왕은 군을 이끌고 남쪽으로 내려가 마한의 마지막 세력들을 정복했습니다. 이 싸움으로 백제는 전라도 일대까지 영토를 넓힙니다.',
   h:'삼국사기와 일본서기는 4세기 중반 근초고왕이 남쪽으로 군을 보내 마한 잔여 세력을 정복했다고 전합니다. 침미다례는 일본서기에 나오는 남쪽 세력입니다.',
-  l:'정복왕 철기병은 3칸 이상 달려 공격하면 피해가 크다. 산길 아래에서 거리를 벌려 달려가 치자.',
+  l:'정복기병은 3칸 이상 달려 공격하면 피해가 크다. 산길 아래에서 거리를 벌려 달려가 치자.',
   pre:[['gch','마한의 마지막 이름을 지우는 싸움이다. 남쪽 길을 열어야 바다로 나갈 수 있다.'],['mhk','백제의 철기가 온다. 산길을 막고 한 걸음도 내주지 마라!'],['sg','산길은 좁지만 아래쪽 들판은 넓습니다. 철기병의 돌격에는 거리가 필요합니다.'],['mgh','수장의 곁을 지키는 군을 먼저 갈라놓으면 대세가 기웁니다.']],
   sp:[5,[['mhs','남쪽 소국의 잔병이다! 산길에서 내려치라!']]], boss:['mhk','남쪽의 마지막 불꽃이…'],
   w:['침미다례 수장이 쓰러지자 남쪽의 저항은 끝났다. 백제의 영토가 바다까지 닿았다.',['gch','남쪽은 모두 얻었다. 이제 북쪽의 고구려와 맞설 차례다.']],
@@ -3281,7 +3298,8 @@ const SPEC = {
   jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
   ojg: { n:'개국궁장', base:'cav', min:2, max:3, forestDef:1, note:'건국기의 기마 궁수. 사거리 2~3칸이고, 숲·산에서 방어 +1.' },
-  jcg: { n:'정복왕 철기병', base:'cav', defB:2, charge:1.3, note:'중갑을 두른 철기병. 방어 +2, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
+  jcg: { n:'정복기병', base:'cav', defB:2, charge:1.3, note:'중갑을 두른 철기병. 방어 +2, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
+  jy:  { n:'정예 기병', base:'cav', atkB:1, defB:1, note:'왕과 장군을 따르는 정예 기병. 공격 +1, 방어 +1.' },
   tsb: { n:'태자 선봉기병', base:'cav', atkB:1, movB:1, note:'선봉을 서는 기병. 이동 +1, 공격 +1.' },
   gsc: { n:'공성 충차병', base:'inf', movB:-1, siege:1.3, note:'충차로 성을 부수는 병사. 이동 -1, 성문·성루·요새·성채 위의 적에게 피해 30% 증가.' },
   jp:  { n:'좌평 참모', base:'sag', ak:'guard', note:'백제의 좌평급 참모. 혼란계와 회복계를 쓰고, 2칸 안의 아군은 방어 +1.' },
