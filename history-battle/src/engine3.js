@@ -260,7 +260,7 @@
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj', 'ss'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');

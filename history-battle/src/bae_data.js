@@ -37,8 +37,9 @@ Object.assign(H.sg,  { sp:'cm', kind:'guard' });
 Object.assign(H.mgh, { sp:'cm', kind:'scheme' });
 Object.assign(H.cs,  { sp:'jj', kind:'grit' });
 Object.assign(H.sy,  { sp:'nb' });
-Object.assign(H.ogn, { sp:'jj' });
-Object.assign(H.ejw, { sp:'jy' });
+Object.assign(H.ogn, { sp:'mj' });
+Object.assign(H.ejw, { sp:'ss' });
+Object.assign(H.hsd, { sp:'my', kind:'cmd' });
 Object.assign(H.ggw, { sp:'km', kind:'cmd' });
 Object.assign(H.ys,  { sp:'dj' });
 Object.assign(H.mjh, { kind:'valor' });
@@ -58,7 +59,8 @@ function baeBattle(c) {
   { const [x, y] = take(pr, GCE); units.push(hr('p', c.hero, x, y, { leader: true })); }
   for (const id of c.allies || []) { const [x, y] = take(pr, GCE); units.push(hr('p', id, x, y)); }
   const pc = [['inf','e'],['inf','e'],['inf','n'],['inf','n'],['arc','e'],['arc','e'],['arc','n'],['arc','n'],['cav','e'],['cav','e']];
-  for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(P('bae', cl, x, y, q)); }
+  const ssOn = !/^bae_(wirye|masu|hangang)$/.test(c.id);   // 마갑 중장기병(수사)은 4세기 이후
+  for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(cl === 'cav' && ssOn ? tr('p', 'bae', 'cav', x, y, q, { sp: 'ss', nm: '백제 수사' }) : P('bae', cl, x, y, q)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); const s = c.pspec; units.push(tr('p', 'bae', s[0], x, y, 'e', { sp: s[1], nm: '백제 ' + s[2] })); }
   const rowsOf = g => ({ front: M.fr, mid: M.md, back: M.bk, flank: M.fl, out: M.out }[g] || M.fr);
   const fac = c.fac;

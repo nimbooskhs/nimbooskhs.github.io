@@ -1899,8 +1899,9 @@ Object.assign(H.sg,  { sp:'cm', kind:'guard' });
 Object.assign(H.mgh, { sp:'cm', kind:'scheme' });
 Object.assign(H.cs,  { sp:'jj', kind:'grit' });
 Object.assign(H.sy,  { sp:'nb' });
-Object.assign(H.ogn, { sp:'jj' });
-Object.assign(H.ejw, { sp:'jy' });
+Object.assign(H.ogn, { sp:'mj' });
+Object.assign(H.ejw, { sp:'ss' });
+Object.assign(H.hsd, { sp:'my', kind:'cmd' });
 Object.assign(H.ggw, { sp:'km', kind:'cmd' });
 Object.assign(H.ys,  { sp:'dj' });
 Object.assign(H.mjh, { kind:'valor' });
@@ -1920,7 +1921,8 @@ function baeBattle(c) {
   { const [x, y] = take(pr, GCE); units.push(hr('p', c.hero, x, y, { leader: true })); }
   for (const id of c.allies || []) { const [x, y] = take(pr, GCE); units.push(hr('p', id, x, y)); }
   const pc = [['inf','e'],['inf','e'],['inf','n'],['inf','n'],['arc','e'],['arc','e'],['arc','n'],['arc','n'],['cav','e'],['cav','e']];
-  for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(P('bae', cl, x, y, q)); }
+  const ssOn = !/^bae_(wirye|masu|hangang)$/.test(c.id);   // 마갑 중장기병(수사)은 4세기 이후
+  for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(cl === 'cav' && ssOn ? tr('p', 'bae', 'cav', x, y, q, { sp: 'ss', nm: '백제 수사' }) : P('bae', cl, x, y, q)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); const s = c.pspec; units.push(tr('p', 'bae', s[0], x, y, 'e', { sp: s[1], nm: '백제 ' + s[2] })); }
   const rowsOf = g => ({ front: M.fr, mid: M.md, back: M.bk, flank: M.fl, out: M.out }[g] || M.fr);
   const fac = c.fac;
@@ -3299,6 +3301,7 @@ const SPEC = {
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
   ojg: { n:'개국궁장', base:'cav', min:2, max:3, forestDef:1, note:'건국기의 기마 궁수. 사거리 2~3칸이고, 숲·산에서 방어 +1.' },
   jcg: { n:'정복기병', base:'cav', defB:2, charge:1.3, note:'중갑을 두른 철기병. 방어 +2, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
+  ss:  { n:'수사', base:'cav', mov:4, defB:3, atkB:1, note:'말과 사람 모두 갑옷을 입은 백제의 중장기병. 이동 4칸, 방어 +3, 공격 +1.' },
   jy:  { n:'정예 기병', base:'cav', atkB:1, defB:1, note:'왕과 장군을 따르는 정예 기병. 공격 +1, 방어 +1.' },
   tsb: { n:'태자 선봉기병', base:'cav', atkB:1, movB:1, note:'선봉을 서는 기병. 이동 +1, 공격 +1.' },
   gsc: { n:'공성 충차병', base:'inf', movB:-1, siege:1.3, note:'충차로 성을 부수는 병사. 이동 -1, 성문·성루·요새·성채 위의 적에게 피해 30% 증가.' },
@@ -4406,7 +4409,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const spr = u => ['ac', 'km', 'sr', 'nb', 'ds', 'jj', 'cj', 'ss'].includes(u.sp) && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
