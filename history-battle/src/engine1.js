@@ -60,7 +60,11 @@ const KIND = {
   guard:  { n:'진형',      note:'2칸 안의 아군은 방어 +1.' },
   wall:   { n:'성주',      note:'스스로 방어 +2, 3칸 안의 아군은 방어 +1.' },
   kaema:  { n:'중갑',  note:'중갑 기병. 방어 +2, 이동 -1.' },
-  valor:  { n:'백의 무쌍', note:'치명타 확률 +10%.' }
+  valor:  { n:'백의 무쌍', note:'치명타 확률 +10%.' },
+  grit:   { n:'불굴',      note:'병력이 30% 이하가 되면 방어 +3.' },
+  ambush: { n:'기습의 달인', note:'전투 시작과 매 첫 공격이 기습: 피해 1.8배, 반격 없음.' },
+  virtue: { n:'인덕',      note:'살아 있는 동안 아군 공격 +2(사기). 쓰러지면 아군 사기가 크게 꺾입니다.' },
+  scheme: { n:'모략',      note:'책략 위력 +30%. 적의 책략 피해는 20% 줄어듭니다.' }
 };
 const SPELLS = [
   { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
@@ -112,7 +116,7 @@ function derive(src) {
   calcStats(u);
   u.hp = u.maxHp; u.mp = u.mpMax;
   u.done = false; u.hurt = false; u.fell = false; u.sx = u.x; u.sy = u.y;
-  u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
+  u.hid = !!u.amb; u.surp = !!u.amb || u.kind === 'ambush'; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;
 }
 function buildUnits(b) { return b.units.map(u => ({ ...u })); }

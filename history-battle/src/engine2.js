@@ -55,6 +55,7 @@
     let v = a.atk * (a.atkMul || 1);
     if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
     v += S.mor[a.team] * 2;
+    if (a.kind !== 'virtue' && S.units.some(w => w.kind === 'virtue' && alive(w) && w.team === a.team)) v += 2;
     if (near(a, ax, ay, 'divine', 3)) v += 2;
     if (near(a, ax, ay, 'cmd', 3)) v += 1;
     if (S.units.some(w => alive(w) && !w.hid && w.team !== a.team && w.sp && SPEC[w.sp] && SPEC[w.sp].weak && manh(w.x, w.y, ax, ay) <= 3)) v -= 1;
@@ -63,6 +64,7 @@
   function auraDef(d, dx, dy) {
     let v = 0;
     if (d.kind === 'wall') v += 2;
+    if (d.kind === 'grit' && d.hp <= d.maxHp * 0.3) v += 3;
     const hc = clsOf(d); if (hc.hold && 'GKRC'.includes(MAP[dy][dx])) v += hc.hold;
     if (near(d, dx, dy, 'guard', 2)) v += 1;
     if (near(d, dx, dy, 'wall', 3)) v += 1;
@@ -75,6 +77,7 @@
     if (u.hp > 0) return;
     addLog(u.team === 'p' ? `${u.name} 쓰러짐` : `${u.name} 격파`);
     queueDead(u);
+    if (u.kind === 'virtue') { S.mor[u.team] -= 2; addLog(`${u.name}이(가) 쓰러져 ${u.team === 'p' ? '아군' : '적군'}의 사기가 꺾인다`); }
     if (u.hwarang && !u.fell) {
       u.fell = true; S.mor[u.team]++;
       addLog(`${u.name}의 죽음을 본 ${BATTLE.side[u.team]}군의 사기가 오른다. ${u.team === 'p' ? '아군' : '적군'} 공격 +2`);
@@ -92,7 +95,7 @@
     let dm = damage(a, d), crit = false, blk = false;
     const chg = !counter && clsOf(a).charge && Number.isFinite(a.sx) && manh(a.x, a.y, a.sx, a.sy) >= 3;
     if (chg) dm = Math.round(dm * 1.3);
-    if (sur) dm = Math.round(dm * 1.5);
+    if (sur) dm = Math.round(dm * (a.kind === 'ambush' ? 1.8 : 1.5));
     if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
@@ -130,7 +133,8 @@
       if (t.hp > before) gainExp(u, 8);
     } else {
       const onForest = sp.id === 'fire' && MAP[t.y][t.x] === 'F';
-      const dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) - t.def * 0.4));
+      let dm = Math.max(1, Math.round(u.int * sp.pw * spellBonus(sp, t) * (u.kind === 'scheme' ? 1.3 : 1) - t.def * 0.4));
+      if (u.kind !== 'scheme' && S.units.some(w => w.kind === 'scheme' && alive(w) && w.team !== u.team)) dm = Math.max(1, Math.round(dm * 0.8));
       t.hp = Math.max(0, t.hp - dm); t.hurt = true;
       pop(t.x, t.y, sp.n + ' -' + dm, 'spl');
       addLog(`${u.name}의 ${sp.n}. ${t.name}에게 ${dm} 피해`);
