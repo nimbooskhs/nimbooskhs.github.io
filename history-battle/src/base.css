@@ -248,3 +248,8 @@ details.logbox>summary{flex-wrap:nowrap;overflow:hidden}
 details.logbox>summary small{display:block!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-size:13px}
 details.logbox[open]>summary small{display:none!important}
 details.logbox>.log{margin-top:6px;max-height:34vh}
+
+/* 병종 줄을 맨 위에 */
+.nm i.cls{display:block;font-style:normal;font-size:12px;letter-spacing:.02em;color:#f0d37a;margin-bottom:1px}
+.nm i.cls::before{content:'병종 ';color:var(--dim)}
+body.pxui #info .nm b{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
