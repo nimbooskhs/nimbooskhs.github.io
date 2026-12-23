@@ -574,7 +574,7 @@ const H = {
   dodo:{ name:'도도',   ch:'도', fac:'sil', cls:'inf', st:[50,72,35,70,55] },
   wd:  { name:'우덕',   ch:'덕', fac:'sil', cls:'inf', st:[66,62,60,50,40] },
   tj:  { name:'탐지',   ch:'탐', fac:'sil', cls:'arc', st:[65,60,58,50,40] },
-  kim: { name:'김인문', ch:'문', fac:'sil', cls:'inf', st:[78,66,78,60,60], kind:'cmd' },
+  kim: { name:'김인문', ch:'문', fac:'sil', cls:'sag', sp:'cm', st:[78,66,78,60,60], kind:'cmd' },
   sd:  { name:'시득',   ch:'득', fac:'sil', cls:'nav', st:[76,74,66,72,68] },
   gb:  { name:'계백',   ch:'계', fac:'bae', cls:'inf', st:[90,96,60,60,40], kind:'last', sprite:'gyebaek' },
   cs:  { name:'충상',   ch:'충', fac:'bae', cls:'inf', st:[68,64,72,50,40] },
@@ -587,16 +587,16 @@ const H = {
   ggw: { name:'고국원왕', ch:'원', fac:'gog', cls:'cav', st:[75,72,60,60,25] },
   ejm: { name:'을지문덕', ch:'을', fac:'gog', cls:'cav', sp:'gn', st:[95,70,95,75,85], kind:'kaema', sprite:'eulji' },
   asj: { name:'안시성주', ch:'성', fac:'gog', cls:'cav', sp:'gs', st:[95,82,88,76,85], kind:'wall', sprite:'asj' },
-  gys: { name:'고연수', ch:'연', fac:'gog', cls:'inf', st:[60,62,45,55,30] },
-  ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'inf', st:[62,58,50,50,30] },
-  nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', st:[76,76,62,60,20], kind:'guard' },
+  gys: { name:'고연수', ch:'연', fac:'gog', cls:'cav', sp:'km', st:[60,62,45,55,30] },
+  ghj: { name:'고혜진', ch:'혜', fac:'gog', cls:'cav', sp:'km', st:[62,58,50,50,30] },
+  nk:  { name:'연남건', ch:'건', fac:'gog', cls:'inf', sp:'mj', st:[76,76,62,60,20], kind:'guard' },
   ns:  { name:'연남산', ch:'산', fac:'gog', cls:'inf', st:[60,50,60,50,35] },
-  ssn: { name:'신성',   ch:'신', fac:'gog', cls:'sag', st:[40,30,55,50,40] },
-  ujm: { name:'우중문', ch:'중', fac:'sui', cls:'cav', st:[78,70,75,60,30] },
-  ums: { name:'우문술', ch:'술', fac:'sui', cls:'inf', st:[70,68,62,50,35] },
-  tt:  { name:'당 태종', ch:'종', fac:'tang', cls:'cav', st:[92,82,88,70,70], kind:'cmd' },
-  jsm: { name:'장손무기', ch:'손', fac:'tang', cls:'sag', st:[70,40,86,50,65] },
-  ljs: { name:'이세적', ch:'적', fac:'tang', cls:'cav', st:[90,78,88,65,80], kind:'cmd' },
+  ssn: { name:'신성',   ch:'신', fac:'gog', cls:'sag', sp:'sr', st:[40,30,55,50,40] },
+  ujm: { name:'우중문', ch:'중', fac:'sui', cls:'cav', sp:'cg', st:[78,70,75,60,30] },
+  ums: { name:'우문술', ch:'술', fac:'sui', cls:'cav', sp:'dj', st:[70,68,62,50,35] },
+  tt:  { name:'당 태종', ch:'종', fac:'tang', cls:'cav', sp:'tc', st:[92,82,88,70,70], kind:'cmd' },
+  jsm: { name:'장손무기', ch:'손', fac:'tang', cls:'sag', sp:'ms', st:[70,40,86,50,65] },
+  ljs: { name:'이세적', ch:'적', fac:'tang', cls:'cav', sp:'dj', st:[90,78,88,65,80], kind:'cmd' },
   lig: { name:'유인궤', ch:'궤', fac:'tang', cls:'sag', st:[88,60,90,60,75], kind:'guard' },
   sis: { name:'손인사', ch:'사', fac:'tang', cls:'nav', st:[80,74,70,66,70] },
   lwn: { name:'유인원', ch:'원', fac:'tang', cls:'nav', st:[72,60,72,55,60] },
@@ -609,31 +609,31 @@ const H = {
   jm:  { name:'추모성왕', ch:'추', fac:'gog', cls:'cav', sp:'gs', st:[88,90,78,86,90], kind:'cmd', sprite:'jm' },
   oi:  { name:'오이',   ch:'오', fac:'gog', cls:'inf', sp:'mj', st:[74,78,48,60,50] },
   mr:  { name:'마리',   ch:'마', fac:'gog', cls:'inf', sp:'mj', st:[70,76,45,58,45] },
-  hb:  { name:'협보',   ch:'협', fac:'gog', cls:'sag', st:[60,45,76,50,45] },
-  sso: { name:'소서노', ch:'소', fac:'gog', cls:'sag', st:[66,40,82,60,70], sprite:'sso' },
+  hb:  { name:'협보',   ch:'협', fac:'gog', cls:'sag', sp:'cm', st:[60,45,76,50,45] },
+  sso: { name:'소서노', ch:'소', fac:'gog', cls:'sag', sp:'cm', st:[66,40,82,60,70], sprite:'sso' },
   bbn: { name:'부분노', ch:'분', fac:'gog', cls:'cav', sp:'pg', st:[66,82,60,78,55], sprite:'bbn' },
   bwy: { name:'부위염', ch:'위', fac:'gog', cls:'inf', sp:'mj', st:[70,74,50,60,50] },
-  syg: { name:'송양',   ch:'양', fac:'bir', cls:'arc', st:[82,70,55,58,40], sprite:'syg' },
-  mjk: { name:'말갈 추장', ch:'추', fac:'mal', cls:'inf', st:[90,90,35,55,35], sprite:'mjk' },
+  syg: { name:'송양',   ch:'양', fac:'bir', cls:'arc', sp:'my', st:[82,70,55,58,40], sprite:'syg' },
+  mjk: { name:'말갈 추장', ch:'추', fac:'mal', cls:'inf', sp:'mj', st:[90,90,35,55,35], sprite:'mjk' },
   hij: { name:'행인국왕', ch:'행', fac:'hae', cls:'inf', st:[80,68,45,50,35] },
-  bok: { name:'북옥저 족장', ch:'옥', fac:'buk', cls:'inf', st:[88,74,40,55,35] },
+  bok: { name:'북옥저 족장', ch:'옥', fac:'buk', cls:'inf', sp:'mj', st:[88,74,40,55,35] },
   // ---- 광개토태왕 편 ----
   gwt: { name:'광개토태왕', ch:'담', fac:'gog', cls:'cav', sp:'ht', st:[96,94,84,82,92], kind:'cmd', sprite:'gwt' },
   mdr: { name:'모두루', ch:'모', fac:'gog', cls:'inf', sp:'mj', st:[78,80,55,60,50] },
   gmu: { name:'고무(가상)', ch:'무', fac:'gog', cls:'cav', sp:'pg', st:[70,84,48,82,55] },
-  asn: { name:'아신왕', ch:'신', fac:'bae', cls:'arc', st:[72,70,58,58,25] },
-  gms: { name:'관미성 수장(가상)', ch:'관', fac:'bae', cls:'inf', st:[86,72,52,50,35] },
-  pjk: { name:'패려 족장(가상)', ch:'패', fac:'pae', cls:'cav', st:[86,86,40,72,35] },
+  asn: { name:'아신왕', ch:'신', fac:'bae', cls:'arc', sp:'my', st:[72,70,58,58,25] },
+  gms: { name:'관미성 수장(가상)', ch:'관', fac:'bae', cls:'inf', sp:'sj', st:[86,72,52,50,35] },
+  pjk: { name:'패려 족장(가상)', ch:'패', fac:'pae', cls:'cav', sp:'pg', st:[86,86,40,72,35] },
   wjg: { name:'왜 장군(가상)', ch:'왜', fac:'wa', cls:'inf', st:[84,80,45,55,35] },
   nmw: { name:'신라 구원군장(가상)', ch:'신', fac:'sil', cls:'inf', st:[70,68,56,52,45] },
-  myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', st:[84,80,60,72,35] },
+  myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', sp:'dg', st:[84,80,60,72,35] },
   dbw: { name:'동부여왕(가상)', ch:'부', fac:'dbu', cls:'inf', st:[86,76,55,50,35] },
   // ---- 연개소문·안시성주 편 ----
   ykm: { name:'연개소문', ch:'개', fac:'gog', cls:'cav', sp:'dm', st:[94,88,86,76,88], kind:'valor' },
   yry: { name:'영류왕', ch:'류', fac:'yr', cls:'inf', st:[55,45,60,50,40] },
-  dhs: { name:'당항성 수장(가상)', ch:'당', fac:'sil', cls:'inf', sp:'mj', st:[84,74,55,52,40] },
-  sjb: { name:'소정방', ch:'정', fac:'tang', cls:'cav', st:[88,84,82,72,60] },
-  bht: { name:'방효태', ch:'효', fac:'tang', cls:'inf', st:[78,76,62,55,45] }
+  dhs: { name:'당항성 수장(가상)', ch:'당', fac:'sil', cls:'inf', sp:'sj', st:[84,74,55,52,40] },
+  sjb: { name:'소정방', ch:'정', fac:'tang', cls:'cav', sp:'pg', st:[88,84,82,72,60] },
+  bht: { name:'방효태', ch:'효', fac:'tang', cls:'inf', sp:'mj', st:[78,76,62,55,45] }
 };
 const PORT_IDS = Object.keys(H);
 
@@ -2355,14 +2355,24 @@ const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
 // 특수병종: 기본 병종(상성·지형·그림)은 그대로 두고 사거리·이동·방어 같은 수치만 바꾼다
 const SPEC = {
   ac: { n:'궁기병',   base:'cav', min:2, max:2,                    note:'말 탄 궁수. 이동·상성·지형은 기병과 같고 사거리는 2칸.' },
-  gs: { n:'궁신',     base:'cav', min:2, max:4, atkB:2, critB:12, note:'말 탄 신궁. 기병 이동력, 사거리 2~4칸, 공격 +2, 치명타 +12%. 상성·지형은 기병과 같음.' },
+  gs: { n:'신궁장',   base:'cav', min:2, max:4, atkB:2, critB:12, note:'말 탄 신궁. 기병 이동력, 사거리 2~4칸, 공격 +2, 치명타 +12%. 상성·지형은 기병과 같음.' },
   mj: { n:'맹장',     base:'inf', defB:3, atkB:1,               note:'보병보다 단단하고(방어 +2) 공격 +1.' },
   pg: { n:'질풍기병', base:'cav', mov:6,                        note:'이동 6칸의 빠른 기병.' },
   ht: { n:'호태왕',   base:'cav', defB:2, atkB:3, critB:8,       note:'영락태왕. 공격 +3, 방어 +2, 치명타 +8%. 상성·지형은 기병과 같음.' },
   dm: { n:'대막리지', base:'cav', defB:3, atkB:2, critB:6,       note:'고구려 최고 관직. 방어 +3, 공격 +2, 치명타 +6%. 상성·지형은 기병과 같음.' },
   gn: { n:'군신',     base:'cav', min:1, max:2, atkB:1, defB:1,   note:'전쟁의 신이라 불린 지략가. 사거리 1~2칸, 공격 +1, 방어 +1. 상성·지형은 기병과 같음.' },
-  cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' }
+  cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' },
+  dg: { n:'돌격장',   base:'cav', atkB:1, charge:1,              note:'모용선비계 돌격 기병. 공격 +1, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
+  km: { n:'개마무사', base:'cav', mov:4, defB:3, atkB:1,          note:'말과 사람 모두 갑옷을 입은 중장기병. 방어 +3, 공격 +1, 이동 4칸.' },
+  my: { n:'명궁',     base:'arc', atkB:1, critB:12,               note:'이름난 궁수. 공격 +1, 치명타 +12%.' },
+  sj: { n:'수성장',   base:'inf', defB:3, hold:2,                 note:'성을 지키는 장수. 방어 +2, 성문·성루·요새·성채 위에서는 방어 +2 더.' },
+  dj: { n:'대장군',   base:'cav', atkB:1, defB:1, ak:'cmd',       note:'대군을 이끄는 기병 장수. 공격 +1, 방어 +1, 3칸 안의 아군은 공격 +1.' },
+  tc: { n:'천책상장', base:'cav', atkB:3, defB:2, critB:8, ak:'cmd', note:'당 태종의 관직. 공격 +3, 방어 +2, 치명타 +8%, 3칸 안의 아군은 공격 +1.' },
+  ms: { n:'모사',     base:'sag', weak:1,                        note:'계략으로 적을 흔드는 책사. 3칸 안의 적은 공격 -1.' },
+  cm: { n:'참모',     base:'sag', ak:'guard',                    note:'작전을 짜는 참모. 2칸 안의 아군은 방어 +1.' },
+  sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
+const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
 const clsOf = u => (u.sp && SPEC[u.sp]) ? { ...CLS[u.cls], ...SPEC[u.sp] } : CLS[u.cls];
 const NO = 99;
 const TERR = {
@@ -2392,7 +2402,7 @@ const KIND = {
   cmd:    { n:'지휘',      note:'3칸 안의 아군은 공격 +1.' },
   guard:  { n:'진형',      note:'2칸 안의 아군은 방어 +1.' },
   wall:   { n:'성주',      note:'스스로 방어 +2, 3칸 안의 아군은 방어 +1.' },
-  kaema:  { n:'개마무사',  note:'중갑 기병. 방어 +2, 이동 -1.' },
+  kaema:  { n:'중갑',  note:'중갑 기병. 방어 +2, 이동 -1.' },
   valor:  { n:'백의 무쌍', note:'치명타 확률 +10%.' }
 };
 const SPELLS = [
@@ -2444,7 +2454,7 @@ function derive(src) {
   const u = { ...src };
   calcStats(u);
   u.hp = u.maxHp; u.mp = u.mpMax;
-  u.done = false; u.hurt = false; u.fell = false;
+  u.done = false; u.hurt = false; u.fell = false; u.sx = u.x; u.sy = u.y;
   u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;
 }
@@ -2805,18 +2815,20 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (BEATS[d.cls] === a.cls) return 0.75;
     return 1;
   }
-  const near = (u, x, y, kind, r) => S.units.find(v => v.kind === kind && alive(v) && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
+  const near = (u, x, y, kind, r) => S.units.find(v => hasK(v, kind) && alive(v) && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
   function rawAtk(a, ax = a.x, ay = a.y) {
     let v = a.atk * (a.atkMul || 1);
     if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
     v += S.mor[a.team] * 2;
     if (near(a, ax, ay, 'divine', 3)) v += 2;
     if (near(a, ax, ay, 'cmd', 3)) v += 1;
+    if (S.units.some(w => alive(w) && !w.hid && w.team !== a.team && w.sp && SPEC[w.sp] && SPEC[w.sp].weak && manh(w.x, w.y, ax, ay) <= 3)) v -= 1;
     return v;
   }
   function auraDef(d, dx, dy) {
     let v = 0;
     if (d.kind === 'wall') v += 2;
+    const hc = clsOf(d); if (hc.hold && 'GKRC'.includes(MAP[dy][dx])) v += hc.hold;
     if (near(d, dx, dy, 'guard', 2)) v += 1;
     if (near(d, dx, dy, 'wall', 3)) v += 1;
     return v;
@@ -2843,12 +2855,14 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     }
     const m = mult(a, d);
     let dm = damage(a, d), crit = false, blk = false;
+    const chg = !counter && clsOf(a).charge && Number.isFinite(a.sx) && manh(a.x, a.y, a.sx, a.sy) >= 3;
+    if (chg) dm = Math.round(dm * 1.3);
     if (sur) dm = Math.round(dm * 1.5);
     if (rnd() * 100 < a.crit) { dm = Math.round(dm * 1.5); crit = true; }
     if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
-    pop(d.x, d.y, (sur ? '기습 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
-    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
+    pop(d.x, d.y, (sur ? '기습 ' : chg ? '돌격 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
+    addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${chg ? ' (돌격)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     afterDamage(d);
     if (a.team === 'p') gainExp(a, d.hp <= 0 ? killExp(a, d) : counter ? Math.ceil(hitExp(a, d) / 2) : hitExp(a, d));
   }
@@ -2905,6 +2919,16 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
       u.hp += dh; u.mp += dm;
       if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
       addLog(`${u.name}이(가) ${t.n}에서 병력 ${dh}${dm ? '·기력 ' + dm : ''} 회복`);
+    }
+    for (const m of S.units) {
+      if (m.team !== team || !alive(m) || !(SPEC[m.sp] && SPEC[m.sp].heal)) continue;
+      for (const u of S.units) {
+        if (u.team !== team || !alive(u) || manh(u.x, u.y, m.x, m.y) > 2 || u.hp >= u.maxHp) continue;
+        const dh = Math.min(u.maxHp - u.hp, Math.max(1, Math.round(u.maxHp * SPEC[m.sp].heal)));
+        u.hp += dh;
+        if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
+        addLog(`${m.name}의 기도로 ${u.name} 병력 ${dh} 회복`);
+      }
     }
   }
   /* ---------- 전투 이벤트: 일기토, 제방, 명중 ---------- */
@@ -3281,6 +3305,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     if (S.over || S.phase !== 'player' || S.busy) return;
     clearSel();
     S.phase = 'enemy'; S.busy = true; S.inspect = null;
+    S.units.forEach(u => { u.sx = u.x; u.sy = u.y; });
     revealCheck();
     healAt('e');
     render();
@@ -3306,7 +3331,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     spawnReserves(S.turn);
     runEvents(S.turn);
     queueTurn(S.turn);
-    S.units.forEach(u => { u.done = false; });
+    S.units.forEach(u => { u.done = false; u.sx = u.x; u.sy = u.y; });
     S.phase = 'player'; S.mode = 'idle';
     healAt('p');
     addLog(`제 ${S.turn} 턴`);
@@ -3327,7 +3352,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => u.sp === 'ac' && !u.sprite ? `assets/units/ac-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const spr = u => (u.sp === 'ac' || u.sp === 'km' || u.sp === 'sr') && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
@@ -3527,7 +3552,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     $('costTable').innerHTML = '<table><tr><th>지형</th>' + cols.map(c => `<th>${CLS[c].n}</th>`).join('') + '</tr>'
       + Object.keys(TERR).filter(k => k !== 'X').map(k => `<tr><th>${TERR[k].n}</th>${cols.map(c => `<td>${TERR[k].cost[c] >= NO ? '불가' : TERR[k].cost[c]}</td>`).join('')}</tr>`).join('') + '</table>'
       + '<p>숲은 방어 +2, 산·성루는 방어 +3, 성문은 +1입니다. 하천과 성벽은 건널 수 없고 여울·성문으로만 지나갑니다.</p>'
-      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 궁신 2~4칸.</p>';
+      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸.</p>';
     $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
       + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
       + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계로 숲을 태우면 황무지가 되고, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';

@@ -12,14 +12,24 @@ const BEATS = { inf:'arc', arc:'cav', cav:'inf' };
 // 특수병종: 기본 병종(상성·지형·그림)은 그대로 두고 사거리·이동·방어 같은 수치만 바꾼다
 const SPEC = {
   ac: { n:'궁기병',   base:'cav', min:2, max:2,                    note:'말 탄 궁수. 이동·상성·지형은 기병과 같고 사거리는 2칸.' },
-  gs: { n:'궁신',     base:'cav', min:2, max:4, atkB:2, critB:12, note:'말 탄 신궁. 기병 이동력, 사거리 2~4칸, 공격 +2, 치명타 +12%. 상성·지형은 기병과 같음.' },
+  gs: { n:'신궁장',   base:'cav', min:2, max:4, atkB:2, critB:12, note:'말 탄 신궁. 기병 이동력, 사거리 2~4칸, 공격 +2, 치명타 +12%. 상성·지형은 기병과 같음.' },
   mj: { n:'맹장',     base:'inf', defB:3, atkB:1,               note:'보병보다 단단하고(방어 +2) 공격 +1.' },
   pg: { n:'질풍기병', base:'cav', mov:6,                        note:'이동 6칸의 빠른 기병.' },
   ht: { n:'호태왕',   base:'cav', defB:2, atkB:3, critB:8,       note:'영락태왕. 공격 +3, 방어 +2, 치명타 +8%. 상성·지형은 기병과 같음.' },
   dm: { n:'대막리지', base:'cav', defB:3, atkB:2, critB:6,       note:'고구려 최고 관직. 방어 +3, 공격 +2, 치명타 +6%. 상성·지형은 기병과 같음.' },
   gn: { n:'군신',     base:'cav', min:1, max:2, atkB:1, defB:1,   note:'전쟁의 신이라 불린 지략가. 사거리 1~2칸, 공격 +1, 방어 +1. 상성·지형은 기병과 같음.' },
-  cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' }
+  cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' },
+  dg: { n:'돌격장',   base:'cav', atkB:1, charge:1,              note:'모용선비계 돌격 기병. 공격 +1, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
+  km: { n:'개마무사', base:'cav', mov:4, defB:3, atkB:1,          note:'말과 사람 모두 갑옷을 입은 중장기병. 방어 +3, 공격 +1, 이동 4칸.' },
+  my: { n:'명궁',     base:'arc', atkB:1, critB:12,               note:'이름난 궁수. 공격 +1, 치명타 +12%.' },
+  sj: { n:'수성장',   base:'inf', defB:3, hold:2,                 note:'성을 지키는 장수. 방어 +2, 성문·성루·요새·성채 위에서는 방어 +2 더.' },
+  dj: { n:'대장군',   base:'cav', atkB:1, defB:1, ak:'cmd',       note:'대군을 이끄는 기병 장수. 공격 +1, 방어 +1, 3칸 안의 아군은 공격 +1.' },
+  tc: { n:'천책상장', base:'cav', atkB:3, defB:2, critB:8, ak:'cmd', note:'당 태종의 관직. 공격 +3, 방어 +2, 치명타 +8%, 3칸 안의 아군은 공격 +1.' },
+  ms: { n:'모사',     base:'sag', weak:1,                        note:'계략으로 적을 흔드는 책사. 3칸 안의 적은 공격 -1.' },
+  cm: { n:'참모',     base:'sag', ak:'guard',                    note:'작전을 짜는 참모. 2칸 안의 아군은 방어 +1.' },
+  sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
+const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
 const clsOf = u => (u.sp && SPEC[u.sp]) ? { ...CLS[u.cls], ...SPEC[u.sp] } : CLS[u.cls];
 const NO = 99;
 const TERR = {
@@ -49,7 +59,7 @@ const KIND = {
   cmd:    { n:'지휘',      note:'3칸 안의 아군은 공격 +1.' },
   guard:  { n:'진형',      note:'2칸 안의 아군은 방어 +1.' },
   wall:   { n:'성주',      note:'스스로 방어 +2, 3칸 안의 아군은 방어 +1.' },
-  kaema:  { n:'개마무사',  note:'중갑 기병. 방어 +2, 이동 -1.' },
+  kaema:  { n:'중갑',  note:'중갑 기병. 방어 +2, 이동 -1.' },
   valor:  { n:'백의 무쌍', note:'치명타 확률 +10%.' }
 };
 const SPELLS = [
@@ -101,7 +111,7 @@ function derive(src) {
   const u = { ...src };
   calcStats(u);
   u.hp = u.maxHp; u.mp = u.mpMax;
-  u.done = false; u.hurt = false; u.fell = false;
+  u.done = false; u.hurt = false; u.fell = false; u.sx = u.x; u.sy = u.y;
   u.hid = !!u.amb; u.surp = !!u.amb; if (u.ar === undefined) u.ar = u.team === 'e' ? 2 : 0;
   return u;
 }

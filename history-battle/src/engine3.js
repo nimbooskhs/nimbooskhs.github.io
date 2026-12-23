@@ -182,6 +182,7 @@
     if (S.over || S.phase !== 'player' || S.busy) return;
     clearSel();
     S.phase = 'enemy'; S.busy = true; S.inspect = null;
+    S.units.forEach(u => { u.sx = u.x; u.sy = u.y; });
     revealCheck();
     healAt('e');
     render();
@@ -207,7 +208,7 @@
     spawnReserves(S.turn);
     runEvents(S.turn);
     queueTurn(S.turn);
-    S.units.forEach(u => { u.done = false; });
+    S.units.forEach(u => { u.done = false; u.sx = u.x; u.sy = u.y; });
     S.phase = 'player'; S.mode = 'idle';
     healAt('p');
     addLog(`제 ${S.turn} 턴`);
@@ -228,7 +229,7 @@
     setTimeout(() => s.remove(), 1100);
   }
   function hpColor(r) { return r > 0.6 ? '#6fd08c' : r > 0.3 ? '#e8b64a' : '#e5604d'; }
-  const spr = u => u.sp === 'ac' && !u.sprite ? `assets/units/ac-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
+  const spr = u => (u.sp === 'ac' || u.sp === 'km' || u.sp === 'sr') && !u.sprite ? `assets/units/${u.sp}-${u.fac}.svg` : `assets/units/${u.cls === 'nav' ? 'ship' : u.cls}-${u.sprite || u.fac}.svg`;
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : ''].join(' ');
@@ -428,7 +429,7 @@
     $('costTable').innerHTML = '<table><tr><th>지형</th>' + cols.map(c => `<th>${CLS[c].n}</th>`).join('') + '</tr>'
       + Object.keys(TERR).filter(k => k !== 'X').map(k => `<tr><th>${TERR[k].n}</th>${cols.map(c => `<td>${TERR[k].cost[c] >= NO ? '불가' : TERR[k].cost[c]}</td>`).join('')}</tr>`).join('') + '</table>'
       + '<p>숲은 방어 +2, 산·성루는 방어 +3, 성문은 +1입니다. 하천과 성벽은 건널 수 없고 여울·성문으로만 지나갑니다.</p>'
-      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 궁신 2~4칸.</p>';
+      + '<p>사거리: 보병·기병 1칸, 궁병 2~3칸, 궁기병 2칸(이동·상성·지형은 기병과 같음), 신궁장 2~4칸.</p>';
     $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
       + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
       + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계로 숲을 태우면 황무지가 되고, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';
