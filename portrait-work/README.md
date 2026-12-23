@@ -4,7 +4,7 @@
 
 ## 작업 규칙 (꼭 지켜 주세요)
 1. 만든 그림은 **`portrait-work/incoming/` 폴더에만** 넣습니다. `history-battle/` 폴더와 게임 코드는 건드리지 않습니다. (게임을 올릴 때 history-battle 폴더가 통째로 교체되기 때문입니다.)
-2. 파일 이름은 `장수아이디.webp`입니다. 예: `gg.webp`
+2. 파일 이름은 `장수아이디.webp`입니다. 예: `gwt.webp`
 3. 크기는 **256×256 픽셀 정사각형**, 형식은 WebP(품질 85 안팎, 한 장 40KB 이하)입니다.
 4. 이미지 안에 글자, 로고, 워터마크, 서명이 없어야 합니다.
 5. 만들 때 쓴 프롬프트와 날짜, 도구 이름을 `portrait-work/incoming/log.md`에 한 줄씩 기록합니다.
@@ -17,7 +17,7 @@
 ## 1차 시험: 3명
 | 파일 이름 | 인물 | 프롬프트(공통 화풍 뒤에 이어서) |
 |---|---|---|
-| `gg.webp` | 광개토태왕 | Middle-aged king, broad forehead, strong jaw, short dark beard, fitted iron lamellar helmet with a red feather plume and gold trim, dark green lacquered scale armor, slightly raised chin, calm commanding gaze |
+| `gwt.webp` | 광개토태왕 | Middle-aged king, broad forehead, strong jaw, short dark beard, fitted iron lamellar helmet with a red feather plume and gold trim, dark green lacquered scale armor, slightly raised chin, calm commanding gaze |
 | `ejm.webp` | 을지문덕 | Lean elderly strategist-general, narrow sharp eyes, thin graying beard, plain dark iron helmet without ornament, layered dark blue scholar-warrior robe over light armor, thoughtful and watchful expression |
 | `ojo.webp` | 온조 | Young adult founder-king, determined look, clean-shaven or very light mustache, topknot with a simple gold hairpin, crimson silk robe with gold edging over light leather armor, confident and steady gaze |
 
