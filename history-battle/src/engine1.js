@@ -18,6 +18,7 @@ const SPEC = {
   ht: { n:'호태왕',   base:'cav', defB:2, atkB:3, critB:8,       note:'영락태왕. 공격 +3, 방어 +2, 치명타 +8%. 상성·지형은 기병과 같음.' },
   dm: { n:'대막리지', base:'cav', defB:3, atkB:2, critB:6,       note:'고구려 최고 관직. 방어 +3, 공격 +2, 치명타 +6%. 상성·지형은 기병과 같음.' },
   gn: { n:'군신',     base:'cav', min:1, max:2, atkB:1, defB:1, spells:['fire','water','earth','confuse'], mpK:.3, note:'전쟁의 신이라 불린 지략가. 사거리 1~2칸, 공격 +1, 방어 +1, 화계·수계·지계·혼란계를 쓸 수 있음. 상성·지형은 기병과 같음.' },
+  yj: { n:'용장',     base:'cav', atkB:3, defB:2, critB:10, movB:1, note:'백만 대군 속에서도 홀로 길을 여는 맹장. 기병 이동력 +1, 공격 +3, 방어 +2, 치명타 +10%. 상성·지형은 기병과 같음.' },
   cg: { n:'철기장군', base:'cav', defB:2, atkB:2,               note:'중무장한 기병. 방어 +2, 공격 +2.' },
   dg: { n:'돌격장',   base:'cav', atkB:1, charge:1,              note:'모용선비계 돌격 기병. 공격 +1, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
   km: { n:'개마무사', base:'cav', mov:4, defB:3, atkB:1,          note:'말과 사람 모두 갑옷을 입은 중장기병. 방어 +3, 공격 +1, 이동 4칸.' },

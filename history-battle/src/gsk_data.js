@@ -13,7 +13,7 @@ Object.assign(H, {
 });
 Object.assign(H, {
   zugd: { name:'울지경덕', ch:'덕', fac:'tang', cls:'inf', sp:'mj', st:[78,94,40,62,55], kind:'valor' },
-  zjk:  { name:'진경', ch:'경', fac:'tang', cls:'cav', sp:'cg', st:[80,90,50,66,55], kind:'grit' }
+  zjk:  { name:'진경', ch:'경', fac:'tang', cls:'cav', sp:'yj', st:[80,90,50,66,55], kind:'grit' }
 });
 PORT_IDS.push('ygw', 'hgh', 'hyp', 'yso', 'zugd', 'zjk');
 

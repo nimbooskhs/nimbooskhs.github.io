@@ -1,7 +1,7 @@
 /* =====================  천계편 2: 남북조 ~ 전한 (고구려 천계 장)  ===================== */
 Object.assign(H, {
   xwgn: { name:'원굉(효문제)', ch:'굉', fac:'bw', cls:'cav', sp:'dj', st:[88,72,86,64,70], kind:'cmd' },
-  xydy: { name:'양대안', ch:'안', fac:'bw', cls:'cav', sp:'pg', st:[78,92,50,86,55], kind:'valor' },
+  xydy: { name:'양대안', ch:'안', fac:'bw', cls:'cav', sp:'yj', st:[78,92,50,86,55], kind:'valor' },
   xwyg: { name:'원영', ch:'영', fac:'bw', cls:'cav', st:[82,78,76,64,60], kind:'guard' },
   xpbl: { name:'파륙한발릉', ch:'릉', fac:'bw', cls:'inf', sp:'mj', st:[70,84,48,60,50], kind:'grit' },
   xmhw: { name:'모용황', ch:'황', fac:'jy', cls:'cav', sp:'dg', st:[82,86,76,66,60], kind:'valor' },
@@ -13,12 +13,12 @@ Object.assign(H, {
   xwjn: { name:'왕준', ch:'준', fac:'jn', cls:'inf', sp:'mj', st:[80,76,76,60,58], kind:'ambush' },
   xgjc: { name:'가충', ch:'충', fac:'jn', cls:'sag', sp:'cm', st:[72,52,80,52,50], kind:'guard' },
   xjjo: { name:'조조', ch:'조', fac:'wei', cls:'cav', sp:'dj', st:[96,82,92,70,75], kind:'cmd' },
-  xhhd: { name:'하후돈', ch:'돈', fac:'wei', cls:'cav', sp:'cg', st:[86,92,60,74,58], kind:'last' },
+  xhhd: { name:'하후돈', ch:'돈', fac:'wei', cls:'cav', sp:'yj', st:[86,92,60,74,58], kind:'last' },
   xsh:  { name:'서황', ch:'황', fac:'wei', cls:'cav', sp:'cg', st:[84,88,70,66,60], kind:'grit' },
   xjh:  { name:'장합', ch:'합', fac:'wei', cls:'cav', sp:'pg', st:[86,86,78,84,60], kind:'ambush' },
   xjhg: { name:'조홍', ch:'홍', fac:'wei', cls:'inf', sp:'mj', st:[80,84,56,58,55], kind:'guard' },
   xjin: { name:'조인', ch:'인', fac:'wei', cls:'inf', sp:'sj', st:[84,82,64,60,58], kind:'wall' },
-  xzl:  { name:'장료', ch:'료', fac:'wei', cls:'cav', sp:'cg', st:[90,92,76,80,66], kind:'valor' },
+  xzl:  { name:'장료', ch:'료', fac:'wei', cls:'cav', sp:'yj', st:[90,92,76,80,66], kind:'valor' },
   xhj:  { name:'허저', ch:'저', fac:'wei', cls:'inf', sp:'mj', st:[70,98,30,62,50], kind:'valor' },
   xlsu: { name:'유수(광무제)', ch:'수', fac:'hh', cls:'cav', sp:'dj', st:[92,84,90,72,85], kind:'cmd' },
   xdu:  { name:'등우', ch:'우', fac:'hh', cls:'sag', sp:'ms', st:[86,50,90,56,66], kind:'scheme' },
