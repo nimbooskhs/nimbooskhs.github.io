@@ -184,12 +184,15 @@
         S.fired.add(key);
         const sc = u => u.atk + u.def * 0.6 + (u.lv || 1) * 0.15 + rnd() * 6;
         const win = sc(pa) >= sc(eb) ? pa : eb, lose = win === pa ? eb : pa;
+        const hp0 = { [pa.id]: pa.hp, [eb.id]: eb.hp };
         const dl = hurtPct(lose, 0.45), dw = hurtPct(win, 0.10);
         S.mor[win.team]++;
-        const lines = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || []),
-          N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 큰 상처를 입었다. (${lose.name} -${dl}, ${win.name} -${dw})`),
+        const sd = u => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1: u.hp, max: u.maxHp });
+        const pre = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || [])];
+        const post = [N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 큰 상처를 입었다. (${lose.name} -${dl}, ${win.name} -${dw})`),
           ...((win === pa ? tg.win : tg.lose) || [])];
-        addLog(`일기토: ${win.name} 승`); S.pend.push(lines);
+        addLog(`일기토: ${win.name} 승`);
+        S.pend.push(pre, { duel: { a: sd(pa), b: sd(eb), win: win === pa ? 'a' : 'b', tile: MAP[eb.y][eb.x] } }, post);
       } else if (tg.type === 'dam') {
         const du = S.units.find(u => u.id === tg.unit && u.team === 'p' && alive(u)); if (!du) return;
         const [x1, y1, x2, y2] = tg.zone;
@@ -356,6 +359,7 @@
     while (S.pend.length) {
       const item = S.pend.shift();
       if (Array.isArray(item)) await playScene(item);
+      else if (item && item.duel) await playDuel(item.duel);
       else if (item && item.narr && !FAST()) { /* 해설은 로그에 이미 기록됨 */ }
     }
   }

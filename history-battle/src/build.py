@@ -5,7 +5,8 @@ r=lambda f:open(d+f,encoding='utf-8').read()
 body=r('body.html')
 css=r('base.css')+r('extra.css')+".goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}\n"
 js_head="(() => {\n"
-script=js_head+r('data.js')+"\n"+r('story.js')+"\n"+r('engine1.js')+"\n"+r('terrain.js')+"\n"+r('game.js')+"\n"+r('engine2.js')+"\n"+r('engine3.js')
+e3=r('engine3.js'); k=e3.rindex('})();'); e3=e3[:k]+r('duel.js')+"\n"+e3[k:]
+script=js_head+r('data.js')+"\n"+r('story.js')+"\n"+r('engine1.js')+"\n"+r('terrain.js')+"\n"+r('game.js')+"\n"+r('engine2.js')+"\n"+e3
 # engine3 closes with </script> marker: strip it
 script=script.replace("</script>\n","")
 html=f'''<!DOCTYPE html>
