@@ -12,12 +12,15 @@ Object.assign(H, {
   ssc: { name:'성충', ch:'충', fac:'bae', cls:'sag', sp:'jp', st:[70,38,92,55,60], kind:'loyal' },
   ejw: { name:'의자왕', ch:'자', fac:'bae', cls:'cav', st:[74,70,72,58,40], kind:'guard' },
   yc:  { name:'윤충', ch:'윤', fac:'bae', cls:'cav', sp:'pg', st:[80,82,60,74,55], kind:'valor' },
+  stk: { name:'사택 달솔(가상)', ch:'택', fac:'bae', cls:'inf', sp:'mj', st:[74,76,50,56,50], kind:'guard' },
+  hsd: { name:'해 달솔(가상)', ch:'해', fac:'bae', cls:'arc', st:[66,70,56,78,50], kind:'archer' },
+  mhs: { name:'마한 소국 수장(가상)', ch:'소', fac:'mh', cls:'inf', sp:'mj', st:[72,74,40,54,38], kind:'grit' },
   mjh: { name:'말갈 대추장(가상)', ch:'갈', fac:'mal', cls:'inf', sp:'mj', st:[88,86,35,60,35] },
   nkt: { name:'낙랑 태수(가상)', ch:'낙', fac:'hn', cls:'cav', st:[76,68,68,52,40], kind:'cmd' },
   mgk: { name:'마한 목지국왕(가상)', ch:'마', fac:'mh', cls:'cav', st:[78,74,50,58,35], kind:'guard' },
   mhk: { name:'침미다례 수장(가상)', ch:'침', fac:'mh', cls:'inf', sp:'mj', st:[76,78,40,56,40], kind:'grit' },
   gjb: { name:'고구려 선봉장(가상)', ch:'선', fac:'gog', cls:'cav', sp:'pg', st:[78,80,48,72,45], kind:'valor' },
-  gsg: { name:'수곡성 수장(가상)', ch:'곡', fac:'gog', cls:'inf', sp:'sj', st:[84,74,52,50,40], kind:'wall' },
+  gsg: { name:'고구려 장군(가상)', ch:'곡', fac:'gog', cls:'inf', sp:'sj', st:[84,74,52,50,40], kind:'wall' },
   ksn: { name:'귀산', ch:'귀', fac:'sil', cls:'inf', sp:'mj', st:[78,80,52,62,45], kind:'grit' },
   chh: { name:'추항', ch:'추', fac:'sil', cls:'inf', st:[68,70,46,56,40] },
   cdk: { name:'찬덕', ch:'찬', fac:'sil', cls:'inf', sp:'sj', st:[88,76,56,52,40], kind:'wall' },
@@ -25,7 +28,7 @@ Object.assign(H, {
   kps: { name:'김품석', ch:'품', fac:'sil', cls:'inf', st:[60,50,50,50,30] },
   jjd: { name:'죽죽', ch:'죽', fac:'sil', cls:'inf', sp:'mj', st:[72,76,46,56,45], kind:'last' }
 });
-PORT_IDS.push('ojo','ogn','mrj','eum','bmw','ssc','ejw','yc','mjh','nkt','mgk','mhk','gjb','gsg','ksn','chh','cdk','nch','kps','jjd');
+PORT_IDS.push('stk','hsd','mhs','ojo','ogn','mrj','eum','bmw','ssc','ejw','yc','mjh','nkt','mgk','mhk','gjb','gsg','ksn','chh','cdk','nch','kps','jjd');
 // 고구려 인물 특성 재고: 추모성왕은 신궁, 광개토태왕은 정복의 기세
 H.jm.kind = 'archer'; H.gwt.kind = 'conqueror';
 
@@ -81,30 +84,30 @@ const BAE_CFG = [
    leader:'nkt', heroes:[['mjh','flank']], mix:{ inf:4, jj:2, ac:3, arc:3, cav:2 }, res:{ at:5, mix:{ inf:2, ac:2 }, msg:'낙랑의 후속 부대가 산길로 내려왔다!' },
    goalWin:'산길의 낙랑 태수를 쓰러뜨리기. 좁은 길목의 요새와 산지를 이용해 말갈과 낙랑군을 따로 떼어 놓자', duels:['mjh'] },
  { id:'bae_hangang', title:'한강 이남 개척', year:'서기 9년경', sideE:'마한', fac:'mh', map:'river', hero:'ojo', hero_n:'온조', allies:['ogn','mrj','eum'], pspec:['cav','ojg','개국궁장'],
-   leader:'mgk', heroes:[['mhk','front']], mix:{ inf:5, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:2, cav:2 }, msg:'마한의 소국 연합군이 강 건너에서 달려왔다!' },
-   goalWin:'한강을 건너 마한 목지국왕을 쓰러뜨리기. 여울목에서 기병이 느려지니 건너오는 적을 활로 꺾자', duels:['mhk'], join:['ojo'] },
+   leader:'mgk', heroes:[['mhs','front']], mix:{ inf:5, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:2, cav:2 }, msg:'마한의 소국 연합군이 강 건너에서 달려왔다!' },
+   goalWin:'한강을 건너 마한 목지국왕을 쓰러뜨리기. 여울목에서 기병이 느려지니 건너오는 적을 활로 꺾자', duels:['mhs'], join:['ojo'] },
  // ---- 근초고왕 ----
  { id:'bae_mahan', title:'마한 정복', year:'369년', sideE:'마한', fac:'mh', map:'pass', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복왕 철기병'],
-   leader:'mhk', heroes:[['mgk','flank']], mix:{ inf:5, jj:2, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, arc:2 }, msg:'남쪽 마한 잔여 세력이 산길로 모여들었다!' },
-   goalWin:'마한 침미다례의 수장을 쓰러뜨리기. 철기병의 돌격(3칸 이상 달려 공격)을 살려 산길 아래서 한 부대씩 꺾자', duels:['mgk'] },
+   leader:'mhk', heroes:[['mhs','flank']], mix:{ inf:5, jj:2, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, arc:2 }, msg:'남쪽 마한 잔여 세력이 산길로 모여들었다!' },
+   goalWin:'마한 침미다례의 수장을 쓰러뜨리기. 철기병의 돌격(3칸 이상 달려 공격)을 살려 산길 아래서 한 부대씩 꺾자', duels:['mhs'] },
  { id:'bae_hanseong', title:'한성 방어', year:'369년', sideE:'고구려', fac:'gog', map:'field', hero:'gch', hero_n:'근초고왕', allies:['sg','mgh'], pspec:['cav','jcg','정복왕 철기병'],
    leader:'ggw', heroes:[['gjb','flank']], mix:{ inf:5, arc:4, cav:3, ac:2 }, res:{ at:5, mix:{ inf:3, cav:2 }, msg:'고구려 후속 부대가 북쪽에서 내려왔다!' },
    goalWin:'한성 북쪽에서 고구려 고국원왕을 쓰러뜨리기. 칠지도의 위엄이 적의 공격을 떨어뜨리니 근초고왕 곁에 군을 모으자', duels:['gjb'], join:['gch'] },
  // ---- 근구수왕 ----
  { id:'bae_chiyang', title:'치양 전투', year:'369년', sideE:'고구려', fac:'gog', map:'pass', hero:'gg', hero_n:'근구수왕', allies:['sg','mgh'], pspec:['cav','tsb','태자 선봉기병'],
-   leader:'gjb', heroes:[['ggw','front']], mix:{ inf:4, jj:2, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ cav:2, arc:2 }, msg:'고구려의 증원 기병이 치양 들판으로 몰려왔다!' },
-   goalWin:'치양에서 고구려 선봉장을 쓰러뜨리기. 선봉기병의 빠른 발로 옆을 치고, 병력이 줄어든 적을 먼저 노리자', duels:['ggw'] },
+   leader:'gjb', heroes:[['gsg','front']], mix:{ inf:4, jj:2, arc:3, cav:3, ac:2 }, res:{ at:5, mix:{ cav:2, arc:2 }, msg:'고구려의 증원 기병이 치양 들판으로 몰려왔다!' },
+   goalWin:'치양에서 고구려 선봉장을 쓰러뜨리기. 선봉기병의 빠른 발로 옆을 치고, 병력이 줄어든 적을 먼저 노리자', duels:['gsg'] },
  { id:'bae_paeha', title:'패하 전투', year:'371년', sideE:'고구려', fac:'gog', map:'river', hero:'gg', hero_n:'근구수왕', allies:['sg','mgh'], pspec:['cav','tsb','태자 선봉기병'],
-   leader:'gjb', heroes:[['ggw','flank']], mix:{ inf:4, jj:2, arc:4, cav:3, ac:2 }, res:{ at:5, mix:{ inf:2, arc:2, cav:1 }, msg:'고구려의 후속 부대가 강 건너에서 달려왔다!' },
-   goalWin:'패하(강)를 사이에 두고 고구려 선봉장을 쓰러뜨리기. 강을 건너오는 적은 느려지니 건너오는 순간을 선봉기병과 활로 꺾자', duels:['ggw'] },
+   leader:'gjb', heroes:[['gsg','flank']], mix:{ inf:4, jj:2, arc:4, cav:3, ac:2 }, res:{ at:5, mix:{ inf:2, arc:2, cav:1 }, msg:'고구려의 후속 부대가 강 건너에서 달려왔다!' },
+   goalWin:'패하(강)를 사이에 두고 고구려 선봉장을 쓰러뜨리기. 강을 건너오는 적은 느려지니 건너오는 순간을 선봉기병과 활로 꺾자', duels:['gsg'] },
  // ---- 무왕 ----
- { id:'bae_amak', title:'아막성 전투', year:'602년', sideE:'신라', fac:'sil', map:'city', hero:'bmw', hero_n:'무왕', allies:['cs','sy'], pspec:['inf','gsc','공성 충차병'],
+ { id:'bae_amak', title:'아막성 전투', year:'602년', sideE:'신라', fac:'sil', map:'city', hero:'bmw', hero_n:'무왕', allies:['stk','hsd'], pspec:['inf','gsc','공성 충차병'],
    leader:'ksn', heroes:[['chh','front']], mix:{ jj:3, jjo:3, inf:3, arc:3, nb:3, cav:2 }, res:{ at:6, mix:{ inf:2, arc:2 }, msg:'신라의 구원군이 성 밖에 나타났다!' },
    goalWin:'아막성을 깨고 신라 귀산을 쓰러뜨리기. 충차병은 성문·성루에 선 적에게 강하니 성벽 위 군사를 노리자', duels:['chh'] },
- { id:'bae_gajam', title:'가잠성 전투', year:'611년', sideE:'신라', fac:'sil', map:'city', hero:'bmw', hero_n:'무왕', allies:['cs','sy'], pspec:['inf','gsc','공성 충차병'],
+ { id:'bae_gajam', title:'가잠성 전투', year:'611년', sideE:'신라', fac:'sil', map:'city', hero:'bmw', hero_n:'무왕', allies:['stk','hsd'], pspec:['inf','gsc','공성 충차병'],
    leader:'cdk', heroes:[], mix:{ jj:4, jjo:3, inf:3, arc:3, nb:4, cav:1 }, res:{ at:7, mix:{ inf:2, arc:2, nb:2 }, msg:'성안 백성과 군사가 마지막 결사로 성문을 열었다!' },
    goalWin:'가잠성 성주 찬덕을 쓰러뜨리기. 성이 단단하니 충차병을 앞세우고 서두르지 말고 성문을 열자', duels:[] },
- { id:'bae_sokham', title:'속함성 전투', year:'624년', sideE:'신라', fac:'sil', map:'city', hero:'bmw', hero_n:'무왕', allies:['cs','sy'], pspec:['inf','gsc','공성 충차병'],
+ { id:'bae_sokham', title:'속함성 전투', year:'624년', sideE:'신라', fac:'sil', map:'city', hero:'bmw', hero_n:'무왕', allies:['stk','hsd'], pspec:['inf','gsc','공성 충차병'],
    leader:'nch', heroes:[], mix:{ jj:3, jjo:3, inf:4, arc:3, nb:3, cav:2 }, res:{ at:6, mix:{ inf:3, arc:2 }, msg:'신라의 후속 부대가 성 밖으로 달려왔다!' },
    goalWin:'속함성 수장 눌최를 쓰러뜨리기. 무왕의 미륵 서원이 병력을 회복시키니 곁에서 버티며 성문을 열자', duels:[], join:['bmw'] },
  // ---- 성충 ----
@@ -128,3 +131,7 @@ BAE_CFG.forEach((c, i) => {
 // 기존 백제 전투 재사용: 평양성(근구수 합류), 황산벌
 Object.assign(BATTLES.bae_pyeongyang, { nation:'sg', join:['gg'], lvRange:[54 + 7, 62 + 7], scale:0.4, hard:1.0 });
 Object.assign(BATTLES.bae_hws, { nation:'sg', lvRange:[54 + 13, 62 + 13], scale:0.2, hard:1.0 });
+
+// 옛 전투 데이터 속 근초고왕·근구수·계백에게 새 병종·특성 적용
+for (const id of ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'])
+  for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }
