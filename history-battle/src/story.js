@@ -795,7 +795,7 @@ const DUELS = {
 };
 for (const [id, bs] of Object.entries(DUELS)) BATTLES[id].triggers = [...(BATTLES[id].triggers || []), ...bs.map(b => DUEL(b))];
 BATTLES.gog_salsu.triggers.push({ type: 'dam', unit: 'dam', zone: [0, 7, 15, 9], count: 3, pct: 0.3,
-  note: '수군 3부대 이상이 살수 구역(강)에 들어서면, 제방 복병이 상류의 둑을 터뜨려 큰 피해를 주고 여울을 깊은 물로 바꿔 건너기 어렵게 한다. 제방 복병이 쓰러지면 일어나지 않는다',
+  note: '수군 3부대 이상이 살수 구역(강)에 들어서면, 제방 복병이 상류의 둑을 터뜨려 큰 피해를 주고 여울을 깊은 물로 바꿔 건너기 어렵게 하고, 물에 휩쓸린 적은 2턴간 약해지며 한 턴 움직이지 못한다. 제방 복병이 쓰러지면 일어나지 않는다',
   msg: '제방 복병이 상류의 둑을 터뜨렸다! 거센 물살이 강을 건너던 수군을 덮쳤다! 여울이 깊은 물에 잠겼다.',
   lines: [D('ejm', '지금이다! 둑을 터뜨려라!'), D('ujm', '물이다! 물이 밀려온다! 대열을 지켜라!')] });
 BATTLES.gog_ansi.triggers = [{ type: 'shot', from: 'asj', to: 'tt', range: 7, pct: 0.25, mul: 0.7,

@@ -273,7 +273,11 @@
         if (inZ.length < (tg.count || 2)) return;
         S.fired.add(key);
         for (const h of hid) { h.hid = false; pop(h.x, h.y, '복병!', 'crit'); }
-        S.mor[tg.by]++; S.mor[foe]--;
+        // 기습의 충격: 범위 안의 적은 대열이 무너지고(약화), 가까운 일부는 당황해 한 턴 움직이지 못한다
+        const near = u => Math.min(...hid.map(h => manh(h.x, h.y, u.x, u.y)));
+        inZ.sort((a, b) => near(a) - near(b));
+        inZ.forEach((u, i) => { u.wk = Math.max(u.wk || 0, 2); if (i < (tg.conf || 0) && !u.leader) { u.conf = Math.max(u.conf || 0, 1); pop(u.x, u.y, '당황', 'crit'); } });
+        S.mor[tg.by] += 2; S.mor[foe] -= 2;
         addLog(tg.msg);
         S.pend.push([N(tg.msg), ...(tg.lines || [])]);
       } else if (tg.type === 'dam') {
@@ -284,8 +288,8 @@
         S.fired.add(key);
         for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) if (MAP[y][x] === 'w') MAP[y][x] = 'B';
         buildTerrain();
-        for (const u of inZ) hurtPct(u, tg.pct || 0.4);
-        S.mor.p++; S.mor.e--;
+        for (const u of inZ) { hurtPct(u, tg.pct || 0.4); u.wk = Math.max(u.wk || 0, 2); if (!u.leader) u.conf = Math.max(u.conf || 0, 1); }
+        S.mor.p += 2; S.mor.e -= 2;
         addLog(tg.msg || '제방이 터졌다!');
         S.pend.push([N(tg.msg || '제방이 터졌다!'), ...(tg.lines || [])]);
       } else if (tg.type === 'shot') {

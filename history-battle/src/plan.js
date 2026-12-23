@@ -27,7 +27,7 @@
   }
   // 3) 전략조건: 승리 조건 문장 뒤에 붙어 있던 설명을 따로 분리하고, 복병·수공을 자동으로 명시
   const HAND = {
-    gog_salsu: ['유인 후 수계: 수군 3부대 이상이 살수 구역에 들어서면 제방 복병이 둑을 터뜨려 큰 피해를 준다', '유인 후 복병: 남쪽 기슭 숲의 복병이 강을 건너던 수군의 앞길을 끊는다'],
+    gog_salsu: ['유인 후 수계: 수군 3부대 이상이 살수 구역에 들어서면 제방 복병이 둑을 터뜨려 큰 피해를 주고, 물에 휩쓸린 적은 약해지며 한 턴 움직이지 못한다', '유인 후 복병: 남쪽 기슭 숲의 복병이 강을 건너던 수군의 앞길을 끊는다'],
     gog_ansi: ['성 밖 숲의 복병으로 토산을 쌓는 공사대를 친다', '유인 후 성문 앞 요격: 성채·마을에서 병력을 회복하며 버틴다'],
     ejm_yuin: ['유인 후 복병: 지는 척 물러나 적을 여울로 끌어들인 뒤, 숨은 복병으로 허리를 끊는다'],
     ykm_sasu: ['사수를 건너는 당군이 늘어졌을 때 숨은 복병으로 허리를 끊는다'],
@@ -48,7 +48,7 @@
       const ar = Math.max(...a.map(u => u.ar === undefined ? (tm === 'e' ? 2 : 0) : u.ar));
       st.push(tm === 'p' ? `아군 복병 ${a.length}부대가 숨어 있다. 적이 가까이 오면 모습을 드러내 기습한다` : `적 복병 ${a.length}부대가 숨어 있다. 가까이 가면 ${ar || 2}칸 안에서 드러나 기습하니 미리 대비하자`);
     }
-    for (const t of b.triggers || []) if (t.type === 'dam') st.push('수공: 강을 건너는 적이 많아지면 둑이 터져 큰 피해를 준다');
+    for (const t of b.triggers || []) if (t.type === 'dam') st.push('수공: 강을 건너는 적이 많아지면 둑이 터져 큰 피해를 주고, 물에 휩쓸린 적은 2턴간 약해지며 한 턴 움직이지 못한다');
     if (HAND[id]) { st.unshift(...HAND[id]); for (let i = st.length - 1; i >= HAND[id].length; i--) if (/복병|수공|둑/.test(st[i]) && !/숨어 있다/.test(st[i])) st.splice(i, 1); else if (/숨어 있다|둑이 터져/.test(st[i])) st.splice(i, 1); }
     else for (let i = st.length - 1; i >= 0; i--) if (/복병/.test(st[i]) && !/숨어 있다/.test(st[i]) && amb.length) st.splice(i, 1);
     b.strategy = [...new Set(st.map(s => s.replace(/\.$/, '')))];
@@ -60,8 +60,8 @@
       const y1 = Math.max(0, Math.min(...a.map(u => u.y)) - 3), y2 = Math.min(Hh - 1, Math.max(...a.map(u => u.y)) + 3);
       const cnt = a.length >= 3 ? 2 : 1;
       const msg = tm === 'p' ? '유인에 걸렸다! 숨어 있던 복병이 일제히 일어나 적의 옆구리를 친다!' : '적의 함정이다! 숨어 있던 복병이 일제히 일어났다!';
-      b.triggers = [...(b.triggers || []), { type: 'lure', by: tm, r: 4, count: cnt, msg, note: `${tm === 'p' ? '적' : '아군'} ${cnt}부대 이상이 숨은 부대 4칸 안에 들어서면 복병이 한꺼번에 일어선다` }];
-      b.strategy.push(tm === 'p' ? `유인 후 복병: 복병 근처로 적을 끌어들이면 ${cnt}부대부터 복병이 일제히 일어난다` : `적의 함정: 숨은 적 근처에 ${cnt}부대가 들어서면 복병이 한꺼번에 나타난다`);
+      b.triggers = [...(b.triggers || []), { type: 'lure', by: tm, r: 4, count: cnt, conf: a.some(u => (b.map[u.y] || '')[u.x] === 'F') ? Math.min(2, cnt + 1) : 0, msg, note: `${tm === 'p' ? '적' : '아군'} ${cnt}부대 이상이 숨은 부대 4칸 안에 들어서면 복병이 한꺼번에 일어선다. 범위 안의 적은 대열이 무너져 2턴간 약해지고(공격 -2)${a.some(u => (b.map[u.y] || '')[u.x] === 'F') ? ', 숲에서 튀어나온 기습에 가까운 부대는 1턴간 당황해 움직이지 못한다' : ''}` }];
+      b.strategy.push(tm === 'p' ? `유인 후 복병: 복병 근처로 적을 끌어들이면 ${cnt}부대부터 복병이 일제히 일어나고, 적은 대열이 무너져 약해진다` : `적의 함정: 숨은 적 근처에 ${cnt}부대가 들어서면 복병이 한꺼번에 나타난다`);
     }
   }
 })();
