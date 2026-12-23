@@ -569,7 +569,7 @@ STORY.gog_pyeongyang = {
   lose: [
     N('남건이 쓰러지자 성안의 군사들은 싸움을 이어 가지 못했다. 평양성이 함락되고 보장왕은 당에 항복했다.')
   ],
-  after: '평양성이 함락되지 않은 시간선은 균열을 일으켰습니다. 호국의 혼들과 주인공은 시간 바깥의 천계로 올라갑니다. (천계 편은 추가될 예정입니다.)'
+  after: '평양성이 함락되지 않은 시간선은 균열을 일으켰습니다. 호국의 혼들과 주인공은 시간 바깥의 천계로 올라갑니다. (천계 편 「호국천정 — 천계에서의 외세 정벌」은 추가될 예정입니다.)'
 };
 
 /* ---------- 백제 1: 평양성 (371) ---------- */
@@ -735,3 +735,46 @@ STORY.sil_gibolpo = {
   ],
   after: ''
 };
+
+/* =====================  전투 이벤트: 복병 추가, 일기토, 제방, 눈 명중  ===================== */
+BATTLES.jm_biryu.units.push(P('gog','cav',2,9,'e',{ amb:true }), P('gog','arc',9,0,'n',{ amb:true }));
+BATTLES.gwt_arisu.units.push(P('gog','arc',6,8,'n',{ amb:true }), P('gog','cav',12,8,'e',{ amb:true }));
+BATTLES.gwt_sukgun.units.push(P('gog','cav',13,4,'e',{ amb:true }), P('gog','arc',2,4,'n',{ amb:true }));
+BATTLES.ykm_sasu.units.push(P('gog','arc',4,7,'n',{ amb:true }), P('gog','cav',11,7,'e',{ amb:true }));
+BATTLES.gog_salsu.units.push(P('gog','inf',6,0,'n',{ amb:true, id:'dam', nm:'제방 복병' }));
+
+const DUEL_L = {
+  mjk: ['말갈의 용사를 얕보지 마라!', '크윽… 고구려에도 이런 자가 있다니.', '약하다! 물러서라!'],
+  syg: ['활이든 창이든 받아 주마!', '내가 졌다…', '내 솜씨가 어떠냐!'],
+  hij: ['행인국의 자존심을 걸고 겨루자!', '졌다… 성을 내어 주마.', '돌아가라, 고구려 장수여!'],
+  bok: ['북옥저는 순순히 무릎 꿇지 않는다!', '바다의 사나이가 이렇게…', '북옥저의 도끼를 받아 보라!'],
+  gms: ['관미성은 바다가 지킨다. 올라올 수 있으면 와 봐라!', '성이 흔들리는구나…', '성문 앞에서 쓰러져라!'],
+  pjk: ['초원의 말 위에서 나를 이길 수 있겠느냐!', '말에서 떨어지다니…', '초원의 바람처럼 베어 주마!'],
+  asn: ['백제의 왕이 직접 상대하겠다!', '내가… 고구려에 무릎을?', '나를 얕본 대가다!'],
+  wjg: ['왜의 칼을 보여 주겠다!', '이럴 수가… 칼이 닿지 않다니.', '바다를 건넌 값을 하겠다!'],
+  myg: ['선비의 칼을 받아라!', '후연의 기병이 이렇게 지다니…', '후연의 이름으로 베어 주마!'],
+  dbw: ['부여의 이름을 걸고 겨루자!', '부여여… 여기서 끝이로구나.', '배반자의 값을 치러라!'],
+  ums: ['수의 대장군 우문술이 상대해 주마!', '내가 이렇게 지다니…', '고구려 장수여, 상대가 안 된다!'],
+  ujm: ['큰소리치지 마라, 고구려의 장수!', '허… 이럴 수가.', '수의 정예를 얕보지 마라!'],
+  dhs: ['신라의 당항성은 내가 지킨다!', '성이 위태롭구나…', '물러가라, 고구려군!'],
+  sjb: ['당의 대장군 소정방이 직접 상대하겠다!', '고구려에 이런 용장이…', '고구려도 이 정도다!'],
+  bht: ['당의 선봉 방효태다! 덤벼라!', '사수에서 이렇게…', '상대가 되지 않는다!'],
+  ljs: ['이세적이 직접 나서겠다!', '이 이세적이 밀리다니…', '고구려의 마지막이다!'],
+  kim: ['신라의 김인문이다. 승부를 내자!', '졌구나. 그러나 평양성은 곧 떨어진다.', '평양성은 오늘 끝이다!']
+};
+const DUEL = (b, a) => { const l = DUEL_L[b]; return { type: 'duel', b, ...(a ? { a } : {}), pre: [D(b, l[0])], win: [D(b, l[1])], lose: [D(b, l[2])] }; };
+const DUELS = {
+  jm_malgal: ['mjk'], jm_biryu: ['syg'], jm_haeng: ['hij'], jm_okjeo: ['bok'],
+  gwt_gwanmi: ['gms'], gwt_paeryeo: ['pjk'], gwt_arisu: ['asn'], gwt_jongbal: ['wjg'], gwt_sukgun: ['myg'], gwt_daebang: ['wjg'], gwt_dongbuyeo: ['dbw'],
+  ejm_yodong: ['ums'], ejm_yuin: ['ums'], gog_salsu: ['ujm'], ykm_dangsung: ['dhs'], ykm_sasu: ['sjb', 'bht'], gog_pyeongyang: ['ljs', 'kim']
+};
+for (const [id, bs] of Object.entries(DUELS)) BATTLES[id].triggers = [...(BATTLES[id].triggers || []), ...bs.map(b => DUEL(b))];
+BATTLES.gog_salsu.triggers.push({ type: 'dam', unit: 'dam', zone: [0, 7, 15, 9], count: 3, pct: 0.3,
+  note: '수군 3부대 이상이 살수 구역(강)에 들어서면, 제방 복병이 상류의 둑을 터뜨려 큰 피해를 주고 여울을 깊은 물로 바꿔 건너기 어렵게 한다. 제방 복병이 쓰러지면 일어나지 않는다',
+  msg: '제방 복병이 상류의 둑을 터뜨렸다! 거센 물살이 강을 건너던 수군을 덮쳤다! 여울이 깊은 물에 잠겼다.',
+  lines: [D('ejm', '지금이다! 둑을 터뜨려라!'), D('ujm', '물이다! 물이 밀려온다! 대열을 지켜라!')] });
+BATTLES.gog_ansi.triggers = [{ type: 'shot', from: 'asj', to: 'tt', range: 7, pct: 0.25, mul: 0.7,
+  note: '야사에 따른 이벤트: 당 태종이 안시성주의 7칸 안에 들어오면 화살이 태종의 한쪽 눈을 맞힌다(태종의 병력이 줄고 공격이 약해지며 사기가 꺾인다)',
+  msg: '안시성주의 화살이 당 태종의 눈에 명중했다! (야사에 따른 설정)',
+  lines: [D('asj', '저 붉은 갑옷이 당의 황제다. 시위를 당겨라!'), D('tt', '으악! 내 눈이…! 의원을 불러라!')] }];
+

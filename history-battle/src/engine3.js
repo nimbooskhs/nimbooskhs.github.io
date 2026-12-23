@@ -67,6 +67,7 @@
   function endUnit() {
     clearSel();
     revealCheck();
+    triggerCheck();
     render();
     if (checkEnd()) return;
     const go = () => {
@@ -192,6 +193,7 @@
       ensureVisible(e.x, e.y);
       aiAct(e);
       revealCheck();
+      triggerCheck();
       render();
       if (checkEnd()) return;
       if (S.pend.length) { await runPend(); render(); if (S.over) return; }
@@ -434,7 +436,9 @@
   function updateSub() {
     const n = t => UNITS.filter(u => u.team === t).length;
     $('sub').textContent = `${BATTLE.year} · ${BATTLE.side.p} ${UNITS.filter(u => u.team === 'p' && !u.res).length} 대 ${BATTLE.side.e} ${UNITS.filter(u => u.team === 'e' && !(u.res && u.at !== 1)).length}${UNITS.some(u => u.res && u.at > 1) ? ' (증원 이어짐)' : ''}`;
-    $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}`;
+    const tgNote = tg => tg.note || (tg.type === 'duel' ? `${tg.a ? tg.a.map(i => H[i].name).join('·') : '아군 장수'}이(가) ${H[tg.b].name}와(과) 맞닿으면 일기토가 자동으로 벌어진다` : '');
+    const notes = (BATTLE.triggers || []).map(tg => `<br><b>${tg.type === 'duel' ? '일기토' : '이벤트'}</b> ${tgNote(tg)}`).join('');
+    $('goal').innerHTML = `<b>승리</b> ${BATTLE.goalWin}<br><b>패배</b> ${BATTLE.goalLose}${notes}`;
   }
 
   /* =====================  전투 시작과 화면 전환  ===================== */
@@ -481,7 +485,7 @@
 
   /* ---------- 진행 기록: 주인공·레벨·저장은 game.js ---------- */
   let SAVE = defaultGame();
-  const isOpen = (nat, i) => META.openAll || i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
+  const isOpen = (nat, i) => i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
 
   /* ---------- 화면 ---------- */
   const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vMenu', 'vNation', 'vBattle'];
@@ -510,7 +514,7 @@
   }
   const looksSrc = n => `assets/portraits/pc${n}.svg`;
   const natDone = id => { const n = NATIONS.find(x => x.id === id); return n.battles.every(b => SAVE.cleared[b]); };
-  function eraOpen(i) { return META.openAll || i === 0 || (ERAS[i - 1].nation && natDone(ERAS[i - 1].nation)); }
+  function eraOpen(i) { return i === 0 || (ERAS[i - 1].nation && natDone(ERAS[i - 1].nation)); }
   function showStart() {
     view('vStart');
     const any = [1, 2, 3].some(i => readSlot(i));
@@ -519,7 +523,6 @@
   function showTitle() {
     view('vTitle');
     $('rGrid').innerHTML = cardsHtml(REGIONS.map(r => ({ ...r, badge: r.ready ? '플레이 가능' : '' })));
-    $('openAll').checked = !!META.openAll;
     const g = SAVE, n = Object.keys(g.cleared).filter(k => g.cleared[k]).length;
     $('homeCard').innerHTML = `<img class="hav" src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>Lv ${g.pc.lv}</em><small>동료 ${Object.keys(g.party).length}명 · 클리어 ${n}전투${g.slot ? ' · 슬롯 ' + g.slot : ' · (저장 안 됨)'}</small></div>`;
   }
@@ -604,7 +607,6 @@
   $('rList').addEventListener('click', toList);
   $('rAgain').addEventListener('click', () => { resultEl.hidden = true; startBattle(BATTLE.id); });
   $('rNext').addEventListener('click', () => { resultEl.hidden = true; showBrief($('rNext').dataset.id); });
-  $('openAll').addEventListener('change', ev => { META.openAll = ev.target.checked; saveMeta(); });
   $('toStart').addEventListener('click', showStart);
 
   /* ---------- 새 게임: 주인공 만들기 ---------- */

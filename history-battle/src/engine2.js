@@ -52,7 +52,7 @@
   }
   const near = (u, x, y, kind, r) => S.units.find(v => v.kind === kind && alive(v) && v.team === u.team && v !== u && manh(v.x, v.y, x, y) <= r);
   function rawAtk(a, ax = a.x, ay = a.y) {
-    let v = a.atk;
+    let v = a.atk * (a.atkMul || 1);
     if (a.kind === 'last') v *= 1 + (1 - a.hp / a.maxHp) * 0.6;
     v += S.mor[a.team] * 2;
     if (near(a, ax, ay, 'divine', 3)) v += 2;
@@ -151,6 +151,49 @@
       if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
       addLog(`${u.name}이(가) ${t.n}에서 병력 ${dh}${dm ? '·기력 ' + dm : ''} 회복`);
     }
+  }
+  /* ---------- 전투 이벤트: 일기토, 제방, 명중 ---------- */
+  const hurtPct = (u, f) => { const d = Math.max(1, Math.round(u.maxHp * f)); u.hp = Math.max(1, u.hp - d); u.hurt = true; pop(u.x, u.y, '-' + d, 'crit'); return d; };
+  function triggerCheck() {
+    const list = BATTLE.triggers; if (!list || S.over) return;
+    list.forEach((tg, i) => {
+      const key = 'trg' + i; if (S.fired.has(key)) return;
+      if (tg.type === 'duel') {
+        const eb = S.units.find(u => u.id === tg.b && u.team === 'e' && alive(u) && !u.hid);
+        if (!eb) return;
+        const pa = S.units.find(u => u.team === 'p' && alive(u) && !u.hid && !u.pc && H[u.id] && (!tg.a || tg.a.includes(u.id)) && manh(u.x, u.y, eb.x, eb.y) === 1);
+        if (!pa) return;
+        S.fired.add(key);
+        const sc = u => u.atk + u.def * 0.6 + (u.lv || 1) * 0.15 + rnd() * 6;
+        const win = sc(pa) >= sc(eb) ? pa : eb, lose = win === pa ? eb : pa;
+        const dl = hurtPct(lose, 0.45), dw = hurtPct(win, 0.10);
+        S.mor[win.team]++;
+        const lines = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || []),
+          N(`일기토는 ${win.name}의 승리! ${lose.name}은(는) 큰 상처를 입었다. (${lose.name} -${dl}, ${win.name} -${dw})`),
+          ...((win === pa ? tg.win : tg.lose) || [])];
+        addLog(`일기토: ${win.name} 승`); S.pend.push(lines);
+      } else if (tg.type === 'dam') {
+        const du = S.units.find(u => u.id === tg.unit && u.team === 'p' && alive(u)); if (!du) return;
+        const [x1, y1, x2, y2] = tg.zone;
+        const inZ = S.units.filter(u => u.team === 'e' && alive(u) && u.x >= x1 && u.x <= x2 && u.y >= y1 && u.y <= y2);
+        if (inZ.length < tg.count) return;
+        S.fired.add(key);
+        for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) if (MAP[y][x] === 'w') MAP[y][x] = 'B';
+        buildTerrain();
+        for (const u of inZ) hurtPct(u, tg.pct || 0.4);
+        S.mor.p++; S.mor.e--;
+        addLog(tg.msg || '제방이 터졌다!');
+        S.pend.push([N(tg.msg || '제방이 터졌다!'), ...(tg.lines || [])]);
+      } else if (tg.type === 'shot') {
+        const fr = S.units.find(u => u.id === tg.from && u.team === 'p' && alive(u)), to = S.units.find(u => u.id === tg.to && u.team === 'e' && alive(u));
+        if (!fr || !to || manh(fr.x, fr.y, to.x, to.y) > tg.range) return;
+        S.fired.add(key);
+        hurtPct(to, tg.pct || 0.25); to.atkMul = tg.mul || 0.7; to.shot = true;
+        S.mor.p++; S.mor.e--;
+        addLog(tg.msg || '화살이 명중했다!');
+        S.pend.push([...(tg.lines || []), N(tg.msg || '화살이 명중했다!')]);
+      }
+    });
   }
   function revealCheck() {
     for (const h of S.units) {
