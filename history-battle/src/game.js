@@ -1,7 +1,7 @@
 /* =====================  주인공·레벨·저장  ===================== */
 const SLOT_N = 3, SLOT_K = 'krhist.v2.slot', META_K = 'krhist.v2.meta';
 const PC_BASE = 30, PC_POINTS = 60, PC_ALLOC_MAX = 30, LOOKS = 10, LOOK_SCH = 7;  // 1~6 무관(호국무사), 7~10 문관(기마책사)
-const pcSp = look => look >= LOOK_SCH ? 'ks' : undefined;
+const pcSp = look => look >= LOOK_SCH ? 'ks' : 'hm', pcKind = look => look >= LOOK_SCH ? 'scheme' : 'cmd';
 const CLEAR_BONUS = [1, 1, 1, 1, 1], WIN_XP = 40;
 const STAT_NAMES = ['통솔', '무력', '지력', '민첩', '행운'];
 let GAME = null;
@@ -14,7 +14,7 @@ function makeGame(name, look, alloc) {
 }
 const pcStats = g => g.pc.base.map((v, i) => v + g.pc.bonus[i]);
 function pcUnit() {
-  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sp: pcSp(GAME.look), sprite: 'pc' + (GAME.look >= 1 && GAME.look <= LOOKS ? GAME.look : 1), team: 'p',
+  return { id: 'pc', pc: true, name: GAME.name, ch: Array.from(GAME.name)[0] || '주', fac: 'hero', cls: 'gm', sp: pcSp(GAME.look), kind: pcKind(GAME.look), sprite: 'pc' + (GAME.look >= 1 && GAME.look <= LOOKS ? GAME.look : 1), team: 'p',
     st: pcStats(GAME), lv: GAME.pc.lv, lv0: 1, xp: GAME.pc.xp, look: GAME.look };
 }
 // 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균

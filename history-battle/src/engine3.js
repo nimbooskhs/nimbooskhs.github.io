@@ -645,10 +645,10 @@
   function renderCreate() {
     const left = PC_POINTS - cr.alloc.reduce((a, b) => a + b, 0);
     const lk = i => `<button type="button" class="look ${cr.look === i ? 'on' : ''}" data-l="${i}"><img src="${looksSrc(i)}" alt="모습 ${i}"></button>`;
-    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${Array.from({ length: LOK_W }, (_, i) => lk(i + 1)).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${Array.from({ length: LOOKS - LOK_W }, (_, i) => lk(LOK_W + i + 1)).join('')}</div><p class="lkn">${SPEC[pcSp(cr.look) || ''] ? SPEC.ks.note : '칼과 창을 든 호국무사. 이동 5칸, 사거리 1~2칸, 회복계와 화계를 씁니다.'}</p>`;
+    $('crLooks').innerHTML = `<p class="lkh">무관 · 호국무사 — 칼과 창으로 직접 싸웁니다</p><div class="lkrow">${Array.from({ length: LOK_W }, (_, i) => lk(i + 1)).join('')}</div><p class="lkh">문관 · 기마책사 — 말 위에서 책략으로 싸웁니다</p><div class="lkrow">${Array.from({ length: LOOKS - LOK_W }, (_, i) => lk(LOK_W + i + 1)).join('')}</div><p class="lkn"><b>병종 · ${SPEC[pcSp(cr.look)].n}</b>: ${SPEC[pcSp(cr.look)].note}<br><b>인물 · ${KIND[pcKind(cr.look)].n}</b>: ${KIND[pcKind(cr.look)].note}</p>`;
     $('crStats').innerHTML = STAT_NAMES.map((n, i) => `<div class="strow"><span>${n}</span><button type="button" data-s="${i}" data-d="-5">−5</button><button type="button" data-s="${i}" data-d="-1">−</button><b>${PC_BASE + cr.alloc[i]}</b><button type="button" data-s="${i}" data-d="1">+</button><button type="button" data-s="${i}" data-d="5">+5</button></div>`).join('');
     $('crLeft').textContent = left;
-    const u = { cls: 'gm', sp: pcSp(cr.look), st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);
+    const u = { cls: 'gm', sp: pcSp(cr.look), kind: pcKind(cr.look), st: cr.alloc.map(a => PC_BASE + a), lv: 1, lv0: 1 }; calcStats(u);
     $('crPrev').textContent = `병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax} · 치명타 ${u.crit}% · 회피 ${u.dodge}% · 막기 ${u.block}%`;
     $('crGo').disabled = left !== 0;
   }
@@ -728,7 +728,7 @@
   /* ---------- 진영 정보 ---------- */
   function showCamp() {
     const g = SAVE, st = pcStats(g);
-    const u = { cls: 'gm', sp: pcSp(g.look), st, lv: g.pc.lv, lv0: 1 }; calcStats(u);
+    const u = { cls: 'gm', sp: pcSp(g.look), kind: pcKind(g.look), st, lv: g.pc.lv, lv0: 1 }; calcStats(u);
     const eff = effSt(u);
     let h = `<div class="cpc"><img src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>${pcSp(g.look) ? '기마책사' : '호국무사'} Lv ${g.pc.lv}</em><div class="xpbar"><u style="width:${g.pc.xp}%"></u></div><small>경험치 ${g.pc.xp} / ${XP_PER_LV}</small></div></div>`;
     h += `<dl class="st">${STAT_NAMES.map((n, i) => `<div><dt>${n}</dt><dd>${eff[i]}</dd></div>`).join('')}</dl>`;
