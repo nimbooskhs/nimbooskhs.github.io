@@ -193,3 +193,63 @@ for (const c of BGSK_CFG) {
     }
   }
 })();
+
+/* ---- 후처리: 병력이 많은 전투의 맵 확장 (열·행을 끼워 넣고 좌표를 옮긴다) ---- */
+(() => {
+  const SPECIAL = 'XGKC', HEAL = 'VR';
+  function pickRows(map, n) {
+    const H0 = map.length, cs = [];
+    for (let y = Math.floor(H0 * .3); y <= Math.ceil(H0 * .7); y++) {
+      const bad = [...map[y]].filter(c => SPECIAL.includes(c)).length;
+      cs.push([bad, Math.abs(y - H0 / 2), y]);
+    }
+    cs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return cs.slice(0, n).map(c => c[2]).sort((a, b) => a - b);
+  }
+  function pickCols(map, n) {
+    const W0 = map[0].length, out = [];
+    for (let k = 1; k <= n; k++) {
+      const t = Math.round(W0 * k / (n + 1)) - 1;
+      let best = t, bb = 1e9;
+      for (let x = Math.max(1, t - 2); x <= Math.min(W0 - 2, t + 2); x++) {
+        let bad = 0; for (const r of map) if (SPECIAL.includes(r[x])) bad++;
+        const sc = bad * 10 + Math.abs(x - t);
+        if (sc < bb && !out.includes(x)) { bb = sc; best = x; }
+      }
+      out.push(best);
+    }
+    return out.sort((a, b) => a - b);
+  }
+  function grow(b, addC, addR) {
+    const map = b.map, cols = pickCols(map, addC), rows = pickRows(map, addR);
+    const fx = x => x + cols.filter(c => x > c).length, fy = y => y + rows.filter(c => y > c).length;
+    const fx2 = x => fx(x) + cols.filter(c => c === x).length, fy2 = y => fy(y) + rows.filter(c => c === y).length;
+    const dupCh = (row, x) => (HEAL.includes(row[x]) ? (x > 0 && !HEAL.includes(row[x - 1]) ? row[x - 1] : '.') : row[x]);
+    const nm = [];
+    map.forEach((r, y) => {
+      let s = '';
+      for (let x = 0; x < r.length; x++) { s += r[x]; if (cols.includes(x)) s += dupCh(r, x); }
+      nm.push(s);
+      if (rows.includes(y)) nm.push([...s].map((ch, i) => HEAL.includes(ch) ? '.' : ch).join(''));
+    });
+    b.map = nm;
+    for (const u of b.units) {
+      if (u.x != null) { u.x = fx(u.x); u.y = fy(u.y); }
+      if (u.dest) u.dest = { ...u.dest, x: fx(u.dest.x), y: fy(u.dest.y) };
+    }
+    for (const t of b.triggers || []) if (t.zone) { const [a, c, d, e] = t.zone; t.zone = [fx(a), fy(c), fx2(d), fy2(e)]; }
+    for (const ev of b.events || []) if (ev.tiles) ev.tiles = ev.tiles.map(([x, y, ch]) => [fx(x), fy(y), ch]);
+    if (b.exitY != null) b.exitY = fy(b.exitY);
+    if (b.limit) b.limit += addR + (addC >= 4 ? 1 : 0);
+    b.mapGrown = [addC, addR];
+    if (['gsk_han1', 'bgsk_han1'].includes(b.id)) b.hard = +(b.hard - 0.06).toFixed(3);
+  }
+  for (const b of Object.values(BATTLES)) {
+    const w = b.map[0].length, h = b.map.length, n = b.units.length;
+    if (b.mode === 'survive') continue;
+    if (w === 16 && h === 14) { if (n >= 45) grow(b, 4, 2); else if (n >= 38) grow(b, 2, 2); }
+    else if (w === 16 && h === 12 && n >= 35) grow(b, 2, 2);
+    else if (w === 12 && h === 10) grow(b, 2, 2);
+    else if (w === 12 && h === 12 && n >= 27) grow(b, 2, 2);
+  }
+})();

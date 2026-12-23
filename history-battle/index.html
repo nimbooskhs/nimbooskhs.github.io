@@ -1142,10 +1142,10 @@ BATTLES.gwt_gwanmi = {
     "BBBBBBBBBBBBBBBB",
     "BBBBBXXXXXXBBBBB",
     "BBBBBXKKKKXBBBBB",
-    "MM...XC..VXB..MM",
-    "M...FX....XB...M",
-    "....FXXGGXXB.F..",
-    "..F..F......B.F.",
+    "MM...XC..VX...MM",
+    "M...FX....X....M",
+    "....FXXGGXX..F..",
+    "..F..F........F.",
     "................",
     ".V....F...F.....",
     "..F...........F.",
@@ -3595,6 +3595,66 @@ for (const c of BGSK_CFG) {
   }
 })();
 
+/* ---- 후처리: 병력이 많은 전투의 맵 확장 (열·행을 끼워 넣고 좌표를 옮긴다) ---- */
+(() => {
+  const SPECIAL = 'XGKC', HEAL = 'VR';
+  function pickRows(map, n) {
+    const H0 = map.length, cs = [];
+    for (let y = Math.floor(H0 * .3); y <= Math.ceil(H0 * .7); y++) {
+      const bad = [...map[y]].filter(c => SPECIAL.includes(c)).length;
+      cs.push([bad, Math.abs(y - H0 / 2), y]);
+    }
+    cs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return cs.slice(0, n).map(c => c[2]).sort((a, b) => a - b);
+  }
+  function pickCols(map, n) {
+    const W0 = map[0].length, out = [];
+    for (let k = 1; k <= n; k++) {
+      const t = Math.round(W0 * k / (n + 1)) - 1;
+      let best = t, bb = 1e9;
+      for (let x = Math.max(1, t - 2); x <= Math.min(W0 - 2, t + 2); x++) {
+        let bad = 0; for (const r of map) if (SPECIAL.includes(r[x])) bad++;
+        const sc = bad * 10 + Math.abs(x - t);
+        if (sc < bb && !out.includes(x)) { bb = sc; best = x; }
+      }
+      out.push(best);
+    }
+    return out.sort((a, b) => a - b);
+  }
+  function grow(b, addC, addR) {
+    const map = b.map, cols = pickCols(map, addC), rows = pickRows(map, addR);
+    const fx = x => x + cols.filter(c => x > c).length, fy = y => y + rows.filter(c => y > c).length;
+    const fx2 = x => fx(x) + cols.filter(c => c === x).length, fy2 = y => fy(y) + rows.filter(c => c === y).length;
+    const dupCh = (row, x) => (HEAL.includes(row[x]) ? (x > 0 && !HEAL.includes(row[x - 1]) ? row[x - 1] : '.') : row[x]);
+    const nm = [];
+    map.forEach((r, y) => {
+      let s = '';
+      for (let x = 0; x < r.length; x++) { s += r[x]; if (cols.includes(x)) s += dupCh(r, x); }
+      nm.push(s);
+      if (rows.includes(y)) nm.push([...s].map((ch, i) => HEAL.includes(ch) ? '.' : ch).join(''));
+    });
+    b.map = nm;
+    for (const u of b.units) {
+      if (u.x != null) { u.x = fx(u.x); u.y = fy(u.y); }
+      if (u.dest) u.dest = { ...u.dest, x: fx(u.dest.x), y: fy(u.dest.y) };
+    }
+    for (const t of b.triggers || []) if (t.zone) { const [a, c, d, e] = t.zone; t.zone = [fx(a), fy(c), fx2(d), fy2(e)]; }
+    for (const ev of b.events || []) if (ev.tiles) ev.tiles = ev.tiles.map(([x, y, ch]) => [fx(x), fy(y), ch]);
+    if (b.exitY != null) b.exitY = fy(b.exitY);
+    if (b.limit) b.limit += addR + (addC >= 4 ? 1 : 0);
+    b.mapGrown = [addC, addR];
+    if (['gsk_han1', 'bgsk_han1'].includes(b.id)) b.hard = +(b.hard - 0.06).toFixed(3);
+  }
+  for (const b of Object.values(BATTLES)) {
+    const w = b.map[0].length, h = b.map.length, n = b.units.length;
+    if (b.mode === 'survive') continue;
+    if (w === 16 && h === 14) { if (n >= 45) grow(b, 4, 2); else if (n >= 38) grow(b, 2, 2); }
+    else if (w === 16 && h === 12 && n >= 35) grow(b, 2, 2);
+    else if (w === 12 && h === 10) grow(b, 2, 2);
+    else if (w === 12 && h === 12 && n >= 27) grow(b, 2, 2);
+  }
+})();
+
 /* =====================  규칙 데이터  ===================== */
 const D4 = [[1,0],[-1,0],[0,1],[0,-1]];
 const CLS = {
@@ -3688,7 +3748,7 @@ const KIND = {
   scheme: { n:'모략',      note:'책략 위력 +30%. 적의 책략 피해는 20% 줄어듭니다.' }
 };
 const SPELLS = [
-  { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
+  { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B','G','K','R','C'], pw:.30, where:'평지·숲·대하와 성문·성루·요새·성채 위의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
   { id:'water', n:'수계',   mp:8, kind:'atk',  terr:['w','B'],     pw:.34, where:'여울·대하(배)의 적',         fx:'' },
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
   { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
@@ -4949,7 +5009,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
       + '<p>전차병은 숲·산·여울·대하를 지나지 못하고, 도사는 약화계(적 공격 -2)와 둔갑(아군 방어 +2)을 2턴 동안 겁니다. 적 도사도 책략을 씁니다.</p>';
     $('spellTable').innerHTML = '<table><tr><th>책략</th><th>대상</th><th>기력</th></tr>'
       + SPELLS.map(s => `<tr><th>${s.n}</th><td>${s.where}</td><td>${s.mp}</td></tr>`).join('') + '</table>'
-      + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계로 숲을 태우면 황무지가 되고, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';
+      + '<p>책략은 책사만 쓸 수 있고 사거리는 1~3입니다(회복계는 0~2). 화계는 성문·성루·요새·성채 위의 적에게도 쓸 수 있고(성벽 뒤에 숨은 적을 불로 몰아낼 수 있습니다), 숲을 태우면 황무지가 되며, 배 위의 적은 더 크게 다칩니다. 기력은 지력에 비례합니다.</p>';
   }
   function updateSub() {
     const n = t => UNITS.filter(u => u.team === t).length;

@@ -91,7 +91,7 @@ const KIND = {
   scheme: { n:'모략',      note:'책략 위력 +30%. 적의 책략 피해는 20% 줄어듭니다.' }
 };
 const SPELLS = [
-  { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B'], pw:.30, where:'평지·숲·대하의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
+  { id:'fire',  n:'화계',   mp:8, kind:'atk',  terr:['.','F','B','G','K','R','C'], pw:.30, where:'평지·숲·대하와 성문·성루·요새·성채 위의 적',          fx:'숲과 배 위에서는 피해 30% 증가, 숲은 불타 황무지가 됩니다.' },
   { id:'water', n:'수계',   mp:8, kind:'atk',  terr:['w','B'],     pw:.34, where:'여울·대하(배)의 적',         fx:'' },
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
   { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
