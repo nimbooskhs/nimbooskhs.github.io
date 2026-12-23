@@ -24,7 +24,8 @@ const NATION_STORY = {
       gwt_jongbal: '백제가 굴복한 뒤 곧 맹세를 깨고 왜와 손을 잡았습니다. 400년 신라가 왜의 침입을 알리며 구원을 청합니다.',
       gwt_sukgun: '신라를 구원하는 사이 서쪽에서 후연이 고구려의 변경을 공격했습니다. 402년 광개토태왕은 후연의 숙군성을 반격합니다.',
       gwt_daebang: '후연의 공세를 꺾은 뒤 404년 왜가 바다를 건너 대방 지역을 침입했습니다.',
-      gwt_dongbuyeo: '왜군을 물리친 고구려의 위세에 동부여가 등을 돌렸습니다. 410년 광개토태왕은 마지막 정벌에 나섭니다.',
+      gwt_yodong: '왜를 물리친 이듬해인 405년, 후연의 왕 모용희가 직접 대군을 이끌고 요동성을 에워쌉니다.',
+      gwt_dongbuyeo: '후연의 공세를 막아내자 동부여가 등을 돌렸습니다. 410년 광개토태왕은 마지막 정벌에 나섭니다.',
       ejm_yodong: '광개토태왕의 넋도 호국의 조상이 되어 주인공의 곁에 깃들었습니다. 그로부터 200년 가까이 흘러 612년, 수 양제가 113만이라 일컫는 대군을 이끌고 쳐들어옵니다. 첫 관문은 요동성입니다.',
       ejm_yuin: '요동성은 굳게 버텼습니다. 수는 성을 건너뛰고 별동대 30만 5천을 평양으로 보냅니다. 이때 을지문덕이 직접 적진에 들어갑니다.',
       gog_salsu: '일곱 번 싸워 일곱 번 지는 척하며 수군을 평양 가까이로 끌어들인 을지문덕은 굶주려 돌아서는 별동대를 살수에서 기다립니다.',
@@ -309,6 +310,29 @@ STORY.gwt_daebang = {
   ],
   lose: [N('배의 화살과 상륙군에 대열이 흩어졌다.')],
   after: '왜군을 물리친 광개토태왕의 위세는 동북아시아에 떨쳤습니다. 이제 마지막 정벌, 배반한 동부여를 치러 갑니다.'
+};
+
+STORY.gwt_yodong = {
+  summary: '후연의 왕 모용희가 선비 기병을 이끌고 요동성을 에워쌌다. 성벽을 방패로 기병의 돌격을 꺾어라.',
+  intro: '405년 후연의 모용희는 직접 군을 이끌고 요동성을 공격했습니다. 성은 곧 떨어질 듯했으나, 모용희가 성을 평정한 뒤 황후와 함께 가마를 타고 입성하겠다며 병사들의 성벽 오르기를 막았고, 그 사이 고구려가 방어를 굳혔다고 전합니다.',
+  history: '삼국사기와 진서 재기는 405년 후연의 모용희가 요동성을 공격했다가 물러났다고 전합니다. 성을 눈앞에 두고 입성 의식을 앞세우다 기회를 놓친 일화는 사료에 실린 이야기입니다. 이 판의 지형과 부대 구성, 대사는 게임을 위한 설정입니다.',
+  log: '성 밖에는 선비 기병이 벌 떼처럼 모였다. 성벽 위의 궁수로 기병의 기세를 꺾고, 강을 건너는 적을 노려라.',
+  pre: [
+    D('gwt', '요동은 고구려의 서쪽 문이다. 이 성이 열리면 나라 전체가 흔들린다. 성벽을 믿고 기병을 끌어들여라.'),
+    D('myh', '고구려의 성 따위는 하루면 떨어진다! 먼저 오르는 자는 베겠다. 짐이 황후와 함께 입성할 것이다!'),
+    D('mdr', '전하, 적이 성벽 아래까지 사다리를 놓았습니다. 궁수를 탑루에 올렸습니다.'),
+    D('pc', '(성벽과 성문이 가장 큰 방패다. 기병이 달려들 때 활로 꺾자.)')
+  ],
+  events: [
+    { spawn: 5, lines: [D('myh', '아직 오르지 마라! 짐이 성을 평정한 뒤 황후와 함께 가마를 타고 입성하겠다!'), D('gwt', '저들이 멈칫거린다. 방어를 굳히고 반격할 틈을 만들어라!')] },
+    { dead: 'myh', lines: [D('myh', '내가… 요동성 앞에서…')] }
+  ],
+  win: [
+    N('모용희가 쓰러지자 후연군은 갈피를 잃고 물러났다. 요동성은 끝내 지켜졌고 후연의 공세는 꺾였다.'),
+    D('gwt', '서쪽의 문은 닫았다. 이제 동북쪽의 배반자를 칠 때다.')
+  ],
+  lose: [N('선비 기병이 성문을 부수고 들어왔다. 요동성이 위태롭다.')],
+  after: '요동성을 지켜 후연의 공세를 막았습니다. 이제 광개토태왕은 마지막 정벌, 동부여로 향합니다.'
 };
 
 STORY.gwt_dongbuyeo = {
@@ -752,6 +776,7 @@ const DUEL_L = {
   pjk: ['초원의 말 위에서 나를 이길 수 있겠느냐!', '말에서 떨어지다니…', '초원의 바람처럼 베어 주마!'],
   asn: ['백제의 왕이 직접 상대하겠다!', '내가… 고구려에 무릎을?', '나를 얕본 대가다!'],
   wjg: ['왜의 칼을 보여 주겠다!', '이럴 수가… 칼이 닿지 않다니.', '바다를 건넌 값을 하겠다!'],
+  myh: ['짐이 직접 상대해 주마! 고구려의 장수여!', '짐이… 이런 곳에서…', '황제를 거스른 값이다!'],
   myg: ['선비의 칼을 받아라!', '후연의 기병이 이렇게 지다니…', '후연의 이름으로 베어 주마!'],
   dbw: ['부여의 이름을 걸고 겨루자!', '부여여… 여기서 끝이로구나.', '배반자의 값을 치러라!'],
   ums: ['수의 대장군 우문술이 상대해 주마!', '내가 이렇게 지다니…', '고구려 장수여, 상대가 안 된다!'],
@@ -765,7 +790,7 @@ const DUEL_L = {
 const DUEL = (b, a) => { const l = DUEL_L[b]; return { type: 'duel', b, ...(a ? { a } : {}), pre: [D(b, l[0])], win: [D(b, l[1])], lose: [D(b, l[2])] }; };
 const DUELS = {
   jm_malgal: ['mjk'], jm_biryu: ['syg'], jm_haeng: ['hij'], jm_okjeo: ['bok'],
-  gwt_gwanmi: ['gms'], gwt_paeryeo: ['pjk'], gwt_arisu: ['asn'], gwt_jongbal: ['wjg'], gwt_sukgun: ['myg'], gwt_daebang: ['wjg'], gwt_dongbuyeo: ['dbw'],
+  gwt_gwanmi: ['gms'], gwt_paeryeo: ['pjk'], gwt_arisu: ['asn'], gwt_jongbal: ['wjg'], gwt_sukgun: ['myg'], gwt_daebang: ['wjg'], gwt_yodong: ['myh', 'myg'], gwt_dongbuyeo: ['dbw'],
   ejm_yodong: ['ums'], ejm_yuin: ['ums'], gog_salsu: ['ujm'], ykm_dangsung: ['dhs'], ykm_sasu: ['sjb', 'bht'], gog_pyeongyang: ['ljs', 'kim']
 };
 for (const [id, bs] of Object.entries(DUELS)) BATTLES[id].triggers = [...(BATTLES[id].triggers || []), ...bs.map(b => DUEL(b))];
@@ -781,7 +806,7 @@ BATTLES.gog_ansi.triggers = [{ type: 'shot', from: 'asj', to: 'tt', range: 7, pc
 
 /* 고구려 일반 기병 일부를 개마무사(중장기병)로 */
 (function () {
-  const N = { gwt_sukgun: 1, gwt_daebang: 1, gwt_dongbuyeo: 1, ejm_yodong: 1, ejm_yuin: 1, ykm_coup: 2, ykm_dangsung: 2, ykm_jupil: 2, gog_ansi: 1, ykm_sasu: 2, gog_pyeongyang: 2 };
+  const N = { gwt_yodong: 1, gwt_sukgun: 1, gwt_daebang: 1, gwt_dongbuyeo: 1, ejm_yodong: 1, ejm_yuin: 1, ykm_coup: 2, ykm_dangsung: 2, ykm_jupil: 2, gog_ansi: 1, ykm_sasu: 2, gog_pyeongyang: 2 };
   for (const id in N) {
     let n = N[id];
     for (const u of BATTLES[id].units) {
@@ -790,3 +815,15 @@ BATTLES.gog_ansi.triggers = [{ type: 'shot', from: 'asj', to: 'tt', range: 7, pc
     }
   }
 })();
+
+/* 동료가 많을수록 적 증원이 붙는다(동료 1명당 증원 부대 수) */
+Object.assign(BATTLES.gwt_yodong, { scale: 1 }); Object.assign(BATTLES.ejm_yodong, { scale: 0.5 }); Object.assign(BATTLES.ejm_yuin, { scale: 1 });
+Object.assign(BATTLES.ykm_coup, { scale: 1.2 }); Object.assign(BATTLES.ykm_dangsung, { scale: 1.2 });
+Object.assign(BATTLES.ykm_jupil, { scale: 0.5 }); Object.assign(BATTLES.gog_ansi, { scale: 1.5 });
+Object.assign(BATTLES.ykm_sasu, { scale: 1.2 });
+
+/* 후반 전투 강도(적 능력치 배율) */
+Object.assign(BATTLES.gwt_yodong, { hard: 1.1 }); Object.assign(BATTLES.ejm_yodong, { hard: 1.05 }); Object.assign(BATTLES.ejm_yuin, { hard: 1.1 });
+Object.assign(BATTLES.ykm_coup, { hard: 1.6 }); Object.assign(BATTLES.ykm_dangsung, { hard: 1.2 });
+Object.assign(BATTLES.ykm_jupil, { hard: 1.15 }); Object.assign(BATTLES.gog_ansi, { hard: 1.5 });
+Object.assign(BATTLES.ykm_sasu, { hard: 1.1 }); Object.assign(BATTLES.gog_pyeongyang, { hard: 0.91 });

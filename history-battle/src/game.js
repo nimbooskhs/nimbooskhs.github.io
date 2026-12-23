@@ -49,6 +49,17 @@ function prepareUnits(units) {
   const anchor = base.find(u => u.leader) || base[0] || { x: 0, y: 0 };
   extra.forEach((u, i) => { const p = cand[i] || { x: anchor.x, y: anchor.y }; u.x = p.x; u.y = p.y; });
   units.push(...extra);
+  // 동료가 늘수록 적 증원이 늘어난다: 전투별 scale × 동료 수
+  const nComp = extra.length - 1, nAdd = Math.min(6, Math.round((BATTLE.scale || 0) * nComp));
+  if (nAdd > 0) {
+    const srcs = units.filter(u => u.team === 'e' && !u.res && !u.amb && !H[u.id] && !u.leader && u.cls !== 'nav');
+    const order = ['inf', 'cav', 'arc'];
+    for (let i = 0; i < nAdd; i++) {
+      const pool = srcs.filter(u => u.cls === order[i % 3]), src = (pool.length ? pool : srcs)[i % Math.max(1, (pool.length ? pool : srcs).length)];
+      if (!src) break;
+      units.push({ ...src, id: 'z' + i, res: true, at: 2 + (i % 4), wave: undefined, hold: false, holdUntil: 0, dest: undefined, destLose: undefined, msg: '적의 증원이 도착했다!' });
+    }
+  }
   units.forEach((u, i) => {
     if (u.pc || u.party) return;
     if (u.team === 'p') {
@@ -58,6 +69,7 @@ function prepareUnits(units) {
       u.lv = clampLv(avg + add, lo, hi);
     }
   });
+  if (BATTLE.hard && BATTLE.hard !== 1) for (const u of units) if (u.team === 'e' && u.st) u.st = u.st.map(v => clampSt(v * BATTLE.hard));
   units.forEach(u => { u.lvStart = u.lv; });
   return units;
 }

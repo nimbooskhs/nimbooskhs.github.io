@@ -70,6 +70,7 @@ const H = {
   pjk: { name:'패려 족장(가상)', ch:'패', fac:'pae', cls:'cav', sp:'pg', st:[86,86,40,72,35] },
   wjg: { name:'왜 장군(가상)', ch:'왜', fac:'wa', cls:'inf', st:[84,80,45,55,35] },
   nmw: { name:'신라 구원군장(가상)', ch:'신', fac:'sil', cls:'inf', st:[70,68,56,52,45] },
+  myh: { name:'모용희', ch:'희', fac:'hy', cls:'cav', sp:'dg', st:[80,82,38,66,25], kind:'valor' },
   myg: { name:'모용귀', ch:'귀', fac:'hy', cls:'cav', sp:'dg', st:[84,80,60,72,35], kind:'valor' },
   dbw: { name:'동부여왕(가상)', ch:'부', fac:'dbu', cls:'inf', st:[86,76,55,50,35] },
   // ---- 연개소문·안시성주 편 ----
@@ -750,6 +751,42 @@ BATTLES.gwt_daebang = {
   ]
 };
 
+/* ---------- 광개토태왕 7: 후연 요동성 공방 (405) ---------- */
+BATTLES.gwt_yodong = {
+  id: 'gwt_yodong', nation: 'gog', title: '후연 요동성 공방', year: '405년', side: { p: '고구려', e: '후연' }, time: 'day', lvRange: [19, 25],
+  map: [
+    "MM..F........F.M",
+    "M....F.......F..",
+    "..XXXXXXXXXXXX..",
+    "..XKRR....RRKX..",
+    "..XR........RX..",
+    "..XC....V...CX..",
+    "..XR........RX..",
+    "..XXXXXGGXXXXX..",
+    "......F....F....",
+    "................",
+    "WWWwwWWWWWWwwWWW",
+    "WWWwwWWWWWWwwWWW",
+    "..F...........F.",
+    "......F....F...."
+  ],
+  mode: 'leader', limit: 14,
+  goalWin: '요동성을 지키며 후연의 왕 모용희를 쓰러뜨리기. 성벽과 성문을 방패로 삼고 기병이 달려들면 활로 꺾자',
+  goalLose: '광개토태왕이 쓰러지거나, 고구려군이 전멸하거나, 14턴이 지나면 패배',
+  units: [
+    hr('p','gwt',7,5,{ leader:true }), hr('p','mdr',5,5), hr('p','gmu',10,5),
+    P('gog','inf',4,6,'e'), P('gog','inf',11,6,'e'), P('gog','inf',8,6,'e'),
+    P('gog','arc',3,3,'n'), P('gog','arc',12,3,'n'), P('gog','arc',4,3,'e'), P('gog','arc',11,3,'e'),
+    P('gog','cav',6,6,'e'), P('gog','cav',9,6,'e'),
+    hr('e','myh',8,12,{ leader:true, ...HOLD(0,4) }), hr('e','myg',10,12,HOLD(0,4)),
+    E('hy','inf',5,9,'n',HOLD(0)), E('hy','inf',7,9,'e',HOLD(0)), E('hy','inf',9,9,'e',HOLD(0)), E('hy','inf',11,9,'n',HOLD(0)),
+    E('hy','arc',4,8,'n',HOLD(0)), E('hy','arc',6,8,'e',HOLD(0)), E('hy','arc',9,8,'e',HOLD(0)), E('hy','arc',11,8,'n',HOLD(0)),
+    E('hy','cav',3,12,'e',HOLD(7)), E('hy','cav',12,12,'e',HOLD(7)), E('hy','cav',5,13,'n',HOLD(7)), E('hy','cav',11,13,'n',HOLD(7)),
+    AE('hy',7,12,'e',HOLD(7)), AE('hy',9,13,'e',HOLD(7)),
+    E('hy','cav',2,13,'e',RES(5,2,'후연의 후속 기병이 강 건너편에 모습을 드러냈다!')), E('hy','cav',14,13,'e',RES(5,2)), E('hy','inf',8,13,'n',RES(5,2)), E('hy','arc',6,13,'n',RES(5,2))
+  ]
+};
+
 /* ---------- 광개토태왕 7: 동부여 정벌 (410) ---------- */
 BATTLES.gwt_dongbuyeo = {
   id: 'gwt_dongbuyeo', nation: 'gog', title: '동부여 정벌', year: '410년', side: { p: '고구려', e: '동부여' }, time: 'day', lvRange: [20, 26],
@@ -999,7 +1036,7 @@ grow('gog_pyeongyang', {
 });
 
 const NATIONS = [
-  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_dongbuyeo', 'ejm_yodong', 'ejm_yuin', 'gog_salsu', 'ykm_coup', 'ykm_dangsung', 'ykm_jupil', 'gog_ansi', 'ykm_sasu', 'gog_pyeongyang'] },
+  { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_yodong', 'gwt_dongbuyeo', 'ejm_yodong', 'ejm_yuin', 'gog_salsu', 'ykm_coup', 'ykm_dangsung', 'ykm_jupil', 'gog_ansi', 'ykm_sasu', 'gog_pyeongyang'] },
   { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
   { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
 ];
