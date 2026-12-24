@@ -86,6 +86,8 @@
     if (hc.forestDef && 'FM'.includes(MAP[dy][dx])) v += hc.forestDef;
     if (near(d, dx, dy, 'guard', 2)) v += 1;
     if (near(d, dx, dy, 'wall', 3)) v += 1;
+    if (d.kind === 'dragon') v += onBoat(d, dx, dy) ? 2 : 1;
+    { const dr = near(d, dx, dy, 'dragon', 3); if (dr) v += onBoat(d, dx, dy) ? 2 : 1; }
     return v;
   }
   function damage(a, d, dx = d.x, dy = d.y, ax = a.x, ay = a.y) {
@@ -110,7 +112,7 @@
   function strike(a, d, counter) {
     const lbl = counter ? '반격' : '공격';
     const sur = !counter && !!a.surp;
-    if (!sur && rnd() * 100 < d.dodge) {
+    if (!sur && rnd() * 100 < d.dodge + (nearAny(d, d.x, d.y, 'sindeok', 3) ? 10 : 0)) {
       pop(d.x, d.y, '회피', 'miss'); MOT.push({ t: 'miss', a: [a.x, a.y], d: [d.x, d.y] });
       addLog(`${a.name}의 ${lbl}. ${d.name}에게는 빗나갔다`);
       return;
@@ -123,12 +125,13 @@
     if (a.kind === 'weakspot' && d.hp <= d.maxHp * 0.5) dm = Math.round(dm * 1.3);
     if (clsOf(a).siege && 'GKRC'.includes(MAP[d.y][d.x])) dm = Math.round(dm * clsOf(a).siege);
     if (rnd() * 100 < a.crit + (nearAny(a, a.x, a.y, 'majesty', 3) ? 10 : 0)) { dm = Math.round(dm * 1.5); crit = true; }
-    if (rnd() * 100 < d.block) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
+    if (rnd() * 100 < d.block + (nearAny(d, d.x, d.y, 'sindeok', 3) ? 10 : 0)) { dm = Math.max(1, Math.round(dm * 0.5)); blk = true; }
     d.hp = Math.max(0, d.hp - dm); d.hurt = true;
     pop(d.x, d.y, (sur ? '기습 ' : chg ? '돌격 ' : '') + (crit ? '치명타 ' : blk ? '막기 ' : '') + '-' + dm, crit || sur ? 'crit' : counter ? 'cnt' : 'dmg');
     addLog(`${a.name}의 ${lbl}. ${d.name}에게 ${dm} 피해${sur ? ' (기습)' : ''}${chg ? ' (돌격)' : ''}${crit ? ' (치명타)' : ''}${blk ? ' (막기)' : ''}${m > 1 ? ' (상성 유리)' : m < 1 ? ' (상성 불리)' : ''}`);
     MOT.push({ t: blk ? 'blk' : 'hit', k: crit, a: [a.x, a.y], d: [d.x, d.y] });
     afterDamage(d);
+    if (a.kind === 'sovereign' && d.hp <= 0 && !a.flee) { S.sovG = S.sovG || { p: 0, e: 0 }; if (S.sovG[a.team] < 2) { S.sovG[a.team]++; S.mor[a.team]++; addLog(`${a.name}의 정복군주 기세로 ${a.team === 'p' ? '아군' : '적군'}의 사기가 오른다`); } }
     if (a.kind === 'conqueror' && d.hp <= 0 && !a.flee) { const hh = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * 0.2)); if (hh > 0) { a.hp += hh; pop(a.x, a.y, '+' + hh, 'heal'); } }
     if (a.team === 'p') gainExp(a, d.hp <= 0 ? killExp(a, d) : counter ? Math.ceil(hitExp(a, d) / 2) : hitExp(a, d));
   }
@@ -217,6 +220,14 @@
         u.hp += dh;
         if (!(u.hid && u.team === 'e')) pop(u.x, u.y, '+' + dh, 'heal');
         addLog(`${m.name}의 ${KIND[m.kind].n}으로 ${u.name} 병력 ${dh} 회복`);
+      }
+    }
+    for (const m of S.units) {
+      if (m.kind !== 'wisdom' || m.team !== team || !alive(m) || m.flee) continue;
+      for (const u of S.units) {
+        if (u.team !== team || !alive(u) || !u.mpMax || u.mp >= u.mpMax || manh(u.x, u.y, m.x, m.y) > 3) continue;
+        const dm = Math.min(u.mpMax - u.mp, 4); u.mp += dm;
+        addLog(`${m.name}의 ${KIND[m.kind].n}으로 ${u.name} 기력 ${dm} 회복`);
       }
     }
     for (const m of S.units) {

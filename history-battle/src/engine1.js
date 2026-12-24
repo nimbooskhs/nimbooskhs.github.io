@@ -34,6 +34,14 @@ const SPEC = {
   ds: { n:'도사',     base:'sag', spells:['confuse','weak','shield'], note:'방술로 전장을 흔드는 도사. 혼란계·약화계(적 공격 -2, 2턴)·둔갑(아군 방어 +2, 2턴)을 쓸 수 있음.' },
   jj: { n:'중장보병', base:'inf', mov:3, defB:4, atkB:1,           note:'두꺼운 갑옷의 보병. 방어 +3, 공격 +1, 이동 3칸.' },
   cj: { n:'전차병',   base:'cav', atkB:1, defB:1, charge:1.5, ban:['F','M','w','B'], note:'전차를 모는 병사. 출발점에서 3칸 이상 달려가 공격하면 피해 50% 증가. 숲·산·여울·대하는 지나지 못함.' },
+  gsg: { n:'거서간',   base:'inf', atkB:1, defB:2, ak:'guard', note:'사로 6촌이 받든 첫 군주. 공격 +1, 방어 +2, 2칸 안의 아군은 방어 +1.' },
+  hrj: { n:'해륙장',   base:'cav', atkB:1, defB:1, spells:['water','confuse'], mpK:.25, note:'바다와 땅을 오가며 싸우는 장군. 공격 +1, 방어 +1, 수계·혼란계를 쓸 수 있음. 상성·지형은 기병과 같음.' },
+  ssw: { n:'순수왕',   base:'cav', atkB:1, defB:1, ak:'cmd', note:'영토를 돌며 직접 군을 이끄는 왕. 공격 +1, 방어 +1, 3칸 안의 아군은 공격 +1.' },
+  jgj: { n:'지기장',   base:'sag', ak:'guard', note:'앞일을 내다보는 책사. 혼란계와 회복계를 쓰고, 2칸 안의 아군은 방어 +1.' },
+  tdg: { n:'태대각간', base:'cav', atkB:3, defB:3, critB:10, movB:1, note:'신라 최고의 관직. 기병 이동력 +1, 공격 +3, 방어 +3, 치명타 +10%.' },
+  wgj: { n:'외교군주', base:'sag', ak:'guard', note:'외교와 지략으로 판을 짜는 군주. 혼란계와 회복계를 쓰고, 2칸 안의 아군은 방어 +1.' },
+  hrd: { n:'호국대룡', base:'cav', atkB:2, defB:2, note:'바다를 지키는 용이 된 왕. 공격 +2, 방어 +2. 상성·지형은 기병과 같음.' },
+  cgj: { n:'철기군주', base:'cav', atkB:1, defB:2, movB:1, note:'철기를 이끌고 끝까지 싸우는 군주. 이동 +1, 공격 +1, 방어 +2.' },
   ojg: { n:'개국궁장', base:'cav', min:2, max:3, forestDef:1, note:'건국기의 기마 궁수. 사거리 2~3칸이고, 숲·산에서 방어 +1.' },
   jcg: { n:'정복기병', base:'cav', defB:2, charge:1.3, note:'중갑을 두른 철기병. 방어 +2, 출발점에서 3칸 이상 달려가 공격하면 피해 30% 증가.' },
   ss:  { n:'수사', base:'cav', mov:4, defB:3, atkB:1, note:'말과 사람 모두 갑옷을 입은 백제의 중장기병. 이동 4칸, 방어 +3, 공격 +1.' },
@@ -93,6 +101,10 @@ const KIND = {
   grit:   { n:'불굴',      note:'병력이 30% 이하가 되면 방어 +3.' },
   ambush: { n:'기습의 달인', note:'전투 시작과 매 첫 공격이 기습: 피해 1.8배, 반격 없음.' },
   virtue: { n:'인덕',      note:'살아 있는 동안 아군 공격 +2(사기). 쓰러지면 아군 사기가 크게 꺾입니다.' },
+  sindeok: { n:'신덕', note:'3칸 안 아군은 회피 +10%, 막기 +10%.' },
+  sovereign:{ n:'정복군주', note:'적 부대를 쓰러뜨릴 때마다 아군 사기가 오릅니다(한 전투에 최대 2번).' },
+  wisdom: { n:'지기삼사', note:'3칸 안 아군은 매 턴 시작에 기력 4 회복.' },
+  dragon: { n:'호국대룡', note:'스스로 방어 +1, 3칸 안 아군은 방어 +1. 배 위에서는 각각 +2.' },
   scheme: { n:'모략',      note:'책략 위력 +30%. 적의 책략 피해는 20% 줄어듭니다.' }
 };
 const SPELLS = [
@@ -101,7 +113,7 @@ const SPELLS = [
   { id:'earth', n:'지계',   mp:8, kind:'atk',  terr:['M','D'],     pw:.30, where:'산지·황무지의 적',            fx:'' },
   { id:'wind',  n:'풍계',   mp:6, kind:'atk',  terr:null, not:['K','G','R','C'], pw:.22, where:'성루·성문·요새·성채 밖 어디든',     fx:'' },
   { id:'heal',  n:'회복계', mp:8, kind:'heal', terr:null,          pw:.28, where:'아군(자신 포함)',            fx:'' },
-  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn','ds','jp'], pw:0, where:'3칸 안의 적(모사·군신·도사·좌평 참모 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' },
+  { id:'confuse', n:'혼란계', mp:10, kind:'conf', terr:null, only:['ms','gn','ds','jp','jgj','wgj'], pw:0, where:'3칸 안의 적(모사·군신·도사·좌평 참모 전용)', fx:'적이 1~2턴 동안 움직이지 못합니다.' },
   { id:'weak',   n:'약화계', mp:9,  kind:'weak',   terr:null, only:['ds'], pw:0, where:'3칸 안의 적(도사 전용)', fx:'적의 공격이 2턴 동안 2 줄어듭니다.' },
   { id:'shield', n:'둔갑',   mp:9,  kind:'shield', terr:null, only:['ds'], pw:0, where:'3칸 안의 아군(도사 전용)', fx:'아군의 방어가 2턴 동안 2 오릅니다.' }
 ];

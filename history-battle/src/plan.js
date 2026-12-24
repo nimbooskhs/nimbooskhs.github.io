@@ -42,7 +42,7 @@
     const m = /^(.*?[.\)])\s+(\S.*)$/.exec(b.goalWin || '');
     if (m && !/^\d/.test(m[2])) { b.goalWin = m[1]; st.push(...m[2].split(/(?<=[.다])\s+/).map(s => s.trim()).filter(Boolean)); }
     // 복병
-    const amb = (b.units || []).filter(u => u.amb || u.kind === 'ambush');
+    const amb = (b.units || []).filter(u => u.amb || (u.kind === 'ambush' && u.team === 'e' && !u.leader));
     for (const tm of ['p', 'e']) {
       const a = amb.filter(u => u.team === tm); if (!a.length) continue;
       const ar = Math.max(...a.map(u => u.ar === undefined ? (tm === 'e' ? 2 : 0) : u.ar));
@@ -69,7 +69,7 @@
 /* ---------- 위인 표기 ----------
    동료 위인(comp): 성+본명(특수병종 이름). 병종은 데이터에서 자동으로 가져온다. fb는 성을 붙인 본명, 없으면 name.
    중국 황제·왕: 본명(칭호). 일반 장수: 본명만. 길게 쓰는 곳(정보창·대화·일기토·동료 목록)에만 쓴다. */
-const COMP_FB = { jm:'고주몽', gwt:'고담덕', ejm:'', ykm:'', asj:'', ojo:'부여온조', gch:'부여구', gg:'부여수', bmw:'부여장', gb:'', ssc:'', ys:'' };
+const COMP_FB = { djw:'고우위거', jhw:'김삼맥종', sdk:'김덕만', mmw:'김법민', hbg:'', kcc:'', jm:'고주몽', gwt:'고담덕', ejm:'', ykm:'', asj:'', ojo:'부여온조', gch:'부여구', gg:'부여수', bmw:'부여장', gb:'', ssc:'', ys:'' };
 for (const [k, v] of Object.entries(COMP_FB)) if (H[k]) { H[k].comp = true; if (v) H[k].fb = v; }
-const FULLN = { tt:'이세민(당 태종)', ygw:'양광(수 양제)', xsmy:'사마염(서진 무제)', xjjo:'조조(위왕)', xwmg:'왕망(신 황제)', sw:'부여명농' };
+const FULLN = { isb:'김이사부', tt:'이세민(당 태종)', ygw:'양광(수 양제)', xsmy:'사마염(서진 무제)', xjjo:'조조(위왕)', xwmg:'왕망(신 황제)', sw:'부여명농' };
 for (const [k, v] of Object.entries(FULLN)) if (H[k]) H[k].full = v;
