@@ -80,6 +80,7 @@ const TERR = {
 for (const k of Object.keys(TERR)) TERR[k].cost.gm = TERR[k].cost.cav;
 const HIDE_T = ['F', 'M'];
 const GROW = 0.35, LV_MAX = 99, XP_PER_LV = 100;
+function xpNeed(lv) { return XP_PER_LV + Math.round(Math.max(0, (lv || 1) - 20) * 2.5); }
 const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));
 const canCast = u => u.cls === 'sag' || !!clsOf(u).spells;
 const spellsOf = u => u.cls === 'sag' ? SPELLS.filter(s => !s.only || s.only.includes(u.sp)) : SPELLS.filter(s => (clsOf(u).spells || []).includes(s.id));

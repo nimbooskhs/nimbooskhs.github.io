@@ -82,8 +82,8 @@ function gainExp(u, amt) {
   S.gain[u.id] = (S.gain[u.id] || 0) + amt;
   if (u.lv >= LV_MAX) return;
   u.xp += amt;
-  while (u.xp >= XP_PER_LV && u.lv < LV_MAX) {
-    u.xp -= XP_PER_LV; u.lv++;
+  while (u.xp >= xpNeed(u.lv) && u.lv < LV_MAX) {
+    u.xp -= xpNeed(u.lv); u.lv++;
     const mh = u.maxHp, mm = u.mpMax;
     calcStats(u); u.hp += u.maxHp - mh; u.mp += u.mpMax - mm;
     pop(u.x, u.y, 'Lv ' + u.lv + '!', 'heal');
