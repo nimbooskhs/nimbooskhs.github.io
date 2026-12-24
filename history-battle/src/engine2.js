@@ -247,7 +247,7 @@
         const hp0 = { [pa.id]: pa.hp, [eb.id]: eb.hp };
         const dl0 = res === 'retreat' ? Math.round(lose.maxHp * 0.3) : Math.round(lose.maxHp * 0.45);
         const hpAfter = Math.max(1, lose.hp - dl0);
-        const sd = (u, hp1) => ({ id: u.id, name: u.name, cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1, max: u.maxHp, img: spr(u) });
+        const sd = (u, hp1) => ({ id: u.id, name: fullName(u), cn: clsOf(u).n, cls: u.cls, sp: u.sp, fac: u.fac, hp0: hp0[u.id], hp1, max: u.maxHp, img: spr(u) });
         const pre = [N(`${pa.name}와(과) ${eb.name}가 맞닿았다. 서로 말을 멈추고 일기토가 벌어진다!`), ...(tg.pre || [])];
         // 결과는 일기토 장면이 끝난 뒤에 유닛에게 반영한다
         const apply = () => {
@@ -403,7 +403,7 @@
 
   /* =====================  대화 연출  ===================== */
   const dlgEl = $('dlg');
-  function lineName(l) { return l.w === 'pc' ? (GAME ? GAME.name : '주인공') : l.w && H[l.w] ? H[l.w].name : (l.n || ''); }
+  function lineName(l) { return l.w === 'pc' ? (GAME ? GAME.name : '주인공') : l.w && H[l.w] ? (H[l.w].full || H[l.w].name) : (l.n || ''); }
   function playScene(lines) {
     if (!lines || !lines.length || FAST()) return Promise.resolve();
     return new Promise(resolve => {

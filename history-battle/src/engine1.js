@@ -121,6 +121,7 @@ const key = (x, y) => x + ',' + y;
 const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H_;
 const T = (x, y) => TERR[MAP[y][x]];
 const costOf = (cls, x, y) => TERR[MAP[y][x]].cost[cls];
+const fullName = u => (u && u.id && H[u.id] && H[u.id].full) || (u && u.name) || '';
 const alive = u => u.hp > 0 && !u.res;
 const unitAt = (x, y) => S.units.find(u => alive(u) && u.x === x && u.y === y);
 const manh = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);

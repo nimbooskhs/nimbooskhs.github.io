@@ -253,3 +253,6 @@ details.logbox>.log{margin-top:6px;max-height:34vh}
 .nm i.cls{display:block;font-style:normal;font-size:12px;letter-spacing:.02em;color:#f0d37a;margin-bottom:1px}
 .nm i.cls::before{content:'병종 ';color:var(--dim)}
 body.pxui #info .nm b{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+
+body.pxui #info .nm b{white-space:normal;overflow:visible;text-overflow:clip;max-width:none}
+.nm b .ttl{font-size:.68em;font-weight:500;color:#d8c58a;margin-left:2px}
