@@ -59,7 +59,7 @@ PORT_IDS.push('qhl','qsm','qtr','qli','qlj','qjg','qwy','qwt','qhg','qgh','qgs',
     sy:[null,'archer'], sw:['dj',null], ns:['mj','guard'], lig:[null,null], sis:[null,'cmd'], lwn:[null,'guard'], by:['mj','guard'], jss:['my','last'],
     abe:[null,'valor'], ech:[null,'guard'], syg:[null,'archer'], mjk:[null,'valor'], hij:['mj','grit'], bok:[null,'grit'], asn:[null,'guard'], pjk:[null,'valor'],
     wjg:['mj','valor'], nmw:['mj',null], dbw:['mj','guard'], yry:['mj','guard'], xwyg:['cg',null], xmpy:['mj','guard'], xwp:['mj',null], xwy:['cg','valor'],
-    xzhw:['cg','cmd'], xyhw:[null,'archer'], xgo:['mj','grit'], gjn2:['pg',null]
+    xzhw:['cg','cmd'], xyhw:[null,'archer'], xgo:['mj','grit']
   };
   for (const [k, [sp, kind]] of Object.entries(F)) if (H[k]) { if (sp && !H[k].sp) H[k].sp = sp; if (kind && !H[k].kind) H[k].kind = kind; }
 }

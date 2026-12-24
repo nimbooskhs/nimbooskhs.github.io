@@ -40,7 +40,6 @@ Object.assign(H, {
   ksh: { name:'김서현', ch:'서', fac:'sil', cls:'cav', sp:'cg', st:[80,80,66,60,60], kind:'cmd' },
   kyc: { name:'김용춘', ch:'용', fac:'sil', cls:'cav', sp:'dj', st:[84,78,74,66,60], kind:'cmd' },
   bnj: { name:'비령자', ch:'령', fac:'sil', cls:'inf', sp:'mj', st:[70,82,40,56,50], kind:'last' },
-  gjn2:{ name:'거진', ch:'거', fac:'sil', cls:'cav', st:[64,78,40,66,45], kind:'valor', hwarang:true },
   glj: { name:'고구려 낭비성 장수(가상)', ch:'낭', fac:'gog', cls:'inf', sp:'sj', st:[84,78,52,50,40], kind:'wall' },
   alc: { name:'알천', ch:'천', fac:'sil', cls:'cav', sp:'dj', st:[90,88,72,66,65], kind:'divine' },
   ptn: { name:'필탄', ch:'탄', fac:'sil', cls:'inf', sp:'mj', st:[72,76,50,56,55], kind:'guard' },
@@ -55,7 +54,7 @@ Object.assign(H, {
   sou: { name:'설오유', ch:'오', fac:'sil', cls:'cav', sp:'pg', st:[78,84,56,72,55], kind:'valor' }
 });
 Object.assign(H.kim, { kind:'guard' });   // 김춘추의 '인덕'과 겹치지 않게
-PORT_IDS.push('miu','yuyu','gks','wgi','wsj','sbd','alp','sur','iem','wj','psj','psb','usj','gcb','gjn','sdh','dgw','dgj','ksh','kyc','bnj','gjn2','glj','alc','ptn','uso','uj','bdm','yjg','lgh','ljk','kwj','sou','djw','hbg','isb','jhw','sdk','kcc','mmw');
+PORT_IDS.push('miu','yuyu','gks','wgi','wsj','sbd','alp','sur','iem','wj','psj','psb','usj','gcb','gjn','sdh','dgw','dgj','ksh','kyc','bnj','glj','alc','ptn','uso','uj','bdm','yjg','lgh','ljk','kwj','sou','djw','hbg','isb','jhw','sdk','kcc','mmw');
 
 /* =====================  신라 장 + 고구려 동천왕 편: 전투 틀과 설정  ===================== */
 GSPEC.nv = ['nav', null, 'front']; GNAME.nv = '수군';
