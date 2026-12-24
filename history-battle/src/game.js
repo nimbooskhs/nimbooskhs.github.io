@@ -53,12 +53,24 @@ function prepareUnits(units) {
   units.push(...extra);
   // 동료가 늘수록 적 증원이 늘어난다: 전투별 scale × 동료 수
   const nComp = extra.length - 1, nAdd = Math.min(BATTLE.addCap || 6, Math.round((BATTLE.scale || 0) * nComp));
+  const occ0 = new Set(units.map(u => u.x + ',' + u.y));
   if (nAdd > 0) {
     const srcs = units.filter(u => u.team === 'e' && !u.res && !u.amb && !H[u.id] && !u.leader && u.cls !== 'nav');
     const order = ['inf', 'cav', 'arc'];
     for (let i = 0; i < nAdd; i++) {
       const pool = srcs.filter(u => u.cls === order[i % 3]), src = (pool.length ? pool : srcs)[i % Math.max(1, (pool.length ? pool : srcs).length)];
       if (!src) break;
+      if (BATTLE.noReinf) {
+        // 큰 지도: 동료 수만큼 늘어나는 적도 증원이 아니라 길목의 복병으로 미리 깔아 둔다
+        let p = null;
+        const H0 = MAP.length, W0 = MAP[0].length;
+        for (let t = 0; t < 400 && !p; t++) {
+          const y = Math.floor(H0 * (0.3 + 0.35 * ((i * 37 + t * 11) % 100) / 100)), x = 1 + ((i * 53 + t * 17) % (W0 - 2));
+          if (!occ0.has(x + ',' + y) && costOf('gm', x, y) < NO && MAP[y][x] !== 'B') p = [x, y];
+        }
+        if (p) { occ0.add(p[0] + ',' + p[1]); units.push({ ...src, id: 'z' + i, x: p[0], y: p[1], res: undefined, at: undefined, amb: true, hold: false, holdUntil: 0, dest: undefined, destLose: undefined, msg: undefined }); }
+        continue;
+      }
       units.push({ ...src, id: 'z' + i, res: true, at: 2 + (i % (BATTLE.addCap ? 7 : 4)), wave: undefined, hold: false, holdUntil: 0, dest: undefined, destLose: undefined, msg: '적의 증원이 도착했다!' });
     }
   }

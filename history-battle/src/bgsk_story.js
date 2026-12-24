@@ -199,6 +199,7 @@ for (const c of BGSK_CFG) {
 })();
 
 /* ---- 후처리: 병력이 많은 전투의 맵 확장 (열·행을 끼워 넣고 좌표를 옮긴다) ---- */
+let GROWFN = null;
 (() => {
   const SPECIAL = 'XGKC', HEAL = 'VR';
   function pickRows(map, n) {
@@ -248,6 +249,7 @@ for (const c of BGSK_CFG) {
     b.mapGrown = [addC, addR];
     if (['gsk_han1', 'bgsk_han1'].includes(b.id)) b.hard = +(b.hard - 0.06).toFixed(3);
   }
+  GROWFN = grow;
   for (const b of Object.values(BATTLES)) {
     const w = b.map[0].length, h = b.map.length, n = b.units.length;
     if (b.mode === 'survive') continue;
@@ -259,5 +261,5 @@ for (const c of BGSK_CFG) {
 })();
 
 /* ---- 초상화 이미지 대체: PIMG에 등록된 장수는 assets/portraits/{id}.webp(실사풍)를 쓰고, 없으면 기본 svg를 쓴다 ---- */
-const PIMG = { gwt:'webp', jm:'webp' };
+const PIMG = { gwt:'webp', jm:'webp', djw:'webp' };
 const pSrc = id => `assets/portraits/${id}.${PIMG[id] || 'svg'}`;
