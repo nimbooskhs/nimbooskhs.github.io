@@ -32,12 +32,15 @@
     c.translate(0, -2); c.rotate(lean);
     if (f.glow) { c.shadowColor = '#ffe79a'; c.shadowBlur = 26 * f.glow; }
     if (f.draw) c.translate(-f.draw * 8, 0);
+    if (f.spear && f.swing > 0) { c.translate(f.swing * 26, -f.swing * 4); c.rotate(f.swing * 0.12); }
     c.drawImage(im, -w / 2, -hh, w, hh);
     c.shadowBlur = 0;
     // 휘두르는 순간의 궤적
     if (!f.fall && f.swing > 0.15 && f.type !== 'arc' && f.type !== 'sag' && f.type !== 'ac') {
       c.globalAlpha = Math.min(0.7, f.swing); c.strokeStyle = '#fff6c8'; c.lineWidth = 8; c.lineCap = 'round';
-      c.beginPath(); c.arc(w * 0.2, -hh * 0.55, mounted ? 120 : 90, -1.2, 0.5 + f.swing * 0.6); c.stroke();
+      c.beginPath();
+      if (f.spear) { c.moveTo(-w * 0.15, -hh * 0.78); c.lineTo(w * 0.15 + 150 * f.swing, -hh * 0.78 - 10 * f.swing); } else c.arc(w * 0.2, -hh * 0.55, mounted ? 120 : 90, -1.2, 0.5 + f.swing * 0.6);
+      c.stroke();
     }
     c.restore();
   }
@@ -180,7 +183,7 @@
       ov.appendChild(cv); ov.appendChild(sk); document.body.appendChild(ov);
       const imgs = {}; for (const s of [d.a, d.b]) { const im = new Image(); im.src = pSrc(s.id); imgs[s.id] = im; }
       const mkImg = s => { if (!s.img) return null; const im = new Image(); im.src = s.img; return im; };
-      const mk = (s, x, dir) => ({ s, x, dir, y: 262, off: 0, sink: 0, fall: 0, swing: 0, draw: 0, glow: 0, shot: false, moving: false, img: mkImg(s), type: duelType(s), col: DUEL_COL[s.fac] || DUEL_COL.hero, hp: s.hp0 });
+      const mk = (s, x, dir) => ({ s, x, dir, y: 262, off: 0, sink: 0, fall: 0, swing: 0, draw: 0, glow: 0, shot: false, moving: false, spear: s.id === 'gwt', img: mkImg(s), type: duelType(s), col: DUEL_COL[s.fac] || DUEL_COL.hero, hp: s.hp0 });
       const A = mk(d.a, 180, 1), B = mk(d.b, 460, -1);
       const Wn = d.win === 'a' ? A : B, Ls = Wn === A ? B : A;
       const dL = d.win === 'a' ? d.b.hp0 - d.b.hp1 : d.a.hp0 - d.a.hp1, dW = d.win === 'a' ? d.a.hp0 - d.a.hp1 : d.b.hp0 - d.b.hp1;
