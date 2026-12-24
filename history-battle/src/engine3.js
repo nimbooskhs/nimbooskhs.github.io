@@ -815,7 +815,7 @@
     h += `<p class="sub">병력 ${u.maxHp} · 공격 ${u.atk} · 방어 ${u.def} · 이동 ${u.mov} · 기력 ${u.mpMax}</p>`;
     h += '<h3>동료 위인</h3>';
     const ids = Object.keys(g.party);
-    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="${pSrc(id)}" alt=""><span><b>${H[id].full || H[id].name}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${clsOf(H[id]).n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
+    h += ids.length ? '<ul class="plist">' + ids.map(id => `<li><img src="${pSrc(id)}" alt=""><span><b>${heroFull(id)}</b> Lv ${g.party[id].lv}<small>${FAC[H[id].fac]} · ${clsOf(H[id]).n}</small></span></li>`).join('') + '</ul>' : '<p class="muted">아직 동료가 없습니다. 위인의 전투를 마치면 호국의 조상으로 곁에 깃듭니다.</p>';
     $('campBody').innerHTML = h; $('camp').hidden = false;
   }
   $('hCamp').addEventListener('click', showCamp);

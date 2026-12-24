@@ -403,7 +403,7 @@
 
   /* =====================  대화 연출  ===================== */
   const dlgEl = $('dlg');
-  function lineName(l) { return l.w === 'pc' ? (GAME ? GAME.name : '주인공') : l.w && H[l.w] ? (H[l.w].full || H[l.w].name) : (l.n || ''); }
+  function lineName(l) { return l.w === 'pc' ? (GAME ? GAME.name : '주인공') : l.w && H[l.w] ? heroFull(l.w) : (l.n || ''); }
   function playScene(lines) {
     if (!lines || !lines.length || FAST()) return Promise.resolve();
     return new Promise(resolve => {
