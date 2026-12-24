@@ -694,6 +694,7 @@ html{-webkit-text-size-adjust:100%}
   </div>
 </div>
 
+<script src="portraits.js"></script>
 <script>
 (() => {
 /* =====================  공용 데이터: 장수, 병사, 전투  ===================== */
@@ -4370,7 +4371,9 @@ let GROWFN = null;
 
 /* ---- 초상화 이미지 대체: PIMG에 등록된 장수는 assets/portraits/{id}.webp(실사풍)를 쓰고, 없으면 기본 svg를 쓴다 ---- */
 const PIMG = { gwt:'webp', jm:'webp', djw:'webp', ejm:'webp' };
-const pSrc = id => `assets/portraits/${id}.${PIMG[id] || 'svg'}`;
+const PURI = (n, ext) => { if (ext === 'webp') return `assets/portraits/${n}.webp`; const S = window.PSVG && window.PSVG[n]; return S ? (PURI.c[n] || (PURI.c[n] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S))) : `assets/portraits/${n}.svg`; };
+PURI.c = {};
+const pSrc = id => PURI(id, PIMG[id]);
 
 /* =====================  동천왕 편·신라 장 이야기  ===================== */
 Object.assign(NATION_STORY.sg.flowBefore, {
@@ -7074,7 +7077,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     $('mGrid').innerHTML = cardsHtml(o.items);
   }
   const PCIMG = { 15: 'webp' };
-  const looksSrc = n => `assets/portraits/pc${n}.${PCIMG[n] || 'svg'}`;
+  const looksSrc = n => PURI('pc' + n, PCIMG[n]);
     function showStart() {
     view('vStart');
     const any = [1, 2, 3].some(i => readSlot(i));

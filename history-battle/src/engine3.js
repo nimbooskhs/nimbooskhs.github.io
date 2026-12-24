@@ -625,7 +625,7 @@
     $('mGrid').innerHTML = cardsHtml(o.items);
   }
   const PCIMG = { 15: 'webp' };
-  const looksSrc = n => `assets/portraits/pc${n}.${PCIMG[n] || 'svg'}`;
+  const looksSrc = n => PURI('pc' + n, PCIMG[n]);
     function showStart() {
     view('vStart');
     const any = [1, 2, 3].some(i => readSlot(i));
