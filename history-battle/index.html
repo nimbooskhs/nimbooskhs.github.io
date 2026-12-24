@@ -2604,12 +2604,12 @@ PORT_IDS.push('rwj','ryb','rsc','rws','rwg','rsg','rnr','rhe','rwk');
 const TOT_CFG = [
  { id:'tot_wanggeom', title:'왕검성 함락 · 세 나라의 합심', year:'기원전 108년 (천계)', sideE:'한군·내분 세력', fac:'han', map:'city', leader:'rwj',
    heroes:[['rsc','front'],['ryb','front'],['rws','back']],
-   mix:{ jj:3, jjo:2, inf:3, nb:4, cav:3, arc:3, ds:2 }, guard:3, limit:22,
+   mix:{ jj:3, jjo:2, inf:3, nb:4, cav:3, arc:3, ds:2 }, guard:8, limit:22,
    res:{ at:5, fac:'ws', mix:{ inf:2, cav:1 }, heroes:['rnr','rhe','rwk'], msg:'왕검성 안에서 내분이 일어났다! 노인, 한음, 왕겸이 한군에 붙었다!' },
    goalWin:'왕검성에서 한 무제 유철을 쓰러뜨리기. 성 안에서 내분 세력이 나타나니 책사 한음을 먼저 제압하고, 순체와 양복은 일기토로 상대하자', duels:['rsc','ryb'] }
 ];
 TOT_CFG.forEach(c => {
-  c.ally = 'gog'; c.scale = 0.3; c.lv = [97, 99]; c.hard = 1.25;
+  c.ally = 'gog'; c.scale = 0.75; c.lv = [97, 99]; c.hard = 1.7;
   const b = gskBattle(c);
   // 일반 병종은 소수만: 아군 일반 부대는 세 나라 혼성 6부대
   const gen = b.units.filter(u => u.team === 'p' && !H[u.id]);
@@ -2620,7 +2620,7 @@ TOT_CFG.forEach(c => {
     u.fac = rot[i % 3];
     u.name = FAC[u.fac] + ' ' + (u.sp === 'ac' ? '궁기병' : nmOf[u.cls] || '병사');
   });
-  b.nation = 'sg'; b.side.p = '세 나라 천계군';
+  b.nation = 'sg'; b.side.p = '세 나라 천계군'; b.addCap = 14;
   b.goalLose = '주인공이 쓰러지거나, 세 나라 천계군이 전멸하거나, ' + c.limit + '턴이 지나면 패배';
   BATTLES[c.id] = b;
 });
@@ -2640,17 +2640,17 @@ PORT_IDS.push('vlb','vfk','vgy','vzb','vyb','vcx','vhw');
 const JH_CFG = [
  { id:'jh_qi', title:'기서 전투 · 영포의 난', year:'기원전 196년 (천계)', sideE:'한군·영포군', fac:'han', map:'field', leader:'vlb',
    heroes:[['vfk','front'],['vgy','flank'],['vyb','front']],
-   mix:{ jj:3, inf:4, cav:3, arc:3, nb:3, ds:1 }, guard:2, limit:20,
+   mix:{ jj:3, inf:4, cav:3, arc:3, nb:3, ds:1 }, guard:7, limit:20,
    res:{ at:5, fac:'gx', mix:{ inf:2, cav:2, arc:1 }, heroes:[], msg:'동쪽에서 회남의 영포군이 몰려왔다! 한군과 영포군이 한꺼번에 덮친다!' },
    goalWin:'기 땅에서 한 고조 유방을 쓰러뜨리기. 영포는 강한 맹장이니 일기토로 상대하고, 번쾌는 정면의 보병 대열을 흔들어 놓자', duels:['vfk','vyb'] },
  { id:'jh_dai', title:'진희의 난 · 대 지역', year:'기원전 197년 (천계)', sideE:'한군·진희군·흉노', fac:'han', map:'pass', leader:'vzb',
    heroes:[['vcx','front'],['vfk','front'],['vgy','flank']],
-   mix:{ jj:3, inf:3, cav:3, arc:4, nb:3, ds:1 }, guard:2, limit:20,
+   mix:{ jj:3, inf:3, cav:3, arc:4, nb:3, ds:1 }, guard:7, limit:20,
    res:{ at:6, fac:'xn', mix:{ cav:2, ac:3 }, heroes:['vhw'], msg:'북쪽 고개 너머에서 흉노 기병이 나타났다! 한왕 신이 흉노와 함께 내려온다!' },
    goalWin:'대 지역 산길에서 한군 총대장 주발을 쓰러뜨리기. 진희는 일기토로 상대하고, 흉노 기병이 나타나는 6턴째에 대열이 흩어지지 않게 하자', duels:['vcx','vfk'] }
 ];
 JH_CFG.forEach(c => {
-  c.ally = 'gog'; c.scale = 0.3; c.lv = [97, 99]; c.hard = 1.2;
+  c.ally = 'gog'; c.scale = 0.75; c.lv = [97, 99]; c.hard = 1.7;
   const b = gskBattle(c);
   const gen = b.units.filter(u => u.team === 'p' && !H[u.id]);
   const keep = new Set([...gen.filter(u => u.cls === 'inf').slice(0, 2), ...gen.filter(u => u.cls === 'arc').slice(0, 2), ...gen.filter(u => u.sp === 'km').slice(0, 1), ...gen.filter(u => u.sp === 'ac').slice(0, 1)]);
@@ -2660,7 +2660,7 @@ JH_CFG.forEach(c => {
     u.fac = rot[i % 3];
     u.name = FAC[u.fac] + ' ' + (u.sp === 'ac' ? '궁기병' : nmOf[u.cls] || '병사');
   });
-  b.nation = 'sg'; b.side.p = '세 나라 천계군';
+  b.nation = 'sg'; b.side.p = '세 나라 천계군'; b.addCap = 14;
   b.goalLose = '주인공이 쓰러지거나, 세 나라 천계군이 전멸하거나, ' + c.limit + '턴이 지나면 패배';
   BATTLES[c.id] = b;
 });
@@ -5332,14 +5332,14 @@ function prepareUnits(units) {
   extra.forEach((u, i) => { const p = cand[i] || { x: anchor.x, y: anchor.y }; u.x = p.x; u.y = p.y; });
   units.push(...extra);
   // 동료가 늘수록 적 증원이 늘어난다: 전투별 scale × 동료 수
-  const nComp = extra.length - 1, nAdd = Math.min(6, Math.round((BATTLE.scale || 0) * nComp));
+  const nComp = extra.length - 1, nAdd = Math.min(BATTLE.addCap || 6, Math.round((BATTLE.scale || 0) * nComp));
   if (nAdd > 0) {
     const srcs = units.filter(u => u.team === 'e' && !u.res && !u.amb && !H[u.id] && !u.leader && u.cls !== 'nav');
     const order = ['inf', 'cav', 'arc'];
     for (let i = 0; i < nAdd; i++) {
       const pool = srcs.filter(u => u.cls === order[i % 3]), src = (pool.length ? pool : srcs)[i % Math.max(1, (pool.length ? pool : srcs).length)];
       if (!src) break;
-      units.push({ ...src, id: 'z' + i, res: true, at: 2 + (i % 4), wave: undefined, hold: false, holdUntil: 0, dest: undefined, destLose: undefined, msg: '적의 증원이 도착했다!' });
+      units.push({ ...src, id: 'z' + i, res: true, at: 2 + (i % (BATTLE.addCap ? 7 : 4)), wave: undefined, hold: false, holdUntil: 0, dest: undefined, destLose: undefined, msg: '적의 증원이 도착했다!' });
     }
   }
   units.forEach((u, i) => {
