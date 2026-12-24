@@ -259,5 +259,5 @@ for (const c of BGSK_CFG) {
 })();
 
 /* ---- 초상화 이미지 대체: PIMG에 등록된 장수는 assets/portraits/{id}.webp(실사풍)를 쓰고, 없으면 기본 svg를 쓴다 ---- */
-const PIMG = {};
+const PIMG = { gwt:'webp' };
 const pSrc = id => `assets/portraits/${id}.${PIMG[id] || 'svg'}`;
