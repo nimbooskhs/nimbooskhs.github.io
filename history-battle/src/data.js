@@ -44,7 +44,7 @@ const H = {
   lig: { name:'유인궤', ch:'궤', fac:'tang', cls:'sag', st:[88,60,90,60,75], kind:'guard' },
   sis: { name:'손인사', ch:'사', fac:'tang', cls:'nav', st:[80,74,70,66,70] },
   lwn: { name:'유인원', ch:'원', fac:'tang', cls:'nav', st:[72,60,72,55,60] },
-  sir: { name:'설인귀', ch:'귀', fac:'tang', cls:'nav', st:[86,95,60,80,50], kind:'valor' },
+  sir: { name:'설인귀', ch:'귀', fac:'tang', cls:'cav', sp:'bk', st:[86,95,60,80,50], kind:'valor' },
   by:  { name:'부여풍', ch:'풍', fac:'bur', cls:'inf', st:[60,55,45,55,20] },
   jss: { name:'지수신', ch:'신', fac:'bur', cls:'arc', st:[74,72,60,60,50] },
   abe: { name:'아베노히라부', ch:'아', fac:'wa', cls:'nav', st:[70,68,50,60,35] },
