@@ -101,6 +101,19 @@ function gskBattle(c) {
     map: map.slice(), mode: 'leader', limit: c.limit || 18, goalWin: c.goalWin, goalLose: '주인공이 쓰러지거나, ' + (af === 'bae' ? '백제' : af === 'sil' ? '신라' : '고구려') + ' 천계군이 전멸하거나, ' + (c.limit || 18) + '턴이 지나면 패배', units };
 }
 
+Object.assign(H, {
+  // 촉(고구려편 삼국시대 전투에서 먼저 쓰이므로 여기에 정의)
+  qyb: { name:'유비', ch:'비', fac:'shu', cls:'cav', sp:'dj', st:[88,80,82,68,85], kind:'virtue' },
+  qzg: { name:'제갈량', ch:'량', fac:'shu', cls:'sag', sp:'ms', st:[96,38,100,66,80], kind:'scheme' },
+  qgw: { name:'관우', ch:'우', fac:'shu', cls:'cav', sp:'yj', st:[90,98,76,70,70], kind:'valor' },
+  qjv: { name:'장비', ch:'비', fac:'shu', cls:'cav', sp:'dg', st:[78,98,40,66,55], kind:'grit' },
+  qjw: { name:'조운', ch:'운', fac:'shu', cls:'cav', sp:'pg', st:[86,94,74,84,75], kind:'valor' },
+  qmc: { name:'마초', ch:'초', fac:'shu', cls:'cav', sp:'dg', st:[82,94,50,80,60], kind:'valor' },
+  qhc: { name:'황충', ch:'충', fac:'shu', cls:'arc', sp:'my', st:[80,90,56,62,60], kind:'archer' },
+  qwn: { name:'위연', ch:'연', fac:'shu', cls:'cav', sp:'cg', st:[82,88,58,70,50], kind:'ambush' },
+  qbt: { name:'방통', ch:'통', fac:'shu', cls:'sag', sp:'ms', st:[78,38,96,56,60], kind:'scheme' },
+  qbj: { name:'법정', ch:'법', fac:'shu', cls:'sag', sp:'cm', st:[74,40,92,54,60], kind:'scheme' }
+});
 const GSK_CFG = [
  { id:'gsk_nbj2', title:'육진의 난 · 북위', year:'523년 (천계)', sideE:'북위', fac:'bw', map:'field', leader:'xwgn', heroes:[['xpbl','front'],['xydy','flank'],['xwyg','front']],
    mix:{ jj:3, inf:4, cg:4, ac:2, arc:3, nb:2, ds:2 }, res:{ at:5, mix:{ inf:3, cg:2, arc:2 }, msg:'북쪽 변경에서 반란군과 북위의 기병이 한꺼번에 몰려왔다!' },
@@ -120,15 +133,15 @@ const GSK_CFG = [
  { id:'gsk_jin1', title:'장강 도하 · 서진', year:'279년 (천계)', sideE:'서진', fac:'jn', map:'river', leader:'xsmy', heroes:[['xdye','back'],['xwjn','front']],
    mix:{ jj:4, inf:2, cav:2, arc:4, nb:4, ds:1 }, res:{ at:5, mix:{ inf:3, arc:2, nb:2 }, msg:'서진의 후속 부대가 강나루에 도착했다!' },
    goalWin:'서진의 무제 사마염을 쓰러뜨리기. 강노의 사정에서 벗어나 여울목을 장악하자', duels:['xwjn'] },
- { id:'gsk_wei3', title:'사곡 전투 · 위', year:'219년 (천계)', sideE:'위', fac:'wei', map:'pass', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xjh','flank'],['xjhg','front']],
-   mix:{ jj:3, inf:3, nb:5, arc:3, cg:2, ms:2, ds:1 }, res:{ at:6, mix:{ jj:2, nb:2, arc:2 }, msg:'한중의 위군 후속 부대가 산길로 내려왔다!' },
-   goalWin:'산길 위의 요새를 넘어 위의 조조를 쓰러뜨리기. 좁은 길목의 쇠뇌를 조심하자', duels:['xjh','xjhg'] },
- { id:'gsk_wei2', title:'적벽 전투 · 위', year:'208년 (천계)', sideE:'위', fac:'wei', map:'river', leader:'xjjo', heroes:[['xjin','front'],['xsh','flank'],['xhhd','flank'],['xzl','flank']],
-   mix:{ inf:4, jj:2, nb:4, arc:3, cg:3, ms:2, ds:1 }, res:{ at:5, mix:{ inf:3, nb:2, arc:2 }, msg:'조조의 후방 부대가 강가에 도착했다!' },
-   goalWin:'위의 조조를 쓰러뜨리기. 후방을 지키던 조인도 나와 있으니 서두르지 말고 여울목을 막자', duels:['xjin','xzl'] },
- { id:'gsk_wei1', title:'관도 전투 · 위', year:'200년 (천계)', sideE:'위', fac:'wei', map:'field', leader:'xjjo', heroes:[['xhhd','flank'],['xsh','front'],['xhj','front'],['xzl','flank']], names:{ cj:'벽력거' },
-   mix:{ inf:4, cj:3, nb:4, arc:3, cg:3, ms:2 }, res:{ at:5, mix:{ inf:2, cg:2, nb:2 }, msg:'조조의 후속 부대가 들판 저편에 모습을 드러냈다!' },
-   goalWin:'위의 조조를 쓰러뜨리기. 벽력거와 쇠뇌의 대열은 이동한 턴에는 쏘지 못하는 쇠뇌를 노려 가까이 붙자', duels:['xhhd','xhj'] },
+ { id:'gsk_wei3', title:'이릉대전 · 촉', year:'222년 (천계)', sideE:'촉', fac:'shu', map:'field', leader:'qyb', heroes:[['qjv','front'],['qmc','flank'],['qhc','back'],['qjw','flank']],
+   mix:{ inf:4, jj:2, arc:3, nb:3, cav:3 }, res:{ at:5, mix:{ inf:3, cav:2, arc:2 }, msg:'촉의 후속 부대가 영채에서 달려왔다!' },
+   goalWin:'이릉에서 촉의 유비를 쓰러뜨리기. 수풀 가까이 진을 친 촉군을 불로 흔들고 숲에서 먼저 끌어내자', duels:['qjv','qmc'], limit:20 },
+ { id:'gsk_wei2', title:'정군산 전투 · 촉', year:'219년 (천계)', sideE:'촉', fac:'shu', map:'pass', leader:'qyb', heroes:[['qhc','front'],['qbj','back'],['qbt','back'],['qwn','flank']],
+   mix:{ inf:4, jj:2, arc:4, nb:3, cav:2, ds:1 }, res:{ at:5, mix:{ inf:3, arc:2, cav:2 }, msg:'촉의 군이 산 위에서 일제히 내려왔다!' },
+   goalWin:'정군산에서 촉의 유비를 쓰러뜨리기. 산 위의 궁병이 위에서 쏘니 군사부터 끊고 황충의 화살을 피해 돌아 들어가자', duels:['qhc','qwn'] },
+ { id:'gsk_wei1', title:'적벽대전 · 촉', year:'208년 (천계)', sideE:'촉', fac:'shu', map:'river', leader:'qyb', heroes:[['qzg','back'],['qgw','flank'],['qjv','front'],['qjw','flank']],
+   mix:{ inf:4, jj:2, arc:3, nb:2, cav:3, ds:2 }, res:{ at:5, mix:{ inf:3, arc:2, cav:2 }, msg:'촉의 수군이 강가에 상륙했다!' },
+   goalWin:'적벽 강가에서 촉의 유비를 쓰러뜨리기. 제갈량의 방술과 관우의 기병이 한꺼번에 올 수 있으니 도사를 먼저 제압하자', duels:['qgw','qjw'] },
  { id:'gsk_hh2', title:'장안 점대 · 왕망', year:'서기 23년 (천계)', sideE:'신·후한', fac:'wm', map:'changan', leader:'xwmg', heroes:[['xlsu','flank'],['xwy','front'],['xwsh','front']],
    mix:{ jj:3, jjo:4, inf:4, cav:2, arc:3, nb:3, ds:3 }, res:{ at:6, mix:{ inf:3, nb:2, arc:2 }, msg:'신의 마지막 친위대가 궁성 문밖에 도착했다!' },
    goalWin:'장안성 점대에 오른 신의 왕망을 쓰러뜨리기. 도사의 방술이 많으니 군사들을 한 곳에 몰지 말자', duels:['xwy','xwsh'] },

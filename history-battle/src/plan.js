@@ -14,7 +14,6 @@
   addDuel('bae_pyeongyang', 'ggw', ['gg'], ['고구려의 고국원왕이다! 백제의 태자가 덤비는가!', '허… 젊은 장수의 창이 매섭구나.', '고구려의 기세를 보여 주마!']);
   addDuel('sil_gibolpo', 'sir', ['sd'], ['당의 설인귀다. 신라의 장수여, 덤벼라!', '신라에도 이런 장수가…', '백포 장군의 창을 받아라!']);
   addDuel('bae_wirye', 'mjh', ['ojo'], ['말갈의 대추장이다! 위례성을 짓밟아 주마!', '크윽… 물러난다!', '말갈의 말발굽을 막을 수 없다!']);
-  if (B.bgsk_wu1) { B.bgsk_wu1.triggers = (B.bgsk_wu1.triggers || []).filter(t => t.b !== 'zhg2'); addDuel('bgsk_wu1', 'zts', null, ['동래의 태사자다! 호국의 혼이여, 승부를 내자!', '이런 용사가 시간을 넘어오다니…', '의리를 걸고 싸운다!']); }
   // 한 전투의 일기토는 최대 2회
   for (const b of Object.values(B)) { let n = 0; b.triggers = (b.triggers || []).filter(t => t.type !== 'duel' || ++n <= 2); }
   // 2) 결과 유형: 총대장이 아닌 장수는 퇴각, 총대장은 부족 전투(초기 정벌)만 퇴각(=전투 종료), 나머지는 병력 감소+혼란

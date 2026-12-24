@@ -291,7 +291,7 @@
     const kind = u.kind ? KIND[u.kind] : null;
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
-    const portrait = u.pc ? `<img class="p" src="assets/portraits/pc${u.look}.svg" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="${pSrc(u.id)}" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
+    const portrait = u.pc ? `<img class="p" src="${looksSrc(u.look)}" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="${pSrc(u.id)}" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
     return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><i class="cls">${c.n}${u.sp && SPEC[u.sp] && SPEC[u.sp].base ? ' · ' + CLS[SPEC[u.sp].base].n + '계열' : ''}</i><b>${(() => { const f = fullName(u), m = f.match(/^(.+?)(\(.+\))$/); return m ? m[1] + '<span class="ttl">' + m[2] + '</span>' : f; })()}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${u.lv ? 'Lv ' + u.lv + (u.xp !== undefined && u.team === 'p' ? ' (' + u.xp + '/' + xpNeed(u.lv) + ')' : '') + ' · ' : ''}${FAC[u.fac]}${kind ? ' · ' + kind.n : ''}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${effSt(u)[0]}</dd></div><div><dt>무력</dt><dd>${effSt(u)[1]}</dd></div><div><dt>지력</dt><dd>${effSt(u)[2]}</dd></div><div><dt>민첩</dt><dd>${effSt(u)[3]}</dd></div><div><dt>행운</dt><dd>${effSt(u)[4]}</dd></div></dl>
@@ -624,7 +624,8 @@
     menuItems = o.items; menuPick = o.pick; menuBack = o.back;
     $('mGrid').innerHTML = cardsHtml(o.items);
   }
-  const looksSrc = n => `assets/portraits/pc${n}.svg`;
+  const PCIMG = { 15: 'webp' };
+  const looksSrc = n => `assets/portraits/pc${n}.${PCIMG[n] || 'svg'}`;
     function showStart() {
     view('vStart');
     const any = [1, 2, 3].some(i => readSlot(i));
