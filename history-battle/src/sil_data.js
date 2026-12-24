@@ -161,34 +161,34 @@ const SIL_CFG = [
  // ---- 선덕여왕·김유신·김춘추 ----
  { id:'sil_nangbi', title:'낭비성 전투', year:'629년', sideE:'고구려', fac:'gog', map:'city', hero:'ys', hero_n:'김유신', allies:['ksh','kyc','bnj'], pspec:['inf','jj','신라 중장보병'],
    leader:'glj', heroes:[], mix:{ jj:3, jjo:2, inf:3, arc:3, nb:2, cav:2 }, res:{ at:6, mix:{ inf:2, arc:2, km:2 }, msg:'고구려의 구원군이 성 밖으로 달려왔다!' },
-   goalWin:'낭비성을 깨고 고구려 성주를 쓰러뜨리기. 비령자의 결사대가 성문을 뚫을 때 김유신이 뒤를 이어 들어서자', duels:['glj'], join:['ys'] },
- { id:'sil_okmun', title:'옥문곡 전투', year:'636년', sideE:'백제', fac:'bae', map:'pass', hero:'sdk', hero_n:'선덕여왕', allies:['alc','ptn'], pspec:['inf','jj','신라 중장보병'],
+   goalWin:'낭비성을 깨고 고구려 성주를 쓰러뜨리기. 비령자의 결사대가 성문을 뚫을 때 김유신이 뒤를 이어 들어서자', duels:['glj'] },
+ { id:'sil_okmun', title:'옥문곡 전투', year:'636년', sideE:'백제', fac:'bae', map:'pass', hero:'sdk', hero_n:'선덕여왕', allies:['alc','ptn','ys'], pspec:['inf','jj','신라 중장보병'],
    leader:'uso', heroes:[], mix:{ inf:4, jj:1, arc:3, cav:3, pg:2 }, res:{ at:5, mix:{ inf:2, cav:2 }, msg:'백제의 후속 부대가 골짜기로 내려왔다!' },
    goalWin:'옥문곡에서 백제 우소를 쓰러뜨리기. 지기삼사로 적의 움직임을 읽고 골짜기 숲의 복병으로 허리를 끊자', duels:[], ambP:['inf',3] },
  { id:'sil_daeyaseol', title:'대야성 설욕전', year:'642~648년', sideE:'백제', fac:'bae', map:'city', hero:'kcc', hero_n:'김춘추', allies:['ys','hs'], pspec:['inf','jj','신라 중장보병'],
    leader:'uj', heroes:[['yc','front']], mix:{ jj:3, jjo:2, inf:3, arc:3, nb:3, cav:2 }, res:{ at:6, mix:{ inf:2, arc:2, cav:2 }, msg:'백제의 구원군이 성 밖으로 몰려왔다!' },
-   goalWin:'백제의 의직을 쓰러뜨려 대야성의 한을 풀기. 김춘추의 인덕이 아군을 이끄니 김유신과 함께 성문을 열자', duels:['yc'], join:['kcc'] },
- { id:'sil_bidam', title:'비담의 난 · 월성 공방', year:'647년', sideE:'비담군', fac:'bd', map:'city', hero:'sdk', hero_n:'선덕여왕', allies:['ys','alc'], pspec:['inf','jj','신라 중장보병'],
+   goalWin:'백제의 의직을 쓰러뜨려 대야성의 한을 풀기. 김춘추의 인덕이 아군을 이끄니 김유신과 함께 성문을 열자', duels:['yc'] },
+ { id:'sil_bidam', title:'비담의 난 · 월성 공방', year:'647년', sideE:'비담군', fac:'bd', map:'city', hero:'sdk', hero_n:'선덕여왕', allies:['ys','alc','kcc'], pspec:['inf','jj','신라 중장보병'],
    leader:'bdm', heroes:[['yjg','front']], mix:{ jj:2, jjo:2, inf:4, arc:3, cav:3, nb:1 }, res:{ at:6, mix:{ inf:3, cav:2, arc:2 }, msg:'월성 밖의 반란군이 성문 앞으로 몰려왔다!' },
    goalWin:'반란군의 수괴 비담을 쓰러뜨려 월성을 지키기. 선덕여왕이 쓰러지면 끝이니 김유신·알천과 함께 성문 안에서 버티자', duels:['yjg'], join:['sdk'], limit:18 },
- { id:'sil_hws', existing:true, join:[] },
+ { id:'sil_hws', existing:true, join:[], extra:[['kcc',6,10]] },
  // ---- 문무왕: 삼국통일 ----
- { id:'sil_sabi', title:'사비성 함락', year:'660년', sideE:'백제', fac:'bae', map:'river', hero:'mmw', hero_n:'문무왕', allies:['ys','hs'], pspec:['inf','jj','신라 중장보병'],
+ { id:'sil_sabi', title:'사비성 함락', year:'660년', sideE:'백제', fac:'bae', map:'river', hero:'mmw', hero_n:'문무왕', allies:['ys','kcc','hs'], pspec:['inf','jj','신라 중장보병'],
    leader:'ejw', heroes:[['stk','front'],['hsd','back']], mix:{ jj:3, inf:3, cav:3, arc:3, nb:2, pg:2 }, res:{ at:5, mix:{ inf:3, arc:2, cav:1 }, msg:'웅진 방면의 백제군이 강 건너에서 달려왔다!' },
-   goalWin:'사비성 앞 강가에서 의자왕을 쓰러뜨리기. 호국대룡의 방어 기세가 3칸 안 아군을 지켜 주니 강을 건너는 적을 한 부대씩 꺾자', duels:['stk'] },
- { id:'sil_pyeongyang', title:'평양성 전투 · 신라', year:'668년', sideE:'고구려', fac:'gog', map:'city', hero:'mmw', hero_n:'문무왕', allies:['kim','hs','ljk'], pspec:['inf','jj','신라 중장보병'],
+   goalWin:'사비성 앞 강가에서 의자왕을 쓰러뜨리기. 호국대룡의 방어 기세가 3칸 안 아군을 지켜 주니 강을 건너는 적을 한 부대씩 꺾자', duels:['stk'], join:['kcc'] },
+ { id:'sil_pyeongyang', title:'평양성 전투 · 신라', year:'668년', sideE:'고구려', fac:'gog', map:'city', hero:'mmw', hero_n:'문무왕', allies:['ys','kim','hs','ljk'], pspec:['inf','jj','신라 중장보병'],
    leader:'nk', heroes:[], mix:{ jj:3, jjo:3, inf:3, arc:3, nb:3, cav:2 }, res:{ at:6, mix:{ inf:3, arc:2, km:2 }, msg:'고구려의 마지막 군사가 성문 앞으로 몰려왔다!' },
    goalWin:'평양성을 깨고 연남건을 쓰러뜨리기. 이적의 당군과 함께 성문과 성루를 나누어 치자', duels:[], limit:18 },
- { id:'sil_maeso', title:'매소성 전투', year:'675년', sideE:'당', fac:'tang', map:'field', hero:'mmw', hero_n:'문무왕', allies:['kwj','sou'], pspec:['inf','jj','신라 중장보병'],
+ { id:'sil_maeso', title:'매소성 전투', year:'675년', sideE:'당', fac:'tang', map:'field', hero:'mmw', hero_n:'문무왕', allies:['ys','kwj','sou'], pspec:['inf','jj','신라 중장보병'],
    leader:'lgh', heroes:[], mix:{ inf:4, jj:2, cav:4, ac:2, arc:3, nb:2 }, res:{ at:4, mix:{ inf:3, cav:3, arc:2 }, msg:'당의 보급대와 후속 대군이 들판으로 쏟아져 나왔다!' },
    goalWin:'매소성에서 당의 이근행을 쓰러뜨리기. 당군은 보급이 길어 후속 부대가 늘어서니 먼저 총대장을 노리자', duels:[], ambP:['arc',2] },
- { id:'sil_gibolpo', existing:true, join:['mmw'] }
+ { id:'sil_gibolpo', existing:true, join:['ys','mmw'], extra:[['ys',1,4],['mmw',1,8]] }
 ];
 SIL_CFG.forEach((c, i) => {
   if (c.id.startsWith('djw_')) { BATTLES[c.id] = silBattle(c); return; }
   const k = i - 3;   // 동천왕 3전 다음부터 신라 15전
   const lo = Math.min(91, 79 + Math.round(k * 0.9));
   c.lv = [lo, lo + 8]; c.scale = 0.4; c.hard = +(0.98 + k * 0.006).toFixed(3);
-  if (c.existing) { Object.assign(BATTLES[c.id], { nation: 'sg', lvRange: c.lv, scale: c.id === 'sil_hws' ? 0.2 : 0.3, hard: 1.0, join: c.join.length ? c.join : undefined }); if (!c.join.length) delete BATTLES[c.id].join; return; }
+  if (c.existing) { Object.assign(BATTLES[c.id], { nation: 'sg', lvRange: c.lv, scale: c.id === 'sil_hws' ? 0.2 : 0.3, hard: 1.0, join: c.join.length ? c.join : undefined }); if (!c.join.length) delete BATTLES[c.id].join; for (const [id, x, y] of c.extra || []) BATTLES[c.id].units.push(hr('p', id, x, y)); return; }
   BATTLES[c.id] = silBattle(c);
 });
