@@ -61,8 +61,8 @@ function gskBattle(c) {
   used.add(M.L.join(','));
   // 아군
   const af = c.ally || 'gog', pr = M.P, pc = [['inf','e'],['inf','e'],['inf','n'],['inf','n'],['arc','e'],['arc','e'],['arc','n'],['arc','n'],['cav','e'],['cav','e']];
-  for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(af === 'bae' && cl === 'cav' ? tr('p', 'bae', 'cav', x, y, q, { sp: 'ss', nm: '백제 수사' }) : P(af, cl, x, y, q)); }
-  for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(af === 'bae' ? tr('p', 'bae', 'cav', x, y, 'e', { sp: 'ss', nm: '백제 수사' }) : KM(x, y)); }
+  for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(af !== 'gog' && cl === 'cav' ? tr('p', af, 'cav', x, y, q, af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : P(af, cl, x, y, q)); }
+  for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(af !== 'gog' ? tr('p', af, 'cav', x, y, 'e', af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : KM(x, y)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(AP(af, x, y, 'e')); }
   // 적 장수
   const rowsOf = g => ({ front: M.fr, mid: M.md, back: M.bk, flank: M.fl, out: M.out }[g] || M.fr);
@@ -97,8 +97,8 @@ function gskBattle(c) {
     mkUnits(c.res.mix, rf, null, c.res);
     for (const id of c.res.heroes || []) { const [x, y] = take(M.res, GEO); units.push(hr('e', id, x, y, RES(c.res.at, 2, c.res.msg))); }
   }
-  return { id: c.id, nation: 'gsk', title: c.title, year: c.year, side: { p: af === 'bae' ? '백제 천계군' : '고구려 천계군', e: c.sideE }, time: 'day', lvRange: c.lv, scale: c.scale || 0.6, hard: c.hard,
-    map: map.slice(), mode: 'leader', limit: c.limit || 18, goalWin: c.goalWin, goalLose: '주인공이 쓰러지거나, ' + (af === 'bae' ? '백제' : '고구려') + ' 천계군이 전멸하거나, ' + (c.limit || 18) + '턴이 지나면 패배', units };
+  return { id: c.id, nation: 'gsk', title: c.title, year: c.year, side: { p: af === 'bae' ? '백제 천계군' : af === 'sil' ? '신라 천계군' : '고구려 천계군', e: c.sideE }, time: 'day', lvRange: c.lv, scale: c.scale || 0.6, hard: c.hard,
+    map: map.slice(), mode: 'leader', limit: c.limit || 18, goalWin: c.goalWin, goalLose: '주인공이 쓰러지거나, ' + (af === 'bae' ? '백제' : af === 'sil' ? '신라' : '고구려') + ' 천계군이 전멸하거나, ' + (c.limit || 18) + '턴이 지나면 패배', units };
 }
 
 const GSK_CFG = [
