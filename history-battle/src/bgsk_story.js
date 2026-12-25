@@ -264,4 +264,29 @@ let GROWFN = null;
 const PIMG = { gwt:'webp', jm:'webp', djw:'webp', ejm:'webp', asj:'webp', ykm:'webp', gch:'webp' };
 const PURI = (n, ext) => { if (ext === 'webp') return `assets/portraits/${n}.webp`; const S = window.PSVG && window.PSVG[n]; return S ? (PURI.c[n] || (PURI.c[n] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S))) : `assets/portraits/${n}.svg`; };
 PURI.c = {};
-const pSrc = id => PURI(id, PIMG[id]);
+/* ---- 국가 상징: 실사풍 초상 왼쪽 위에 로고처럼 코드로 얹는다(고구려 삼족오 · 백제 봉황 · 신라 금관) ---- */
+const PEMB = {
+  gog: '<circle cx="32" cy="32" r="29" fill="#6e1414" stroke="#e8c26a" stroke-width="3"/><g fill="#14100c" stroke="#e8c26a" stroke-width="1.4" stroke-linejoin="round"><path d="M32 17c4 0 6 3 6 6 0 2-1 3-2 4l9-5c3-1 6 0 6 0-3 3-8 6-12 8 1 3 1 6 0 9H25c-1-3-1-6 0-9-4-2-9-5-12-8 0 0 3-1 6 0l9 5c-1-1-2-2-2-4 0-3 2-6 6-6z"/><path d="M32 12l3 6-3-1-3 1z"/></g><g stroke="#e8c26a" stroke-width="2" stroke-linecap="round" fill="none"><path d="M27 40v8M32 40v10M37 40v8M24 51l3-3 3 3M29 52l3-2 3 2M34 51l3-3 3 3"/></g>',
+  bae: '<circle cx="32" cy="32" r="29" fill="#3b1c4a" stroke="#e8c26a" stroke-width="3"/><g fill="#e8c26a" stroke="#1b1020" stroke-width=".8" stroke-linejoin="round"><path d="M34 13c-4-1-8 2-8 6 0 3 2 5 5 6-4 2-8 6-8 12 0 4 2 8 6 10-3-3-3-7 0-10 2-2 5-3 8-3 5 0 8 3 8 7 0 3-2 6-5 7 5 0 10-4 10-10 0-7-6-12-12-13 3-1 5-3 5-6 0-3-2-5-5-6z"/><path d="M26 44c-3 3-5 6-6 10 4-2 8-5 10-9zM32 47c-1 4-1 7 1 10 2-3 3-6 3-10zM38 46c2 3 5 6 9 7-1-4-3-7-6-9z"/></g><circle cx="31" cy="19" r="1.3" fill="#1b1020"/>',
+  sil: '<circle cx="32" cy="32" r="29" fill="#1d3a2c" stroke="#e8c26a" stroke-width="3"/><g fill="#e8c26a" stroke="#14221a" stroke-width=".8" stroke-linejoin="round"><rect x="14" y="43" width="36" height="6" rx="1"/><path d="M32 12l2 4h-4zM32 14v29M31 14h2v29h-2z"/><path d="M20 24l2 4h-4zM21 26v17h2V28l5 3v-3l-5-3v-2z"/><path d="M44 24l2 4h-4zM43 26v17h-2V28l-5 3v-3l5-3v-2z"/></g><g fill="#7ad0b0"><circle cx="32" cy="46" r="1.8"/><circle cx="22" cy="46" r="1.4"/><circle cx="42" cy="46" r="1.4"/></g>'
+};
+const PCOMP = {};
+const pSrc = id => PCOMP[id] || PURI(id, PIMG[id]);
+function buildPortraitEmblems() {
+  const emb = {};
+  for (const k in PEMB) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + PEMB[k] + '</svg>'); emb[k] = im; }
+  for (const id in PIMG) {
+    const h = H[id]; if (!h || !emb[h.fac]) continue;
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+        x.drawImage(im, 0, 0, 256, 256);
+        const e = emb[h.fac]; const draw = () => { x.globalAlpha = .96; x.drawImage(e, 10, 10, 50, 50); x.globalAlpha = 1; PCOMP[id] = c.toDataURL('image/webp', .9); };
+        if (e.complete) draw(); else e.onload = draw;
+      } catch (err) { /* 합성이 안 되면 원본 초상을 그대로 쓴다 */ }
+    };
+    im.src = PURI(id, PIMG[id]);
+  }
+}
+if (typeof Image !== "undefined" && typeof document !== "undefined") buildPortraitEmblems();

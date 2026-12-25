@@ -909,7 +909,7 @@
     S.busy = false; S.phase = 'player'; S.mode = 'idle'; updateSub(); render();
   }
 
-  window.__g = {
+  window.__g = { pSrc,
     get S() { return S; }, get MAP() { return MAP; }, get BATTLE() { return BATTLE; }, BATTLES, NATIONS, STORY, H, FAC,
     loadBattle, playDuel, spawnReserves, healAt, applySpell, revealCheck, SPELLS, CLS, TERR, onCell, reach, targetsFrom, spellTargets, spellBonus, openSpell, pickSpell, waitSel, cancel, endPlayerTurn, damage,
     get SAVE() { return SAVE; }, get GAME() { return GAME; }, setGame, enterGame, showCreate, openSlots, showCamp, prepareUnits, gainExp, commitWin, showNation, showBrief, startBattle, showTitle
