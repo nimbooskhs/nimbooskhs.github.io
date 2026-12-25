@@ -283,7 +283,7 @@
   function tok(u) {
     const r = u.hp / u.maxHp;
     const cls = ['tok', u.team, u.ch ? 'hero' : '', u.leader && u.ch ? 'ldr' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : '', (MAP[u.y] && MAP[u.y][u.x] === 'F') ? 'infor' : '', (pxOn() && !u.pc && (pxKind(u) || '')) ? 'k-' + (u.id && H[u.id] && u.sp === 'gs' ? 'cb' : pxKind(u)) : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="chip">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : u.wk > 0 ? '<i class="hidtag">약화</i>' : u.shd > 0 ? '<i class="hidtag">둔갑</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="ech">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : u.wk > 0 ? '<i class="hidtag">약화</i>' : u.shd > 0 ? '<i class="hidtag">둔갑</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';
@@ -602,7 +602,7 @@
   const isOpen = (nat, i) => i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
 
   /* ---------- 화면 ---------- */
-  const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vMenu', 'vNation', 'vBattle'];
+  const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vEra', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
   const ERAS = [
     { id: 'sg', glyph: '三', name: '삼국시대', desc: '고구려에서 시작해 천계로 이어집니다', nation: 'sg', color: '#d8b25a' },
@@ -628,20 +628,31 @@
     const any = [1, 2, 3].some(i => readSlot(i));
     $('stLoad').disabled = !any;
   }
+  function contInfo() {
+    const n = NATIONS.find(x => x.id === 'sg'), i = n.battles.findIndex(b => !SAVE.cleared[b]);
+    if (i < 0) return { id: null, sub: '삼국시대편을 모두 마쳤습니다 · 전투 다시 보기' };
+    const b = BATTLES[n.battles[i]];
+    return { id: n.battles[i], sub: (i === 0 ? '첫 전투 · ' : '다음 전투 · ') + b.title };
+  }
   function showTitle() {
     view('vTitle');
-    $('rGrid').innerHTML = cardsHtml(eraItems());
     const g = SAVE, n = Object.keys(g.cleared).filter(k => g.cleared[k]).length;
     $('homeCard').innerHTML = `<img class="hav" src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>Lv ${g.pc.lv}</em><small>동료 ${Object.keys(g.party).length}명 · 클리어 ${n}전투${g.slot ? ' · 슬롯 ' + g.slot : ' · (저장 안 됨)'}</small></div>`;
+    $('tContSub').textContent = contInfo().sub;
+  }
+  const eraReady = ERAS.filter(e => e.nation), eraSoon = ERAS.filter(e => !e.nation);
+  function showEra() {
+    view('vEra');
+    $('rGrid').innerHTML = cardsHtml(eraItems());
+    $('soonRow').innerHTML = '<span class="soonlab">준비 중인 시대</span>' + eraSoon.map(e => `<span class="soonchip" title="${e.desc || ''}"><i>${e.glyph}</i>${e.name.replace('시대', '')}</span>`).join('');
   }
   function eraItems() {
-    return ERAS.map(e => {
-      if (!e.nation) return { glyph: e.glyph, name: e.name, desc: e.desc || '', ready: false, color: e.color };
+    return eraReady.map(e => {
       const n = NATIONS.find(x => x.id === e.nation);
       return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
     });
   }
-  const showKorea = showTitle;
+  const showKorea = showEra;
   let curNation = null;
   async function showNation(id, withIntro) {
     curNation = NATIONS.find(n => n.id === id);
@@ -702,7 +713,15 @@
   const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
   if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
   window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
-  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const e = ERAS[+b.dataset.i]; if (e && e.nation) showNation(e.nation, true); });
+  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const e = eraReady[+b.dataset.i]; if (e) showNation(e.nation, true); });
+  $('tEra').addEventListener('click', showEra);
+  $('eBack').addEventListener('click', showTitle);
+  $('tCont').addEventListener('click', async () => {
+    if (GAME && GAME.battle && BATTLES[GAME.battle.id]) { resumeBattle(); return; }
+    const c = contInfo();
+    await showNation('sg', true);
+    if (c.id) showBrief(c.id);
+  });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
