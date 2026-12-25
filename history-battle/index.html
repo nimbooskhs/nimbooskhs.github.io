@@ -518,6 +518,11 @@ html{-webkit-text-size-adjust:100%}
 .tbg i{inset:0 auto 0 50%;width:calc(100vh*.5625*1.0);min-width:380px;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .tbg::after{left:35%;right:35%}
 }
+/* 타이틀: 폰에서 명조가 가늘게 나오는 문제 → 굵은 고딕, 하단 여백 정리 */
+.heroin.tt{min-height:100vh;min-height:100dvh;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.tt h1.gt{font-family:var(--sans);font-weight:800;letter-spacing:.05em}
+.tgo b{font-family:var(--sans);font-weight:800;letter-spacing:.1em}
+.tprof{justify-content:flex-start;padding-left:16px}
 .goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}
 </style>
 </head>
