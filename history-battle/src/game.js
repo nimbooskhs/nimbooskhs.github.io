@@ -19,8 +19,18 @@ function pcUnit() {
     st: pcStats(GAME), lv: GAME.pc.lv, lv0: 1, xp: GAME.pc.xp, look: GAME.look };
 }
 // 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균
+/* 삼국시대: 장별 출전 진영 (고구려편=고구려군만, 백제편=백제군만, 신라편=신라군만, 종장=전원) */
+const CH_FILTER = false; // 나라별 출전 규칙 스위치 (천계 난이도 조정이 끝나면 true)
+const CH_NAT = { c1: 'gog', c2: 'gog', c3: 'bae', c4: 'bae', c5: 'sil', c6: 'sil' };
+function battleNat(id) {
+  try { const c = (typeof chapOf === 'function') ? chapOf(id) : null; return (CH_FILTER && c) ? (CH_NAT[c.id] || null) : null; } catch (e) { return null; }
+}
+function partyIds() {
+  const nat = (typeof BATTLE !== 'undefined' && BATTLE && BATTLE.id) ? battleNat(BATTLE.id) : null;
+  return Object.keys(GAME.party).filter(id => !nat || (H[id] && H[id].fac === nat));
+}
 function partyAvgLv() {
-  const lvs = [GAME.pc.lv, ...Object.values(GAME.party).map(p => p.lv)];
+  const lvs = [GAME.pc.lv, ...partyIds().map(id => GAME.party[id].lv)];
   return Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length);
 }
 const clampLv = (v, lo = 1, hi = LV_MAX) => Math.max(lo, Math.min(hi, v));
@@ -30,7 +40,9 @@ function prepareUnits(units) {
   const avg = partyAvgLv(), [lo, hi] = BATTLE.lvRange || [1, 99];
   const taken = new Set(units.filter(u => u.team === 'p').map(u => u.id));
   const extra = [pcUnit()];
-  for (const id of Object.keys(GAME.party)) if (H[id] && !taken.has(id)) extra.push({ id, ...H[id], team: 'p', lv0: 20, lv: GAME.party[id].lv, xp: GAME.party[id].xp, party: true });
+  // 종장 첫 전투: 모든 동료의 레벨을 주인공(신라편 종료 시점)에 맞춰 통일
+  if (CH_FILTER && BATTLE.id === 'tot_wanggeom' && !GAME.unify7) { for (const id of Object.keys(GAME.party)) { GAME.party[id].lv = GAME.pc.lv; GAME.party[id].xp = 0; } GAME.unify7 = true; autosave(); }
+  for (const id of partyIds()) if (H[id] && !taken.has(id)) extra.push({ id, ...H[id], team: 'p', lv0: 20, lv: GAME.party[id].lv, xp: GAME.party[id].xp, party: true });
   // 시작 위치: 아군이 모인 곳 가까운 빈 칸 가운데, 적에게서 가장 먼 칸
   const base = units.filter(u => u.team === 'p' && !u.res && !u.amb);
   const foes = units.filter(u => u.team === 'e' && !u.res);
@@ -122,7 +134,7 @@ function commitWin() {
   if (first) {
     GAME.pc.bonus = GAME.pc.bonus.map((v, i) => v + CLEAR_BONUS[i]);
     const avg = partyAvgLv();
-    for (const id of BATTLE.join || []) if (H[id] && !GAME.party[id]) { GAME.party[id] = { lv: clampLv(avg + 2), xp: 0 }; joins.push(H[id].name); }
+    for (const id of BATTLE.join || []) if (H[id] && !GAME.party[id]) { GAME.party[id] = { lv: clampLv(battleNat(BATTLE.id) ? GAME.pc.lv : avg + 2), xp: 0 }; joins.push(H[id].name); }
   }
   GAME.cleared[BATTLE.id] = true; GAME.battle = null;
   autosave();
