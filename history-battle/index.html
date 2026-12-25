@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전쟁의 달인 - 삼국시대편</title>
-<meta name="claude:search" content="전쟁의 달인 삼국시대편. 호국무사를 만들어 한국사의 위인들과 함께 전투를 치르고 레벨을 올린다. 한국사 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
+<title>전쟁의 달인 - 한국편</title>
+<meta name="claude:search" content="전쟁의 달인 한국편. 호국무사를 만들어 한국사의 위인들과 함께 전투를 치르고 레벨을 올린다. 한국사 편(고구려 살수대첩 안시성 평양성, 백제 평양성 황산벌 백강, 신라 관산성 황산벌 기벌포)을 플레이할 수 있고 중국 일본 아시아 유럽은 준비 중이다. PC와 모바일에서 플레이한다.">
 <style>
 :root{--ink:#14161c;--panel:#1d2028;--line:#2c313c;--text:#ebe6d6;--dim:#a19e8c;--blue:#4a82d4;--yellow:#e0b030;--red:#d9503f;--green:#6fd08c;--serif:"Noto Serif KR","Batang",serif;--sans:"Gowun Dodum","Malgun Gothic",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
@@ -494,7 +494,7 @@ html{-webkit-text-size-adjust:100%}
   <div class="heroin">
     <div class="seal" aria-hidden="true">戰</div>
     <h1 class="gt">전쟁의 달인</h1>
-    <p class="ver">삼국시대편</p>
+    <p class="ver">한국편</p>
     <p class="lead">호국무사가 되어 한국사의 위인들과 함께 전장을 누빕니다.</p>
     <div class="stbtns">
       <button type="button" class="cta" id="stNew">새 게임</button>
@@ -545,10 +545,10 @@ html{-webkit-text-size-adjust:100%}
   <div class="heroin">
     <div class="seal" aria-hidden="true">戰</div>
     <h1 class="gt">전쟁의 달인</h1>
-    <p class="ver">삼국시대편</p>
+    <p class="ver">한국편</p>
     <div class="homecard"><div class="hcl" id="homeCard"></div>
       <div class="hcb"><button type="button" class="ghost" id="hCamp">진영 정보</button><button type="button" class="ghost" id="hSave">저장</button><button type="button" class="ghost" id="hLoad">불러오기</button></div></div>
-    <h2 class="sec">지역 선택</h2>
+    <h2 class="sec">시대 선택</h2>
     <div class="mgrid" id="rGrid"></div>
     <div class="fine">
       <button type="button" class="ghost" id="toStart">처음 화면으로</button>
@@ -7169,17 +7169,14 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   /* ---------- 화면 ---------- */
   const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
-  const REGIONS = [
-    { id: 'kr', glyph: '韓', name: '한국사', desc: '삼국시대 · 남북국 · 고려 · 조선', ready: true, color: '#d8b25a' },
-    { id: 'ea', glyph: '東', name: '동아시아', desc: '중국 · 일본 (준비 중)', ready: false },
-    { id: 'as', glyph: '亞', name: '아시아', desc: '추후 세분화', ready: false },
-    { id: 'eu', glyph: '歐', name: '유럽', desc: '추후 세분화', ready: false }
-  ];
   const ERAS = [
     { id: 'sg', glyph: '三', name: '삼국시대', desc: '고구려에서 시작해 천계로 이어집니다', nation: 'sg', color: '#d8b25a' },
     { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
-    { id: 'gr', glyph: '高', name: '고려', color: '#8a8f9c' },
-    { id: 'js', glyph: '朝', name: '조선', color: '#8a8f9c' }
+    { id: 'hs', glyph: '後', name: '후삼국시대', desc: '후백제 · 태봉 · 신라', color: '#8a8f9c' },
+    { id: 'gr', glyph: '高', name: '고려시대', color: '#8a8f9c' },
+    { id: 'js', glyph: '朝', name: '조선시대', color: '#8a8f9c' },
+    { id: 'gd', glyph: '近', name: '근대', color: '#8a8f9c' },
+    { id: 'hd', glyph: '現', name: '현대', color: '#8a8f9c' }
   ];
   const cardsHtml = items => items.map((it, i) => `<button type="button" class="mcard ${it.ready ? '' : 'off'}" data-i="${i}" ${it.ready ? '' : 'disabled'} style="--c:${it.color || '#8a8f9c'}"><span class="gl">${it.glyph}</span><span><b>${it.name}</b>${it.desc ? `<small>${it.desc}</small>` : ''}${it.pr ? `<em class="pr">${it.pr}</em>` : ''}</span>${it.ready ? (it.badge ? `<span class="rdy">${it.badge}</span>` : '') : '<span class="soonb">준비 중</span>'}</button>`).join('');
   let menuItems = [], menuPick = null, menuBack = null;
@@ -7198,19 +7195,18 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   }
   function showTitle() {
     view('vTitle');
-    $('rGrid').innerHTML = cardsHtml(REGIONS.map(r => ({ ...r, badge: r.ready ? '플레이 가능' : '' })));
+    $('rGrid').innerHTML = cardsHtml(eraItems());
     const g = SAVE, n = Object.keys(g.cleared).filter(k => g.cleared[k]).length;
     $('homeCard').innerHTML = `<img class="hav" src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>Lv ${g.pc.lv}</em><small>동료 ${Object.keys(g.party).length}명 · 클리어 ${n}전투${g.slot ? ' · 슬롯 ' + g.slot : ' · (저장 안 됨)'}</small></div>`;
   }
-  function showKorea() {
-    showMenu({ title: '한국사', sub: '시대를 골라 그 역사 속 전투를 치릅니다.', crumb: '전쟁의 달인 › 한국사',
-      items: ERAS.map(e => {
-        if (!e.nation) return { glyph: e.glyph, name: e.name, desc: (e.desc ? e.desc + ' · ' : '') + '준비 중', ready: false, color: e.color };
-        const n = NATIONS.find(x => x.id === e.nation);
-        return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
-      }),
-      pick: (it, i) => { if (ERAS[i].nation) showNation(ERAS[i].nation, true); }, back: showTitle });
+  function eraItems() {
+    return ERAS.map(e => {
+      if (!e.nation) return { glyph: e.glyph, name: e.name, desc: e.desc || '', ready: false, color: e.color };
+      const n = NATIONS.find(x => x.id === e.nation);
+      return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
+    });
   }
+  const showKorea = showTitle;
   let curNation = null;
   async function showNation(id, withIntro) {
     curNation = NATIONS.find(n => n.id === id);
@@ -7271,7 +7267,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
   const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
   if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
   window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
-  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready && r.id === 'kr') showKorea(); });
+  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const e = ERAS[+b.dataset.i]; if (e && e.nation) showNation(e.nation, true); });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });

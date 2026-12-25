@@ -604,17 +604,14 @@
   /* ---------- 화면 ---------- */
   const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
-  const REGIONS = [
-    { id: 'kr', glyph: '韓', name: '한국사', desc: '삼국시대 · 남북국 · 고려 · 조선', ready: true, color: '#d8b25a' },
-    { id: 'ea', glyph: '東', name: '동아시아', desc: '중국 · 일본 (준비 중)', ready: false },
-    { id: 'as', glyph: '亞', name: '아시아', desc: '추후 세분화', ready: false },
-    { id: 'eu', glyph: '歐', name: '유럽', desc: '추후 세분화', ready: false }
-  ];
   const ERAS = [
     { id: 'sg', glyph: '三', name: '삼국시대', desc: '고구려에서 시작해 천계로 이어집니다', nation: 'sg', color: '#d8b25a' },
     { id: 'nb', glyph: '南', name: '남북국시대', desc: '통일신라 · 발해', color: '#8a8f9c' },
-    { id: 'gr', glyph: '高', name: '고려', color: '#8a8f9c' },
-    { id: 'js', glyph: '朝', name: '조선', color: '#8a8f9c' }
+    { id: 'hs', glyph: '後', name: '후삼국시대', desc: '후백제 · 태봉 · 신라', color: '#8a8f9c' },
+    { id: 'gr', glyph: '高', name: '고려시대', color: '#8a8f9c' },
+    { id: 'js', glyph: '朝', name: '조선시대', color: '#8a8f9c' },
+    { id: 'gd', glyph: '近', name: '근대', color: '#8a8f9c' },
+    { id: 'hd', glyph: '現', name: '현대', color: '#8a8f9c' }
   ];
   const cardsHtml = items => items.map((it, i) => `<button type="button" class="mcard ${it.ready ? '' : 'off'}" data-i="${i}" ${it.ready ? '' : 'disabled'} style="--c:${it.color || '#8a8f9c'}"><span class="gl">${it.glyph}</span><span><b>${it.name}</b>${it.desc ? `<small>${it.desc}</small>` : ''}${it.pr ? `<em class="pr">${it.pr}</em>` : ''}</span>${it.ready ? (it.badge ? `<span class="rdy">${it.badge}</span>` : '') : '<span class="soonb">준비 중</span>'}</button>`).join('');
   let menuItems = [], menuPick = null, menuBack = null;
@@ -633,19 +630,18 @@
   }
   function showTitle() {
     view('vTitle');
-    $('rGrid').innerHTML = cardsHtml(REGIONS.map(r => ({ ...r, badge: r.ready ? '플레이 가능' : '' })));
+    $('rGrid').innerHTML = cardsHtml(eraItems());
     const g = SAVE, n = Object.keys(g.cleared).filter(k => g.cleared[k]).length;
     $('homeCard').innerHTML = `<img class="hav" src="${looksSrc(g.look)}" alt=""><div><b>${g.name}</b> <em>Lv ${g.pc.lv}</em><small>동료 ${Object.keys(g.party).length}명 · 클리어 ${n}전투${g.slot ? ' · 슬롯 ' + g.slot : ' · (저장 안 됨)'}</small></div>`;
   }
-  function showKorea() {
-    showMenu({ title: '한국사', sub: '시대를 골라 그 역사 속 전투를 치릅니다.', crumb: '전쟁의 달인 › 한국사',
-      items: ERAS.map(e => {
-        if (!e.nation) return { glyph: e.glyph, name: e.name, desc: (e.desc ? e.desc + ' · ' : '') + '준비 중', ready: false, color: e.color };
-        const n = NATIONS.find(x => x.id === e.nation);
-        return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
-      }),
-      pick: (it, i) => { if (ERAS[i].nation) showNation(ERAS[i].nation, true); }, back: showTitle });
+  function eraItems() {
+    return ERAS.map(e => {
+      if (!e.nation) return { glyph: e.glyph, name: e.name, desc: e.desc || '', ready: false, color: e.color };
+      const n = NATIONS.find(x => x.id === e.nation);
+      return { glyph: e.glyph, name: e.name, desc: e.desc, ready: true, color: e.color, pr: `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}` };
+    });
   }
+  const showKorea = showTitle;
   let curNation = null;
   async function showNation(id, withIntro) {
     curNation = NATIONS.find(n => n.id === id);
@@ -706,7 +702,7 @@
   const setDockH = () => document.body.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
   if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dockEl);
   window.addEventListener('resize', () => { if (S && !S.over && !$('amenu').hidden) updateMenu(); });
-  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const r = REGIONS[+b.dataset.i]; if (r.ready && r.id === 'kr') showKorea(); });
+  $('rGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const e = ERAS[+b.dataset.i]; if (e && e.nation) showNation(e.nation, true); });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
   $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
