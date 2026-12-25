@@ -65,7 +65,7 @@ function gskBattle(c) {
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(af !== 'gog' ? tr('p', af, 'cav', x, y, 'e', af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : KM(x, y)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(AP(af, x, y, 'e')); }
   // 천계 전용 지원군(영령): 그 전투에서만 함께 싸우고, 쓰러져도 다음 전투에는 영향이 없다
-  { const NN = { gog:'고구려', bae:'백제', sil:'신라' }[af], sg = { gog:['km','개마무사'], bae:['ss','수사'], sil:['pg','화랑 질풍기병'] }[af];
+  { const NN = { gog:'고구려', bae:'백제', sil:'신라' }[af], sg = { gog:['km','개마무사'], bae:['ss','수사'], sil:['hr','화랑'] }[af];
     const back = pr.slice().reverse();
     for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GCE); units.push(tr('p', af, 'inf', x, y, 'e', { sp: 'mj', nm: NN + ' 영령 맹장', st: [94, 92, 30, 56, 45], lv0: 20, sup: true })); }
     { const [x, y] = take(pr, GEO); units.push(tr('p', af, 'cav', x, y, 'e', { sp: sg[0], nm: NN + ' 영령 ' + sg[1], st: [90, 90, 40, 64, 50], lv0: 20, sup: true })); }

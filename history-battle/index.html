@@ -1999,7 +1999,7 @@ function gskBattle(c) {
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(af !== 'gog' ? tr('p', af, 'cav', x, y, 'e', af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : KM(x, y)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(AP(af, x, y, 'e')); }
   // 천계 전용 지원군(영령): 그 전투에서만 함께 싸우고, 쓰러져도 다음 전투에는 영향이 없다
-  { const NN = { gog:'고구려', bae:'백제', sil:'신라' }[af], sg = { gog:['km','개마무사'], bae:['ss','수사'], sil:['pg','화랑 질풍기병'] }[af];
+  { const NN = { gog:'고구려', bae:'백제', sil:'신라' }[af], sg = { gog:['km','개마무사'], bae:['ss','수사'], sil:['hr','화랑'] }[af];
     const back = pr.slice().reverse();
     for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GCE); units.push(tr('p', af, 'inf', x, y, 'e', { sp: 'mj', nm: NN + ' 영령 맹장', st: [94, 92, 30, 56, 45], lv0: 20, sup: true })); }
     { const [x, y] = take(pr, GEO); units.push(tr('p', af, 'cav', x, y, 'e', { sp: sg[0], nm: NN + ' 영령 ' + sg[1], st: [90, 90, 40, 64, 50], lv0: 20, sup: true })); }
@@ -5585,6 +5585,10 @@ const SPEC = {
   hcv: { n:'중기병', base:'cav', note:'갑주를 두른 정규 기병. 경기병보다 단단하고 느리다.' },
   lar: { n:'궁병', base:'arc', forestDef:1, note:'숲과 산을 끼고 쏘는 궁수. 숲·산 위에서는 방어 +1.' },
   lcv: { n:'경기병', base:'cav', movB:1, defB:-1, note:'가볍게 달리는 기병. 이동 +1, 방어 -1.' },
+  hr: { n:'화랑',     base:'cav', mov:5, atkB:1, defB:1, note:'[임시] 신라의 화랑. 날쌘 중기병으로 이동 5칸, 공격 +1, 방어 +1.' },
+  hb: { n:'화백',     base:'sag', spells:['confuse','heal'], note:'[임시] 신라의 화백 회의 대표. 혼란계와 회복계를 쓴다.' },
+  sn: { n:'선인',     base:'sag', spells:['weak','shield'], note:'[임시] 고구려의 선인. 약화계(적 공격 -2)와 둔갑(아군 방어 +2)을 쓴다.' },
+  bs: { n:'박사',     base:'sag', ak:'guard', spells:['heal'], note:'[임시] 백제의 박사. 회복계를 쓰고, 2칸 안의 아군은 방어 +1.' },
   ui: { n:'의원',     base:'sag', spells:['heal'], hpK:.8, note:'다친 병사를 돌보는 의원. 회복계만 쓸 수 있고, 병력과 방어가 낮아 뒤에서 아군을 살려야 합니다.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
