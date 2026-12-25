@@ -261,7 +261,7 @@ let GROWFN = null;
 })();
 
 /* ---- 초상화 이미지 대체: PIMG에 등록된 장수는 assets/portraits/{id}.webp(실사풍)를 쓰고, 없으면 기본 svg를 쓴다 ---- */
-const PIMG = { gwt:'webp', jm:'webp', djw:'webp', ejm:'webp', asj:'webp', ykm:'webp' };
+const PIMG = { gwt:'webp', jm:'webp', djw:'webp', ejm:'webp', asj:'webp', ykm:'webp', gch:'webp' };
 const PURI = (n, ext) => { if (ext === 'webp') return `assets/portraits/${n}.webp`; const S = window.PSVG && window.PSVG[n]; return S ? (PURI.c[n] || (PURI.c[n] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S))) : `assets/portraits/${n}.svg`; };
 PURI.c = {};
 const pSrc = id => PURI(id, PIMG[id]);
