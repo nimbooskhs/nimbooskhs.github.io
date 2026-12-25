@@ -255,8 +255,8 @@
           const tx = left ? x0 + 44 : x0 + 8; h.textAlign = 'left'; h.fillStyle = '#f4ecd2'; h.font = '900 15px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText(f.s.name, tx, y0 + 25);
           h.font = '12px sans-serif'; h.fillStyle = '#e3b341'; h.textAlign = 'right'; h.fillText(f.s.cn, left ? x0 + 262 : x0 + 226, y0 + 25); h.textAlign = 'left';
         }
-        h.textAlign = 'center'; h.fillStyle = '#e3b341'; h.font = '900 18px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText('일 기 토', 320, 28);
-        if (t < 900) { h.globalAlpha = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 650) / 250); h.fillStyle = '#000a'; h.fillRect(0, 150, 640, 60); h.fillStyle = '#ffd86a'; h.font = '900 40px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText('일기토!', 320 + (1 - Math.min(1, t / 250)) * 80, 195); h.globalAlpha = 1; }
+        h.textAlign = 'center'; h.font = '900 20px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif'; h.lineJoin = 'round'; h.lineWidth = 5; h.strokeStyle = '#1a1208'; h.strokeText('일 기 토', 320, 28); h.fillStyle = '#ffd86a'; h.fillText('일 기 토', 320, 28);
+        if (t < 900) { h.globalAlpha = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 650) / 250); h.fillStyle = '#000a'; h.fillRect(0, 150, 640, 60); h.fillStyle = '#ffd86a'; h.font = '900 40px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif'; h.fillText('일기토!', 320 + (1 - Math.min(1, t / 250)) * 80, 195); h.globalAlpha = 1; }
         if (t >= TF + 600) { h.globalAlpha = Math.min(1, (t - TF - 600) / 300); h.fillStyle = '#000b'; h.fillRect(0, 70, 640, 50); h.fillStyle = Wn === A ? '#ffd86a' : '#ff8472'; h.font = '900 30px "Noto Serif KR","Nanum Myeongjo",serif'; h.fillText(Wn.s.name + ' 승리', 320, 106); h.globalAlpha = 1; }
         if (t > TEND) { finish(); return; }
         raf = requestAnimationFrame(frame);

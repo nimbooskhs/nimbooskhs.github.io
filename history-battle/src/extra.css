@@ -279,3 +279,7 @@ html{-webkit-text-size-adjust:100%}
 .ctext{background:rgba(8,10,16,.66);border:1px solid #3a3f4e;border-radius:12px;padding:14px 16px;text-align:left;line-height:1.8;color:#e6e0cc;font-size:15.5px;backdrop-filter:blur(3px)}
 .ctext p{margin:0 0 10px}.ctext p:last-child{margin:0}
 .nwrap .bg{white-space:pre-line}
+.btns button{white-space:nowrap;word-break:keep-all}
+@media(max-width:1100px){.btns button{padding-left:8px;padding-right:8px}}
+.btns{grid-template-columns:1fr 1fr 1fr 1.35fr}
+#vBattle .btns button{white-space:nowrap!important;padding-left:4px;padding-right:4px;font-size:clamp(12px,3.4vw,15px)}
