@@ -733,7 +733,16 @@
   $('rList').addEventListener('click', toList);
   $('rAgain').addEventListener('click', () => { resultEl.hidden = true; startBattle(BATTLE.id); });
   $('rNext').addEventListener('click', () => { resultEl.hidden = true; showBrief($('rNext').dataset.id); });
-  $('toStart').addEventListener('click', showStart);
+  function askConfirm(t, m, ok) {
+    return new Promise(res => {
+      $('cfmT').textContent = t; $('cfmM').textContent = m; $('cfmOk').textContent = ok || '확인'; $('cfm').hidden = false;
+      const done = v => { $('cfm').hidden = true; $('cfmOk').onclick = $('cfmNo').onclick = null; res(v); };
+      $('cfmOk').onclick = () => done(true); $('cfmNo').onclick = () => done(false);
+    });
+  }
+  $('toStart').addEventListener('click', async () => {
+    if (await askConfirm('새로하기 · 슬롯 불러오기', '지금까지 저장하지 않은 진행은 사라집니다. 새 주인공으로 시작하거나 저장된 슬롯을 불러올 수 있습니다.', '이동')) showStart();
+  });
 
   /* ---------- 새 게임: 주인공 만들기 ---------- */
   let cr = { look: LOOK_MU[0], alloc: [0, 0, 0, 0, 0] };
