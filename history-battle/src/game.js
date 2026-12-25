@@ -20,7 +20,7 @@ function pcUnit() {
 }
 // 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균
 /* 삼국시대: 장별 출전 진영 (고구려편=고구려군만, 백제편=백제군만, 신라편=신라군만, 종장=전원) */
-const CH_FILTER = false; // 나라별 출전 규칙 스위치 (천계 난이도 조정이 끝나면 true)
+const CH_FILTER = true;  // 나라별 출전 규칙 스위치 (천계 난이도 조정이 끝나면 true)
 const CH_NAT = { c1: 'gog', c2: 'gog', c3: 'bae', c4: 'bae', c5: 'sil', c6: 'sil' };
 function battleNat(id) {
   try { const c = (typeof chapOf === 'function') ? chapOf(id) : null; return (CH_FILTER && c) ? (CH_NAT[c.id] || null) : null; } catch (e) { return null; }

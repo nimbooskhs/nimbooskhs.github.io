@@ -7,7 +7,7 @@
     if (!b || b.bigMap) continue;
     // 1) 증원으로 나오던 적 부대는 길목의 복병으로 바꾼다
     for (const u of b.units) {
-      if (u.team === 'e' && u.res) { delete u.res; delete u.at; delete u.wave; delete u.msg; u.amb = true; }
+      if (u.team === 'e' && u.res && !u.wv) { delete u.res; delete u.at; delete u.wave; delete u.msg; u.amb = true; }
     }
     // 2) 지도를 키운다(열 6, 행 4)
     GROWFN(b, 6, 4);

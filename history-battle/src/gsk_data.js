@@ -38,7 +38,7 @@ const MAP_CHANGAN = [
 /* ---------- 천계 · 수 1: 건강성 함락 (589) ---------- */
 BATTLES.gsk_sui1 = {
   id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [42, 48],
-  scale: 0.6, hard: 1.1,
+  scale: 0.6, hard: 0.82,
   map: [
     "WWWWWWWWWWWWWWWW",
     "WWWWWwwWWwwWWWWW",
@@ -77,7 +77,7 @@ BATTLES.gsk_sui1 = {
 /* ---------- 천계 · 수 2: 장안성 (수 양제) ---------- */
 BATTLES.gsk_sui2 = {
   id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 당 태종', year: '당 정관 연간 (천계)', side: { p: '고구려 천계군', e: '당' }, time: 'day', lvRange: [40, 46],
-  scale: 0.6, hard: 1.15,
+  scale: 0.6, hard: 0.92,
   map: MAP_CHANGAN,
   mode: 'leader', limit: 18,
   goalWin: '당의 도읍 장안성의 성문을 뚫고 궁성 성채의 당 태종 이세민을 쓰러뜨리기. 성루의 쇠뇌는 이동한 턴에는 쏘지 못하니 가까이 붙어 치자',

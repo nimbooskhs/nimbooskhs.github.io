@@ -119,6 +119,7 @@ BGSK_CFG.forEach((c, i) => {
   c.ally = 'bae'; c.lv = [68 + i, 76 + i]; c.scale = 0.4; c.hard = +(0.95 + i * 0.006).toFixed(3);
   if (['bgsk_dang1','bgsk_ohg2','bgsk_hh2'].includes(c.id)) c.hard = +(c.hard - 0.05).toFixed(3);
   if (['bgsk_wu1','bgsk_wu2','bgsk_wu3'].includes(c.id)) c.hard = +(c.hard - 0.2).toFixed(3);
+  c.hard = +(c.hard - ({ bgsk_dang1: 0.05, bgsk_ohg1: 0.15, bgsk_wu1: 0, bgsk_ohg2: 0 }[c.id] || 0)).toFixed(3);
   BATTLES[c.id] = gskBattle(c);
   BATTLES[c.id].nation = 'sg';
 });

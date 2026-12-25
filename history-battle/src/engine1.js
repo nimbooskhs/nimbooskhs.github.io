@@ -57,6 +57,7 @@ const SPEC = {
   hcv: { n:'중기병', base:'cav', note:'갑주를 두른 정규 기병. 경기병보다 단단하고 느리다.' },
   lar: { n:'궁병', base:'arc', forestDef:1, note:'숲과 산을 끼고 쏘는 궁수. 숲·산 위에서는 방어 +1.' },
   lcv: { n:'경기병', base:'cav', movB:1, defB:-1, note:'가볍게 달리는 기병. 이동 +1, 방어 -1.' },
+  ui: { n:'의원',     base:'sag', spells:['heal'], hpK:.8, note:'다친 병사를 돌보는 의원. 회복계만 쓸 수 있고, 병력과 방어가 낮아 뒤에서 아군을 살려야 합니다.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -83,7 +84,7 @@ const GROW = 0.35, LV_MAX = 99, XP_PER_LV = 100;
 function xpNeed(lv) { return XP_PER_LV + Math.round(Math.max(0, (lv || 1) - 20) * 2.5); }
 const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));
 const canCast = u => u.cls === 'sag' || !!clsOf(u).spells;
-const spellsOf = u => u.cls === 'sag' ? SPELLS.filter(s => !s.only || s.only.includes(u.sp)) : SPELLS.filter(s => (clsOf(u).spells || []).includes(s.id));
+const spellsOf = u => (u.cls === 'sag' && SPEC[u.sp] && SPEC[u.sp].spells) ? SPELLS.filter(s => SPEC[u.sp].spells.includes(s.id)) : u.cls === 'sag' ? SPELLS.filter(s => !s.only || s.only.includes(u.sp)) : SPELLS.filter(s => (clsOf(u).spells || []).includes(s.id));
 const KIND = {
   last:   { n:'결사항전',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
   founder:  { n:'개국의 군주', note:'3칸 안 아군은 방어 +1, 매 턴 시작에 병력 3% 회복.' },

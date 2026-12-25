@@ -113,6 +113,6 @@ const BSIL_CFG = [
 ];
 BSIL_CFG.forEach((c, i) => {
   const lo = Math.min(91, 86 + Math.round(i * 0.6));
-  c.lv = [lo, Math.min(99, lo + 8)]; c.hard = +(0.95 + i * 0.006).toFixed(3);
+  c.lv = [lo, Math.min(99, lo + 8)]; c.hard = +(0.95 + i * 0.006 - ({ ssil_ireung: 0.05, ssil_jeongun: 0.1, ssil_chukbyeok: 0.05, ssil_makbuk: 0.2 }[c.id] || 0)).toFixed(3);
   c.ally = 'sil'; c.scale = 0.4; BATTLES[c.id] = gskBattle(c); BATTLES[c.id].nation = 'sg';
 });

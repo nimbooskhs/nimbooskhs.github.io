@@ -64,6 +64,12 @@ function gskBattle(c) {
   for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(af !== 'gog' && cl === 'cav' ? tr('p', af, 'cav', x, y, q, af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : P(af, cl, x, y, q)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(af !== 'gog' ? tr('p', af, 'cav', x, y, 'e', af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : KM(x, y)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(AP(af, x, y, 'e')); }
+  // 천계 전용 지원군(영령): 그 전투에서만 함께 싸우고, 쓰러져도 다음 전투에는 영향이 없다
+  { const NN = { gog:'고구려', bae:'백제', sil:'신라' }[af], sg = { gog:['km','개마무사'], bae:['ss','수사'], sil:['pg','화랑 질풍기병'] }[af];
+    const back = pr.slice().reverse();
+    for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GCE); units.push(tr('p', af, 'inf', x, y, 'e', { sp: 'mj', nm: NN + ' 영령 맹장', st: [94, 92, 30, 56, 45], lv0: 20, sup: true })); }
+    { const [x, y] = take(pr, GEO); units.push(tr('p', af, 'cav', x, y, 'e', { sp: sg[0], nm: NN + ' 영령 ' + sg[1], st: [90, 90, 40, 64, 50], lv0: 20, sup: true })); }
+    for (let i = 0; i < 2; i++) { const [x, y] = take(back, GCE); units.push(tr('p', af, 'sag', x, y, 'e', { sp: 'ui', nm: NN + ' 영령 의원', st: [46, 30, 84, 50, 35], lv0: 20, sup: true })); } }
   // 적 장수
   const rowsOf = g => ({ front: M.fr, mid: M.md, back: M.bk, flank: M.fl, out: M.out }[g] || M.fr);
   const fac = c.fac;
@@ -81,12 +87,16 @@ function gskBattle(c) {
         const [x, y] = take(rows, resW || g === 'flank' ? GEO : GCE, cj);
         const q = i < Math.ceil(n / 2) ? 'e' : 'n';
         const lab = (c.names && c.names[k]) || GNAME[k] || (cl === 'inf' ? '보병' : cl === 'arc' ? '궁병' : '기병');
-        const o = { ...(sp ? { sp } : {}), nm: FAC[f] + ' ' + lab, ...(resW ? RES(resW.at, 2, i === 0 && k === Object.keys(mix)[0] ? resW.msg : undefined) : (g === 'flank' || g === 'out') ? HOLD(0, 3) : HOLD(4)) };
+        const o = { ...(sp ? { sp } : {}), nm: FAC[f] + ' ' + lab, ...(resW ? { wv: true, ...RES(resW.at, 2, i === 0 && k === Object.keys(mix)[0] ? resW.msg : undefined) } : (g === 'flank' || g === 'out') ? HOLD(0, 3) : HOLD(4)) };
         units.push(tr('e', f, cl, x, y, q, o));
       }
     }
   };
-  mkUnits(c.mix, fac);
+  // 적 본대는 먼저, 나머지는 증원(웨이브)으로 늦게 도착한다
+  const mixA = {}, mixB = {};
+  for (const [k, n] of Object.entries(c.mix)) { if (!c.res || c.wave2 === false) { mixA[k] = n; continue; } const a = Math.ceil(n * 0.6); mixA[k] = a; if (n - a > 0) mixB[k] = n - a; }
+  mkUnits(mixA, fac);
+  if (Object.keys(mixB).length) mkUnits(mixB, fac, null, { at: c.res.at + 4, msg: c.sideE + '의 본대가 뒤따라 도착했다!' });
   { const gn = c.guard != null ? c.guard : 2, near = [];
     for (let d = 1; d <= 3; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if (Math.abs(dx) + Math.abs(dy) === d) near.push([M.L[0] + dx, M.L[1] + dy]);
     let k = 0;
@@ -156,7 +166,7 @@ const GSK_CFG = [
    goalWin:'흉노의 묵돌선우를 쓰러뜨리기. 궁기병이 사방에서 쏘아대니 산과 숲에 의지하며 한 부대씩 꺾자', duels:['xzhw','xyhw'] }
 ];
 GSK_CFG.forEach((c, i) => {
-  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3','gsk_ohg2'].includes(c.id) ? 0.1 : 0)).toFixed(3);
+  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3','gsk_ohg2'].includes(c.id) ? 0.1 : 0) - ({ gsk_han2: 0.08, gsk_han1: 0, gsk_sui1: 0, gsk_sui2: 0.12, gsk_ohg1: 0, gsk_hh1: 0, gsk_wei2: 0.2 }[c.id] || 0)).toFixed(3);
   c.goalWin = c.goalWin;
   BATTLES[c.id] = gskBattle(c);
 });

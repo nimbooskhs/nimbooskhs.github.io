@@ -1869,7 +1869,7 @@ const MAP_CHANGAN = [
 /* ---------- 천계 · 수 1: 건강성 함락 (589) ---------- */
 BATTLES.gsk_sui1 = {
   id: 'gsk_sui1', nation: 'gsk', title: '건강성 함락', year: '589년', side: { p: '고구려 천계군', e: '수' }, time: 'day', lvRange: [42, 48],
-  scale: 0.6, hard: 1.1,
+  scale: 0.6, hard: 0.82,
   map: [
     "WWWWWWWWWWWWWWWW",
     "WWWWWwwWWwwWWWWW",
@@ -1908,7 +1908,7 @@ BATTLES.gsk_sui1 = {
 /* ---------- 천계 · 수 2: 장안성 (수 양제) ---------- */
 BATTLES.gsk_sui2 = {
   id: 'gsk_sui2', nation: 'gsk', title: '장안성 전투 · 당 태종', year: '당 정관 연간 (천계)', side: { p: '고구려 천계군', e: '당' }, time: 'day', lvRange: [40, 46],
-  scale: 0.6, hard: 1.15,
+  scale: 0.6, hard: 0.92,
   map: MAP_CHANGAN,
   mode: 'leader', limit: 18,
   goalWin: '당의 도읍 장안성의 성문을 뚫고 궁성 성채의 당 태종 이세민을 쓰러뜨리기. 성루의 쇠뇌는 이동한 턴에는 쏘지 못하니 가까이 붙어 치자',
@@ -1998,6 +1998,12 @@ function gskBattle(c) {
   for (const [cl, q] of pc) { const [x, y] = take(pr, GCE); units.push(af !== 'gog' && cl === 'cav' ? tr('p', af, 'cav', x, y, q, af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : P(af, cl, x, y, q)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(af !== 'gog' ? tr('p', af, 'cav', x, y, 'e', af === 'bae' ? { sp: 'ss', nm: '백제 수사' } : { sp: 'hcv', nm: '신라 중기병' }) : KM(x, y)); }
   for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GEO); units.push(AP(af, x, y, 'e')); }
+  // 천계 전용 지원군(영령): 그 전투에서만 함께 싸우고, 쓰러져도 다음 전투에는 영향이 없다
+  { const NN = { gog:'고구려', bae:'백제', sil:'신라' }[af], sg = { gog:['km','개마무사'], bae:['ss','수사'], sil:['pg','화랑 질풍기병'] }[af];
+    const back = pr.slice().reverse();
+    for (let i = 0; i < 2; i++) { const [x, y] = take(pr, GCE); units.push(tr('p', af, 'inf', x, y, 'e', { sp: 'mj', nm: NN + ' 영령 맹장', st: [94, 92, 30, 56, 45], lv0: 20, sup: true })); }
+    { const [x, y] = take(pr, GEO); units.push(tr('p', af, 'cav', x, y, 'e', { sp: sg[0], nm: NN + ' 영령 ' + sg[1], st: [90, 90, 40, 64, 50], lv0: 20, sup: true })); }
+    for (let i = 0; i < 2; i++) { const [x, y] = take(back, GCE); units.push(tr('p', af, 'sag', x, y, 'e', { sp: 'ui', nm: NN + ' 영령 의원', st: [46, 30, 84, 50, 35], lv0: 20, sup: true })); } }
   // 적 장수
   const rowsOf = g => ({ front: M.fr, mid: M.md, back: M.bk, flank: M.fl, out: M.out }[g] || M.fr);
   const fac = c.fac;
@@ -2015,12 +2021,16 @@ function gskBattle(c) {
         const [x, y] = take(rows, resW || g === 'flank' ? GEO : GCE, cj);
         const q = i < Math.ceil(n / 2) ? 'e' : 'n';
         const lab = (c.names && c.names[k]) || GNAME[k] || (cl === 'inf' ? '보병' : cl === 'arc' ? '궁병' : '기병');
-        const o = { ...(sp ? { sp } : {}), nm: FAC[f] + ' ' + lab, ...(resW ? RES(resW.at, 2, i === 0 && k === Object.keys(mix)[0] ? resW.msg : undefined) : (g === 'flank' || g === 'out') ? HOLD(0, 3) : HOLD(4)) };
+        const o = { ...(sp ? { sp } : {}), nm: FAC[f] + ' ' + lab, ...(resW ? { wv: true, ...RES(resW.at, 2, i === 0 && k === Object.keys(mix)[0] ? resW.msg : undefined) } : (g === 'flank' || g === 'out') ? HOLD(0, 3) : HOLD(4)) };
         units.push(tr('e', f, cl, x, y, q, o));
       }
     }
   };
-  mkUnits(c.mix, fac);
+  // 적 본대는 먼저, 나머지는 증원(웨이브)으로 늦게 도착한다
+  const mixA = {}, mixB = {};
+  for (const [k, n] of Object.entries(c.mix)) { if (!c.res || c.wave2 === false) { mixA[k] = n; continue; } const a = Math.ceil(n * 0.6); mixA[k] = a; if (n - a > 0) mixB[k] = n - a; }
+  mkUnits(mixA, fac);
+  if (Object.keys(mixB).length) mkUnits(mixB, fac, null, { at: c.res.at + 4, msg: c.sideE + '의 본대가 뒤따라 도착했다!' });
   { const gn = c.guard != null ? c.guard : 2, near = [];
     for (let d = 1; d <= 3; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if (Math.abs(dx) + Math.abs(dy) === d) near.push([M.L[0] + dx, M.L[1] + dy]);
     let k = 0;
@@ -2090,7 +2100,7 @@ const GSK_CFG = [
    goalWin:'흉노의 묵돌선우를 쓰러뜨리기. 궁기병이 사방에서 쏘아대니 산과 숲에 의지하며 한 부대씩 꺾자', duels:['xzhw','xyhw'] }
 ];
 GSK_CFG.forEach((c, i) => {
-  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3','gsk_ohg2'].includes(c.id) ? 0.1 : 0)).toFixed(3);
+  c.lv = [42 + i, 50 + i]; c.scale = 0.4;  c.hard = +(0.95 + i * 0.006 - (['gsk_hh1','gsk_wei3','gsk_ohg2'].includes(c.id) ? 0.1 : 0) - ({ gsk_han2: 0.08, gsk_han1: 0, gsk_sui1: 0, gsk_sui2: 0.12, gsk_ohg1: 0, gsk_hh1: 0, gsk_wei2: 0.2 }[c.id] || 0)).toFixed(3);
   c.goalWin = c.goalWin;
   BATTLES[c.id] = gskBattle(c);
 });
@@ -2374,6 +2384,7 @@ BGSK_CFG.forEach((c, i) => {
   c.ally = 'bae'; c.lv = [68 + i, 76 + i]; c.scale = 0.4; c.hard = +(0.95 + i * 0.006).toFixed(3);
   if (['bgsk_dang1','bgsk_ohg2','bgsk_hh2'].includes(c.id)) c.hard = +(c.hard - 0.05).toFixed(3);
   if (['bgsk_wu1','bgsk_wu2','bgsk_wu3'].includes(c.id)) c.hard = +(c.hard - 0.2).toFixed(3);
+  c.hard = +(c.hard - ({ bgsk_dang1: 0.05, bgsk_ohg1: 0.15, bgsk_wu1: 0, bgsk_ohg2: 0 }[c.id] || 0)).toFixed(3);
   BATTLES[c.id] = gskBattle(c);
   BATTLES[c.id].nation = 'sg';
 });
@@ -2687,7 +2698,7 @@ const BSIL_CFG = [
 ];
 BSIL_CFG.forEach((c, i) => {
   const lo = Math.min(91, 86 + Math.round(i * 0.6));
-  c.lv = [lo, Math.min(99, lo + 8)]; c.hard = +(0.95 + i * 0.006).toFixed(3);
+  c.lv = [lo, Math.min(99, lo + 8)]; c.hard = +(0.95 + i * 0.006 - ({ ssil_ireung: 0.05, ssil_jeongun: 0.1, ssil_chukbyeok: 0.05, ssil_makbuk: 0.2 }[c.id] || 0)).toFixed(3);
   c.ally = 'sil'; c.scale = 0.4; BATTLES[c.id] = gskBattle(c); BATTLES[c.id].nation = 'sg';
 });
 
@@ -5331,19 +5342,22 @@ const CHAPS = [
       '이곳의 적은 역사 속 인물들의 혼이며, 천계의 싸움은 지어낸 이야기입니다.'] },
   { id: 'c3', first: 'bae_wirye', no: '제3장', name: '백제', sub: '위례성에서 사비성까지', color: '#4fc3c8', art: 'c3',
     text: ['기원전 18년, 온조가 한강 유역 위례성에 도읍을 정하고 나라를 세웁니다. 백제는 고구려에서 갈라진 형제의 나라로, 한강 유역을 중심으로 성장해 근초고왕 때 전성기를 맞았습니다.',
-      '이 장에서는 건국 초기의 방어전과 마한 정복, 근초고왕의 북진, 신라와의 성 다툼, 그리고 660년 황산벌과 사비성의 마지막 싸움까지 이어집니다.'] },
+      '이 장에서는 건국 초기의 방어전과 마한 정복, 근초고왕의 북진, 신라와의 성 다툼, 그리고 660년 황산벌과 사비성의 마지막 싸움까지 이어집니다.',
+      '고구려의 동료들은 이 땅에 남고, 백제의 길에는 백제의 동료들만 함께합니다. 주인공은 국경을 넘을 때의 경지를 그대로 지닙니다.'] },
   { id: 'c4', first: 'bgsk_dang1', no: '제4장', name: '천계 · 백제편', sub: '다른 길목에서 다시 거슬러', color: '#6fe0cf', art: 'c4',
     text: ['백제의 혼들도 천계의 문을 엽니다. 고구려의 혼들이 걸은 것과 같은 시간의 길이지만, 이번에는 다른 길목에서 적을 맞습니다.',
       '호뢰관의 군웅에서 시작해 남북조와 오호십육국의 격전, 삼국지의 관도와 적벽, 한나라 초 오초칠국의 난까지 거슬러 올라갑니다.'] },
   { id: 'c5', first: 'sil_sarobang', no: '제5장', name: '신라', sub: '사로국에서 삼국통일까지', color: '#e8b860', art: 'c5',
     text: ['기원전 57년 박혁거세가 서라벌에 사로국을 엽니다. 삼국 가운데 가장 늦게 힘을 키운 신라는 진흥왕 때 한강 유역을 차지하고, 김유신과 김춘추, 문무왕을 거치며 삼국을 하나로 잇습니다.',
-      '이 장은 건국 초기의 방어전, 우산국과 대가야 정벌, 한강 상류 탈환과 관산성, 낭비성과 대야성의 싸움, 660년 황산벌과 사비성, 그리고 당과 맞선 매소성과 기벌포까지 이어집니다.'] },
+      '이 장은 건국 초기의 방어전, 우산국과 대가야 정벌, 한강 상류 탈환과 관산성, 낭비성과 대야성의 싸움, 660년 황산벌과 사비성, 그리고 당과 맞선 매소성과 기벌포까지 이어집니다.',
+      '신라의 길에는 신라의 동료들만 함께합니다. 주인공은 국경을 넘을 때의 경지를 그대로 지닙니다.'] },
   { id: 'c6', first: 'ssil_eum', no: '제6장', name: '천계 · 신라편', sub: '초원에서 남월까지', color: '#ffbf5a', art: 'c6',
     text: ['신라의 혼들이 세 번째로 천계의 문을 엽니다. 이번에는 돌궐의 초원에서 출발해 수 말의 혼란과 남북조, 서진의 팔왕의 난과 영가의 난을 지납니다.',
       '삼국지의 합비와 적벽, 호뢰관을 거쳐 한 무제의 남월과 흉노 정벌까지 올라갑니다.'] },
   { id: 'c7', first: 'tot_wanggeom', no: '종장', name: '세 나라의 합심', sub: '왕검성에서 탁록까지', color: '#ffe08a', art: 'c7',
     text: ['고구려와 백제, 신라의 혼들이 처음으로 한자리에 모입니다. 천계의 길은 한나라의 왕검성에서 시작해 초한쟁패와 진의 통일 전쟁, 전국시대와 춘추시대를 지나 서주의 건국 전쟁에 이릅니다.',
-      '그 끝에는 신화 속 안개의 싸움, 탁록이 기다립니다.'] }
+      '그 끝에는 신화 속 안개의 싸움, 탁록이 기다립니다.',
+      '신라편을 마친 주인공의 경지에 맞춰, 세 나라의 동료가 모두 같은 경지로 모입니다.'] }
 ];
 NATION_STORY.sg.bg = '삼국시대편은 고구려·백제·신라 세 나라의 길과, 시간을 거슬러 오르는 천계의 싸움으로 이루어집니다. 각 장의 첫 전투에 들어갈 때 장 소개가 나옵니다.\n\n※ 대사는 사료를 바탕으로 한 창작입니다. 야사와 전승에 기댄 대사에는 \'가상 대사\' 표시가 붙습니다.';
 
@@ -5356,7 +5370,7 @@ NATION_STORY.sg.bg = '삼국시대편은 고구려·백제·신라 세 나라의
     if (!b || b.bigMap) continue;
     // 1) 증원으로 나오던 적 부대는 길목의 복병으로 바꾼다
     for (const u of b.units) {
-      if (u.team === 'e' && u.res) { delete u.res; delete u.at; delete u.wave; delete u.msg; u.amb = true; }
+      if (u.team === 'e' && u.res && !u.wv) { delete u.res; delete u.at; delete u.wave; delete u.msg; u.amb = true; }
     }
     // 2) 지도를 키운다(열 6, 행 4)
     GROWFN(b, 6, 4);
@@ -5546,6 +5560,7 @@ const SPEC = {
   hcv: { n:'중기병', base:'cav', note:'갑주를 두른 정규 기병. 경기병보다 단단하고 느리다.' },
   lar: { n:'궁병', base:'arc', forestDef:1, note:'숲과 산을 끼고 쏘는 궁수. 숲·산 위에서는 방어 +1.' },
   lcv: { n:'경기병', base:'cav', movB:1, defB:-1, note:'가볍게 달리는 기병. 이동 +1, 방어 -1.' },
+  ui: { n:'의원',     base:'sag', spells:['heal'], hpK:.8, note:'다친 병사를 돌보는 의원. 회복계만 쓸 수 있고, 병력과 방어가 낮아 뒤에서 아군을 살려야 합니다.' },
   sr: { n:'승려',     base:'sag', ak:'guard', heal:.08,           note:'기도로 병사를 돕는 승려. 2칸 안의 아군은 방어 +1, 매 턴 시작에 8% 회복.' }
 };
 const hasK = (u, k) => u.kind === k || !!(u.sp && SPEC[u.sp] && SPEC[u.sp].ak === k);
@@ -5572,7 +5587,7 @@ const GROW = 0.35, LV_MAX = 99, XP_PER_LV = 100;
 function xpNeed(lv) { return XP_PER_LV + Math.round(Math.max(0, (lv || 1) - 20) * 2.5); }
 const clampSt = v => Math.max(1, Math.min(100, Math.round(v)));
 const canCast = u => u.cls === 'sag' || !!clsOf(u).spells;
-const spellsOf = u => u.cls === 'sag' ? SPELLS.filter(s => !s.only || s.only.includes(u.sp)) : SPELLS.filter(s => (clsOf(u).spells || []).includes(s.id));
+const spellsOf = u => (u.cls === 'sag' && SPEC[u.sp] && SPEC[u.sp].spells) ? SPELLS.filter(s => SPEC[u.sp].spells.includes(s.id)) : u.cls === 'sag' ? SPELLS.filter(s => !s.only || s.only.includes(u.sp)) : SPELLS.filter(s => (clsOf(u).spells || []).includes(s.id));
 const KIND = {
   last:   { n:'결사항전',  note:'병력이 줄수록 공격이 늘어납니다(최대 +60%).' },
   founder:  { n:'개국의 군주', note:'3칸 안 아군은 방어 +1, 매 턴 시작에 병력 3% 회복.' },
@@ -6084,7 +6099,7 @@ function pcUnit() {
 }
 // 파티 평균 레벨: 주인공과 동료로 합류한 위인의 평균
 /* 삼국시대: 장별 출전 진영 (고구려편=고구려군만, 백제편=백제군만, 신라편=신라군만, 종장=전원) */
-const CH_FILTER = false; // 나라별 출전 규칙 스위치 (천계 난이도 조정이 끝나면 true)
+const CH_FILTER = true;  // 나라별 출전 규칙 스위치 (천계 난이도 조정이 끝나면 true)
 const CH_NAT = { c1: 'gog', c2: 'gog', c3: 'bae', c4: 'bae', c5: 'sil', c6: 'sil' };
 function battleNat(id) {
   try { const c = (typeof chapOf === 'function') ? chapOf(id) : null; return (CH_FILTER && c) ? (CH_NAT[c.id] || null) : null; } catch (e) { return null; }
