@@ -1,4 +1,4 @@
-:root{--ink:#14161c;--panel:#1d2028;--line:#2c313c;--text:#ebe6d6;--dim:#a19e8c;--blue:#4a82d4;--yellow:#e0b030;--red:#d9503f;--green:#6fd08c;--serif:"Noto Serif KR","Batang",serif;--sans:"Gowun Dodum","Malgun Gothic",sans-serif;color-scheme:dark}
+:root{--ink:#14161c;--panel:#1d2028;--line:#2c313c;--text:#ebe6d6;--dim:#a19e8c;--blue:#4a82d4;--yellow:#e0b030;--red:#d9503f;--green:#6fd08c;--serif:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--sans:"Gowun Dodum","Malgun Gothic",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans)}
 body{padding:14px 16px 28px;line-height:1.5;word-break:keep-all}

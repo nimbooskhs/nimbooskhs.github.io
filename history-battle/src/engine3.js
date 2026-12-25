@@ -602,7 +602,7 @@
   const isOpen = (nat, i) => i === 0 || !!SAVE.cleared[nat.battles[i - 1]];
 
   /* ---------- 화면 ---------- */
-  const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vEra', 'vMenu', 'vNation', 'vBattle'];
+  const VIEWS = ['vStart', 'vCreate', 'vTitle', 'vEra', 'vChap', 'vMenu', 'vNation', 'vBattle'];
   function view(v) { VIEWS.forEach(id => { $(id).hidden = id !== v; }); window.scrollTo(0, 0); }
   const ERAS = [
     { id: 'sg', glyph: '三', name: '삼국시대', desc: '고구려에서 시작해 천계로 이어집니다', nation: 'sg', color: '#d8b25a' },
@@ -663,16 +663,57 @@
     renderBattleList();
     if (withIntro && ns.intro && !SAVE['seen_' + id]) { SAVE['seen_' + id] = true; autosave(); await playScene(ns.intro); }
   }
+  /* ---------- 삼국시대: 장 구조 ---------- */
+  let chapOpen = {};
+  function chapList() {
+    const n = NATIONS.find(x => x.id === 'sg'), st = CHAPS.map(c => n.battles.indexOf(c.first));
+    return CHAPS.map((c, k) => ({ ...c, from: st[k], to: k + 1 < CHAPS.length ? st[k + 1] : n.battles.length }));
+  }
+  function chapOf(id) {
+    if (typeof CHAPS === 'undefined') return null;
+    const n = NATIONS.find(x => x.id === 'sg'), i = n.battles.indexOf(id);
+    return i < 0 ? null : chapList().find(c => i >= c.from && i < c.to) || null;
+  }
+  function battleHtml(n, ns, bid, i) {
+    const b = BATTLES[bid], open = isOpen(n, i), st = STORY[bid] || {};
+    const fl = (ns.flowBefore && ns.flowBefore[bid]) || (ns.flow && ns.flow[i - 1]);
+    return (i > 0 && fl ? `<div class="flow">${fl}</div>` : '') + `<button type="button" class="bcard ${open ? '' : 'off'}" data-b="${bid}" style="--c:${n.color}" ${open ? '' : 'disabled'}>${SAVE.cleared[bid] ? '<span class="ok">클리어</span>' : (open ? '' : '<span class="lock">이전 전투를 클리어하면 열립니다</span>')}<span class="yr">${b.year}</span><b>${b.title}</b><small>${st.summary || ''}</small></button>`;
+  }
   function renderBattleList() {
     const n = curNation, ns = NATION_STORY[n.id];
     $('nProg').textContent = `클리어 ${n.battles.filter(b => SAVE.cleared[b]).length} / ${n.battles.length}`;
     let h = '';
-    n.battles.forEach((bid, i) => {
-      const b = BATTLES[bid], open = isOpen(n, i), st = STORY[bid] || {};
-      const fl = (ns.flowBefore && ns.flowBefore[bid]) || (ns.flow && ns.flow[i - 1]); if (i > 0 && fl) h += `<div class="flow">${fl}</div>`;
-      h += `<button type="button" class="bcard ${open ? '' : 'off'}" data-b="${bid}" style="--c:${n.color}" ${open ? '' : 'disabled'}>${SAVE.cleared[bid] ? '<span class="ok">클리어</span>' : (open ? '' : '<span class="lock">이전 전투를 클리어하면 열립니다</span>')}<span class="yr">${b.year}</span><b>${b.title}</b><small>${st.summary || ''}</small></button>`;
-    });
+    if (n.id === 'sg' && typeof CHAPS !== 'undefined') {
+      const chs = chapList();
+      const cur = chs.find(c => n.battles.slice(c.from, c.to).some(b => !SAVE.cleared[b])) || chs[chs.length - 1];
+      chs.forEach(c => {
+        const ids = n.battles.slice(c.from, c.to), done = ids.filter(b => SAVE.cleared[b]).length, unl = isOpen(n, c.from);
+        const open = unl && (chapOpen[c.id] !== undefined ? chapOpen[c.id] : c.id === cur.id);
+        h += `<section class="chap ${unl ? '' : 'off'}" style="--c:${c.color}"><div class="chead"><button type="button" class="ctog" data-ch="${c.id}" aria-expanded="${open}" ${unl ? '' : 'disabled'}><span class="cno">${c.no}</span><b>${c.name}</b><small>${c.sub}</small><span class="cpr">${unl ? `${done} / ${ids.length}` : '이전 장을 마치면 열립니다'}</span><span class="car">${open ? '▾' : '▸'}</span></button>${unl ? `<button type="button" class="cinfo" data-ci="${c.id}" aria-label="장 소개">ⓘ</button>` : ''}</div>`;
+        if (open) h += '<div class="cbody">' + ids.map((bid, j) => battleHtml(n, ns, bid, c.from + j)).join('') + '</div>';
+        h += '</section>';
+      });
+    } else {
+      n.battles.forEach((bid, i) => { h += battleHtml(n, ns, bid, i); });
+    }
     $('bList').innerHTML = h;
+  }
+  function showChap(c, after) {
+    view('vChap');
+    $('cBg').innerHTML = CHAP_ART[c.art] || '';
+    $('cKick').textContent = c.no + ' · ' + (c.to - c.from) + '전';
+    $('cTitle').textContent = c.name; $('cTitle').style.color = c.color;
+    $('cSub').textContent = c.sub;
+    $('cText').innerHTML = c.text.map(t => `<p>${t}</p>`).join('');
+    $('cGoT').textContent = after ? '이 장을 시작합니다' : '전투 목록으로';
+    $('cGo').onclick = () => {
+      SAVE['seenc_' + c.id] = true; try { autosave(); } catch (e) {}
+      showNation('sg', false).then(() => { if (after) after(); });
+    };
+  }
+  function openBrief(id) {
+    const c = chapOf(id);
+    if (c && c.first === id && !SAVE['seenc_' + c.id]) showChap(c, () => showBrief(id)); else showBrief(id);
   }
   function showBrief(id) {
     const b = BATTLES[id], st = STORY[id] || {};
@@ -720,11 +761,17 @@
     if (GAME && GAME.battle && BATTLES[GAME.battle.id]) { resumeBattle(); return; }
     const c = contInfo();
     await showNation('sg', true);
-    if (c.id) showBrief(c.id);
+    if (c.id) openBrief(c.id);
   });
   $('mGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) menuPick(menuItems[+b.dataset.i], +b.dataset.i); });
   $('mBack').addEventListener('click', () => menuBack && menuBack());
-  $('bList').addEventListener('click', ev => { const b = ev.target.closest('[data-b]'); if (b && !b.disabled) showBrief(b.dataset.b); });
+  $('bList').addEventListener('click', ev => {
+    const t = ev.target.closest('[data-ch]');
+    if (t && !t.disabled) { chapOpen[t.dataset.ch] = t.getAttribute('aria-expanded') !== 'true'; renderBattleList(); return; }
+    const inf = ev.target.closest('[data-ci]');
+    if (inf) { const c = chapList().find(x => x.id === inf.dataset.ci); if (c) showChap(c, null); return; }
+    const b = ev.target.closest('[data-b]'); if (b && !b.disabled) openBrief(b.dataset.b);
+  });
   $('nBack').addEventListener('click', showKorea);
   $('brGo').addEventListener('click', () => startBattle($('brGo').dataset.id));
   $('brBack').addEventListener('click', () => { $('brief').hidden = true; });
@@ -732,7 +779,7 @@
   $('bBack').addEventListener('click', toList);
   $('rList').addEventListener('click', toList);
   $('rAgain').addEventListener('click', () => { resultEl.hidden = true; startBattle(BATTLE.id); });
-  $('rNext').addEventListener('click', () => { resultEl.hidden = true; showBrief($('rNext').dataset.id); });
+  $('rNext').addEventListener('click', () => { resultEl.hidden = true; openBrief($('rNext').dataset.id); });
   function askConfirm(t, m, ok) {
     return new Promise(res => {
       $('cfmT').textContent = t; $('cfmM').textContent = m; $('cfmOk').textContent = ok || '확인'; $('cfm').hidden = false;
