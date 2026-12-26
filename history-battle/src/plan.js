@@ -70,5 +70,8 @@
    중국 황제·왕: 본명(칭호). 일반 장수: 본명만. 길게 쓰는 곳(정보창·대화·일기토·동료 목록)에만 쓴다. */
 const COMP_FB = { djw:'고우위거', jhw:'김삼맥종', sdk:'김덕만', mmw:'김법민', hbg:'', kcc:'', jm:'고주몽', gwt:'고담덕', ejm:'', ykm:'', asj:'', ojo:'부여온조', gch:'부여구', gg:'부여수', bmw:'부여장', gb:'', ssc:'', ys:'' };
 for (const [k, v] of Object.entries(COMP_FB)) if (H[k]) { H[k].comp = true; if (v) H[k].fb = v; }
+/* 동료 위인의 칭호: 길게 쓰는 곳에 "이름(칭호)"로 나온다. 비워 두면 이름만 나온다. */
+const COMP_TTL = { jm:'동명성왕', gwt:'광개토태왕', djw:'동천왕', ykm:'대막리지', jhw:'진흥왕', sdk:'선덕여왕', mmw:'문무왕', hbg:'거서간', kcc:'태종무열왕', ys:'흥무대왕', ojo:'온조왕', gch:'근초고왕', gg:'근구수왕', bmw:'무왕' };
+for (const [k, v] of Object.entries(COMP_TTL)) if (H[k]) H[k].ttl = v;
 const FULLN = { isb:'김이사부', tt:'이세민(당 태종)', ygw:'양광(수 양제)', xsmy:'사마염(서진 무제)', xjjo:'조조(위왕)', xwmg:'왕망(신 황제)', sw:'부여명농' };
 for (const [k, v] of Object.entries(FULLN)) if (H[k]) H[k].full = v;

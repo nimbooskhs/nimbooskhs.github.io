@@ -5518,6 +5518,9 @@ NATION_STORY.sg.bg = '삼국시대편은 고구려·백제·신라 세 나라의
    중국 황제·왕: 본명(칭호). 일반 장수: 본명만. 길게 쓰는 곳(정보창·대화·일기토·동료 목록)에만 쓴다. */
 const COMP_FB = { djw:'고우위거', jhw:'김삼맥종', sdk:'김덕만', mmw:'김법민', hbg:'', kcc:'', jm:'고주몽', gwt:'고담덕', ejm:'', ykm:'', asj:'', ojo:'부여온조', gch:'부여구', gg:'부여수', bmw:'부여장', gb:'', ssc:'', ys:'' };
 for (const [k, v] of Object.entries(COMP_FB)) if (H[k]) { H[k].comp = true; if (v) H[k].fb = v; }
+/* 동료 위인의 칭호: 길게 쓰는 곳에 "이름(칭호)"로 나온다. 비워 두면 이름만 나온다. */
+const COMP_TTL = { jm:'동명성왕', gwt:'광개토태왕', djw:'동천왕', ykm:'대막리지', jhw:'진흥왕', sdk:'선덕여왕', mmw:'문무왕', hbg:'거서간', kcc:'태종무열왕', ys:'흥무대왕', ojo:'온조왕', gch:'근초고왕', gg:'근구수왕', bmw:'무왕' };
+for (const [k, v] of Object.entries(COMP_TTL)) if (H[k]) H[k].ttl = v;
 const FULLN = { isb:'김이사부', tt:'이세민(당 태종)', ygw:'양광(수 양제)', xsmy:'사마염(서진 무제)', xjjo:'조조(위왕)', xwmg:'왕망(신 황제)', sw:'부여명농' };
 for (const [k, v] of Object.entries(FULLN)) if (H[k]) H[k].full = v;
 
@@ -5670,7 +5673,7 @@ const key = (x, y) => x + ',' + y;
 const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H_;
 const T = (x, y) => TERR[MAP[y][x]];
 const costOf = (cls, x, y) => TERR[MAP[y][x]].cost[cls];
-const heroFull = id => { const h = H[id]; if (!h) return ''; if (h.full) return h.full; if (h.comp) return (h.fb || h.name) + (h.sp && SPEC[h.sp] ? '(' + SPEC[h.sp].n + ')' : ''); return h.name; };
+const heroFull = id => { const h = H[id]; if (!h) return ''; if (h.full) return h.full; if (h.comp) return (h.fb || h.name) + (h.ttl ? '(' + h.ttl + ')' : ''); return h.name; };
 const fullName = u => (u && u.id && H[u.id]) ? heroFull(u.id) : ((u && u.name) || '');
 const alive = u => u.hp > 0 && !u.res;
 const unitAt = (x, y) => S.units.find(u => alive(u) && u.x === x && u.y === y);
@@ -7035,7 +7038,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
     const kind = u.kind ? KIND[u.kind] : null;
     const boat = onBoat(u);
     const mp = u.mpMax ? `<div class="hpline"><span>기력</span><div class="bar"><u style="width:${(u.mp / u.mpMax * 100).toFixed(0)}%;background:#a98be0"></u></div><b>${u.mp}/${u.mpMax}</b></div>` : '';
-    const portrait = u.pc ? `<img class="p" src="${looksSrc(u.look)}" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="${pSrc(u.id)}" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
+    const portrait = u.pc ? `<img class="p" src="${looksSrc(u.look)}" alt="${u.name} 초상">` : H[u.id] ? `<img class="p" src="${pBust(u.id)}" alt="${u.name} 초상">` : `<img class="s" src="${spr(u)}" alt="">`;
     return `<div class="nm"><span class="sw ${u.team}">${portrait}</span><div><i class="cls">${c.n}${u.sp && SPEC[u.sp] && SPEC[u.sp].base ? ' · ' + CLS[SPEC[u.sp].base].n + '계열' : ''}</i><b>${(() => { const f = fullName(u), m = f.match(/^(.+?)(\(.+\))$/); return m ? m[1] + '<span class="ttl">' + m[2] + '</span>' : f; })()}</b>${u.leader ? '<em>총대장</em>' : ''}<small>${u.lv ? 'Lv ' + u.lv + (u.xp !== undefined && u.team === 'p' ? ' (' + u.xp + '/' + xpNeed(u.lv) + ')' : '') + ' · ' : ''}${FAC[u.fac]}${kind ? ' · ' + kind.n : ''}${boat ? ' · 배' : ''} · ${t.n}${t.def ? ' (방어 +' + t.def + ')' : ''}${t.heal ? ' · 회복 ' + Math.round(t.heal * 100) + '%' : ''}</small></div></div>
 <div class="bars"><div class="hpline"><span>병력</span><div class="bar"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></div><b>${u.hp}/${u.maxHp}</b></div>${mp}</div>
 <dl class="st"><div><dt>통솔</dt><dd>${effSt(u)[0]}</dd></div><div><dt>무력</dt><dd>${effSt(u)[1]}</dd></div><div><dt>지력</dt><dd>${effSt(u)[2]}</dd></div><div><dt>민첩</dt><dd>${effSt(u)[3]}</dd></div><div><dt>행운</dt><dd>${effSt(u)[4]}</dd></div></dl>
