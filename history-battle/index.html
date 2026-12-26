@@ -198,7 +198,7 @@ body.pxui img.s,body.pxui .uleg img{image-rendering:pixelated}
   .board.paint .tok{width:96%}
   .board.paint .tok.hero{width:108%}
   body.pxui #info:not(.open) .st,body.pxui #info:not(.open) .note{display:none}
-  body.pxui #info .sw{width:56px;height:56px}
+  body.pxui #info .sw{width:68px;height:68px}
   body.pxui #info .nm b{font-size:17px}
   body.pxui #info:has(.nm)::after{content:"탭하면 자세히 ▾";grid-column:1/-1;font-size:10.5px;color:#a89a74;text-align:right;margin-top:-2px}
   body.pxui #info.open:has(.nm)::after{content:"접기 ▴"}
@@ -314,7 +314,7 @@ body.pxui #info .nm b{white-space:normal;overflow:visible;text-overflow:clip;max
 .dlg{position:fixed;left:0;right:0;bottom:0;z-index:14;padding:10px;display:flex;justify-content:center;background:linear-gradient(transparent,rgba(8,9,12,.72) 40%)}
 .dlg[hidden]{display:none}
 .dbox{width:100%;max-width:720px;background:#171a22;border:1px solid #5a5f70;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;cursor:pointer}
-.dbox .pt{width:84px;height:84px;border-radius:12px;overflow:hidden;border:2px solid #a9c8f5;background:#2a3f66;display:grid;place-items:center}
+.dbox .pt{width:100px;height:100px;border-radius:12px;overflow:hidden;border:2px solid #a9c8f5;background:#2a3f66;display:grid;place-items:center}
 .dbox .pt.e{border-color:#f3a0a0;background:#5a2a2e}
 .dbox .pt img{width:100%;height:100%;object-fit:cover}
 .dbox .pt img.s{width:88%;height:88%;object-fit:contain}
@@ -4537,6 +4537,9 @@ const PEMB = {
 };
 const PCOMP = {};
 const pSrc = id => PCOMP[id] || PURI(id, PIMG[id]);
+/* 상반신 컷(가슴 문양까지 보임): 대사 창에서 쓴다. 등록되지 않은 장수는 기본 초상을 쓴다 */
+const PBUST = { gwt:1, jm:1, djw:1, ejm:1, asj:1, ykm:1 };
+const pBust = id => PBUST[id] ? `assets/portraits/${id}_b.webp` : pSrc(id);
 function buildPortraitEmblems() {
   const emb = {};
   for (const k in PEMB) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + PEMB[k] + '</svg>'); emb[k] = im; }
@@ -6699,7 +6702,7 @@ function defaultGame() { return makeGame('시험', 1, [12, 12, 12, 12, 12]); }
         const l = lines[i], nm = lineName(l);
         const enemy = l.w && H[l.w] && !sideP.has(H[l.w].fac);
         $('dlgPt').className = 'pt' + (enemy ? ' e' : '');
-        $('dlgPt').innerHTML = l.w === 'pc' ? `<img src="${looksSrc(GAME.look)}" alt="${nm}">` : l.w && H[l.w] ? `<img src="${pSrc(l.w)}" alt="${nm}">` : '';
+        $('dlgPt').innerHTML = l.w === 'pc' ? `<img src="${looksSrc(GAME.look)}" alt="${nm}">` : l.w && H[l.w] ? `<img src="${pBust(l.w)}" alt="${nm}">` : '';
         $('dlgPt').style.visibility = l.w ? 'visible' : 'hidden';
         $('dlgName').innerHTML = (nm || '해설') + (l.fic ? '<small class="fic">가상 대사</small>' : '');
         const tx = $('dlgTx'); tx.textContent = l.t; tx.className = 'tx' + (l.w ? '' : ' nar');

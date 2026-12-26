@@ -184,7 +184,7 @@ body.pxui img.s,body.pxui .uleg img{image-rendering:pixelated}
   .board.paint .tok{width:96%}
   .board.paint .tok.hero{width:108%}
   body.pxui #info:not(.open) .st,body.pxui #info:not(.open) .note{display:none}
-  body.pxui #info .sw{width:56px;height:56px}
+  body.pxui #info .sw{width:68px;height:68px}
   body.pxui #info .nm b{font-size:17px}
   body.pxui #info:has(.nm)::after{content:"탭하면 자세히 ▾";grid-column:1/-1;font-size:10.5px;color:#a89a74;text-align:right;margin-top:-2px}
   body.pxui #info.open:has(.nm)::after{content:"접기 ▴"}

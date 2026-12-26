@@ -272,6 +272,9 @@ const PEMB = {
 };
 const PCOMP = {};
 const pSrc = id => PCOMP[id] || PURI(id, PIMG[id]);
+/* 상반신 컷(가슴 문양까지 보임): 대사 창에서 쓴다. 등록되지 않은 장수는 기본 초상을 쓴다 */
+const PBUST = { gwt:1, jm:1, djw:1, ejm:1, asj:1, ykm:1 };
+const pBust = id => PBUST[id] ? `assets/portraits/${id}_b.webp` : pSrc(id);
 function buildPortraitEmblems() {
   const emb = {};
   for (const k in PEMB) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + PEMB[k] + '</svg>'); emb[k] = im; }

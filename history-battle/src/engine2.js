@@ -424,7 +424,7 @@
         const l = lines[i], nm = lineName(l);
         const enemy = l.w && H[l.w] && !sideP.has(H[l.w].fac);
         $('dlgPt').className = 'pt' + (enemy ? ' e' : '');
-        $('dlgPt').innerHTML = l.w === 'pc' ? `<img src="${looksSrc(GAME.look)}" alt="${nm}">` : l.w && H[l.w] ? `<img src="${pSrc(l.w)}" alt="${nm}">` : '';
+        $('dlgPt').innerHTML = l.w === 'pc' ? `<img src="${looksSrc(GAME.look)}" alt="${nm}">` : l.w && H[l.w] ? `<img src="${pBust(l.w)}" alt="${nm}">` : '';
         $('dlgPt').style.visibility = l.w ? 'visible' : 'hidden';
         $('dlgName').innerHTML = (nm || '해설') + (l.fic ? '<small class="fic">가상 대사</small>' : '');
         const tx = $('dlgTx'); tx.textContent = l.t; tx.className = 'tx' + (l.w ? '' : ' nar');
