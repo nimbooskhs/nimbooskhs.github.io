@@ -5854,11 +5854,11 @@ function buildUnits(b) { return b.units.map(u => ({ ...u })); }
     if (miss) return false;
     TILEBUSY = true;
     try {
-      const P = 96, NW = W * P, NH = H_ * P, F = 22;
+      const P = 96, NW = W * P, NH = H_ * P, F = 30;
       const cv = document.createElement('canvas'); cv.width = NW; cv.height = NH; const x = cv.getContext('2d');
       const R = rng(W * 31 + H_ * 17 + ((BATTLE && BATTLE.id) || '').length), ch = (cx, cy) => (MAP[cy] && MAP[cy][cx]) || null;
       const tile = (c, dx, dy, k) => { const im = TILEIMG[c]; x.save(); x.translate(dx + P / 2, dy + P / 2); if (k & 1) x.scale(-1, 1); if (k & 2) x.scale(1, -1); x.drawImage(im, -P / 2, -P / 2, P, P); x.restore(); };
-      const kk = {}; for (let cy = 0; cy < H_; cy++) for (let cx = 0; cx < W; cx++) kk[cx + ',' + cy] = Math.floor(R() * 4);
+      const kk = {}; for (let cy = 0; cy < H_; cy++) for (let cx = 0; cx < W; cx++) kk[cx + ',' + cy] = MAP[cy][cx] === '.' ? 0 : Math.floor(R() * 4);
       for (let cy = 0; cy < H_; cy++) for (let cx = 0; cx < W; cx++) tile(MAP[cy][cx], cx * P, cy * P, kk[cx + ',' + cy]);
       // 이웃 칸과 종류가 다르면 이웃 그림이 가장자리에서 부드럽게 번지게 한다
       const tmp = document.createElement('canvas'); tmp.width = tmp.height = P; const t = tmp.getContext('2d');
