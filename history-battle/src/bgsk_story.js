@@ -261,7 +261,7 @@ let GROWFN = null;
 })();
 
 /* ---- 초상화 이미지 대체: PIMG에 등록된 장수는 assets/portraits/{id}.webp(실사풍)를 쓰고, 없으면 기본 svg를 쓴다 ---- */
-const PIMG = { gwt:'webp', jm:'webp', djw:'webp', ejm:'webp', asj:'webp', ykm:'webp', gch:'webp' };
+const PIMG = { gwt:'webp', jm:'webp', djw:'webp', ejm:'webp', asj:'webp', ykm:'webp', gch:'webp', ojo:'webp' };
 const PURI = (n, ext) => { if (ext === 'webp') return `assets/portraits/${n}.webp`; const S = window.PSVG && window.PSVG[n]; return S ? (PURI.c[n] || (PURI.c[n] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S))) : `assets/portraits/${n}.svg`; };
 PURI.c = {};
 /* ---- 국가 상징: 실사풍 초상 왼쪽 위에 로고처럼 코드로 얹는다(고구려 삼족오 · 백제 봉황 · 신라 금관) ---- */
@@ -273,7 +273,7 @@ const PEMB = {
 const PCOMP = {};
 const pSrc = id => PCOMP[id] || PURI(id, PIMG[id]);
 /* 상반신 컷(가슴 문양까지 보임): 대사 창에서 쓴다. 등록되지 않은 장수는 기본 초상을 쓴다 */
-const PBUST = { gwt:1, jm:1, djw:1, ejm:1, asj:1, ykm:1, gch:1 };
+const PBUST = { gwt:1, jm:1, djw:1, ejm:1, asj:1, ykm:1, gch:1, ojo:1 };
 const pBust = id => PBUST[id] ? `assets/portraits/${id}_b.webp` : pSrc(id);
 function buildPortraitEmblems() {
   const emb = {};
