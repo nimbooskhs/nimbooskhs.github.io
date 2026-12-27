@@ -1,5 +1,7 @@
 import re
-d='/home/claude/game/src/'
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+d=ROOT+'/src/'
 r=lambda f:open(d+f,encoding='utf-8').read()
 body=r('body.html')
 css=r('base.css')+r('extra.css')+".goal2{margin:6px 0 0;font-size:13px;color:#e6d9a8;line-height:1.6;max-width:640px}.goal2 b{color:#f0d37a;margin-right:6px}.tok.boat .spr{height:84%}.tok.boat::after{content:'';position:absolute;left:4%;right:4%;bottom:6%;height:26%;background:linear-gradient(#8a6238,#5a3c20);border:2px solid #24170b;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;z-index:-1}.tok.boat::before{display:none}\n"
@@ -33,5 +35,5 @@ html=f'''<!DOCTYPE html>
 </body>
 </html>
 '''
-open('/home/claude/game/index.html','w',encoding='utf-8').write(html)
+open(ROOT+'/index.html','w',encoding='utf-8').write(html)
 print(len(html))
