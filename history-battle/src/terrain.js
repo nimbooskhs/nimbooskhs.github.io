@@ -170,7 +170,43 @@
     el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
     el.innerHTML = o;
   }
+  /* 실사풍 지형 시안(?real=1): assets/tiles/real/{글자}.webp 가 모두 있을 때만 쓰고, 없으면 기존 그림을 쓴다 */
+  const REALT = /[?&]real=1/.test(location.search), TILEIMG = {}; let TILEBUSY = false;
+  function buildTerrainReal() {
+    const chars = [...new Set(MAP.flat())]; let miss = false;
+    for (const ch of chars) {
+      if (!(ch in TILEIMG)) { TILEIMG[ch] = null; const im = new Image(); im.onload = () => { TILEIMG[ch] = im; if (!TILEBUSY) buildTerrain(); }; im.onerror = () => { TILEIMG[ch] = false; }; im.src = `assets/tiles/real/${encodeURIComponent(ch === '.' ? 'plain' : ch)}.webp`; }
+      if (!TILEIMG[ch]) miss = true;
+    }
+    if (miss) return false;
+    TILEBUSY = true;
+    try {
+      const P = 96, NW = W * P, NH = H_ * P, F = 22;
+      const cv = document.createElement('canvas'); cv.width = NW; cv.height = NH; const x = cv.getContext('2d');
+      const R = rng(W * 31 + H_ * 17 + ((BATTLE && BATTLE.id) || '').length), ch = (cx, cy) => (MAP[cy] && MAP[cy][cx]) || null;
+      const tile = (c, dx, dy, k) => { const im = TILEIMG[c]; x.save(); x.translate(dx + P / 2, dy + P / 2); if (k & 1) x.scale(-1, 1); if (k & 2) x.scale(1, -1); x.drawImage(im, -P / 2, -P / 2, P, P); x.restore(); };
+      const kk = {}; for (let cy = 0; cy < H_; cy++) for (let cx = 0; cx < W; cx++) kk[cx + ',' + cy] = Math.floor(R() * 4);
+      for (let cy = 0; cy < H_; cy++) for (let cx = 0; cx < W; cx++) tile(MAP[cy][cx], cx * P, cy * P, kk[cx + ',' + cy]);
+      // 이웃 칸과 종류가 다르면 이웃 그림이 가장자리에서 부드럽게 번지게 한다
+      const tmp = document.createElement('canvas'); tmp.width = tmp.height = P; const t = tmp.getContext('2d');
+      for (let cy = 0; cy < H_; cy++) for (let cx = 0; cx < W; cx++) for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nc = ch(cx + ox, cy + oy); if (!nc || nc === MAP[cy][cx]) continue;
+        t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, P, P);
+        t.save(); t.translate(P / 2, P / 2); const k = kk[(cx + ox) + ',' + (cy + oy)]; if (k & 1) t.scale(-1, 1); if (k & 2) t.scale(1, -1); t.drawImage(TILEIMG[nc], -P / 2, -P / 2, P, P); t.restore();
+        const g = ox ? t.createLinearGradient(ox > 0 ? P : 0, 0, ox > 0 ? P - F : F, 0) : t.createLinearGradient(0, oy > 0 ? P : 0, 0, oy > 0 ? P - F : F);
+        g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        t.globalCompositeOperation = 'destination-in'; t.fillStyle = g; t.fillRect(0, 0, P, P);
+        x.drawImage(tmp, cx * P, cy * P);
+      }
+      const el = $('terrain'); el.setAttribute('class', 'terrain ' + ((BATTLE && BATTLE.time) || 'day'));
+      $('board').style.background = '#4a6e36'; el.setAttribute('viewBox', `0 0 ${NW} ${NH}`);
+      el.innerHTML = `<image href="${cv.toDataURL('image/jpeg', .88)}" width="${NW}" height="${NH}"/>`;
+      const cy2 = $('canopy'); if (cy2) cy2.style.display = 'none';
+    } finally { TILEBUSY = false; }
+    return true;
+  }
   function buildTerrain() {
+    if (REALT) { try { if (buildTerrainReal()) { const on0 = pxOn(); $('board').classList.toggle('px', !!on0); document.body.classList.toggle('pxui', !!on0); $('board').classList.toggle('paint', !!on0 && pxPaint()); return; } } catch (e) { console.error(e); } }
     const on = pxOn();
     $('board').classList.toggle('px', !!on); document.body.classList.toggle('pxui', !!on); $('board').classList.toggle('paint', !!on && pxPaint());
     if (on) { try { return buildTerrainPx(); } catch (e) { console.error(e); } }

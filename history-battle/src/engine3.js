@@ -272,6 +272,7 @@
     if (u.cls === 'nav') return 'nv';
     return null;
   }
+  const REALV = /[?&]real=1/.test(location.search);
   const spr = u => {
     if (pxOn()) {
       if (u.pc && u.look && PXD['pc' + u.look]) return PXD['pc' + u.look];
@@ -282,8 +283,9 @@
   };
   function tok(u) {
     const r = u.hp / u.maxHp;
-    const cls = ['tok', u.team, u.ch ? 'hero' : '', u.leader && u.ch ? 'ldr' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : '', (MAP[u.y] && MAP[u.y][u.x] === 'F') ? 'infor' : '', (pxOn() && !u.pc && (pxKind(u) || '')) ? 'k-' + (u.id && H[u.id] && u.sp === 'gs' ? 'cb' : pxKind(u)) : ''].join(' ');
-    return `<div class="${cls}"><img class="spr" src="${spr(u)}" alt="">${u.ch ? `<b class="ech">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : u.wk > 0 ? '<i class="hidtag">약화</i>' : u.shd > 0 ? '<i class="hidtag">둔갑</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
+    const chipp = REALV && u.ch && !u.pc && typeof PIMG !== 'undefined' && PIMG[u.id];
+    const cls = ['tok', u.team, u.ch ? 'hero' : '', chipp ? 'chipp' : '', u.leader && u.ch ? 'ldr' : '', u.done ? 'done' : '', u === S.sel ? 'sel' : '', onBoat(u) ? 'boat' : '', u.hid ? 'hid' : '', (MAP[u.y] && MAP[u.y][u.x] === 'F') ? 'infor' : '', (pxOn() && !u.pc && (pxKind(u) || '')) ? 'k-' + (u.id && H[u.id] && u.sp === 'gs' ? 'cb' : pxKind(u)) : ''].join(' ');
+    return `<div class="${cls}"><img class="spr" src="${chipp ? 'assets/portraits/' + u.id + '.webp' : spr(u)}" alt="">${u.ch ? `<b class="ech">${u.ch}</b>` : ''}${u.hid ? '<i class="hidtag">복병</i>' : u.conf > 0 ? '<i class="hidtag">혼란</i>' : u.wk > 0 ? '<i class="hidtag">약화</i>' : u.shd > 0 ? '<i class="hidtag">둔갑</i>' : ''}<b class="hp"><u style="width:${(r * 100).toFixed(0)}%;background:${hpColor(r)}"></u></b></div>`;
   }
   function infoHtml(u) {
     if (!u) return '<p class="muted">부대를 누르면 능력치가 표시됩니다.</p>';

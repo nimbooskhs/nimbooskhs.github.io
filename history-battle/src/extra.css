@@ -284,3 +284,10 @@ html{-webkit-text-size-adjust:100%}
 .btns{grid-template-columns:1fr 1fr 1fr 1.35fr}
 #vBattle .btns button{white-space:nowrap!important;padding-left:4px;padding-right:4px;font-size:clamp(12px,3.4vw,15px)}
 .tok .ech{display:none!important}
+
+/* 실사풍 시안(?real=1): 장수 토큰을 초상 칩으로 */
+.board.paint .tok.chipp .spr,.tok.chipp .spr{image-rendering:auto;border-radius:50%;object-fit:cover;object-position:50% 45%;width:104%;height:104%;left:-2%;top:-14%;bottom:auto;transform:none;border:3px solid #6fa8f0;box-shadow:0 2px 6px #000b,0 0 0 2px #1b2a44;filter:none}
+.board.paint .tok.chipp.e .spr,.tok.chipp.e .spr{border-color:#e0605a;box-shadow:0 2px 6px #000b,0 0 0 2px #4a1614}
+.board.paint .tok.chipp.hero .spr{filter:none}
+.board.paint .tok.chipp::before{display:none}
+.board.paint .tok.chipp.sel .spr{border-color:#fff}
