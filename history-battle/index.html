@@ -1066,7 +1066,7 @@ BATTLES.bae_hws = {
   ]
 };
 
-/* ---------- 백제 3: 백강 (663) ---------- */
+/* ---------- 바다 지도(수전 맵) ---------- */
 const SEA = [
   "..FwBBBBBBBB",
   "..DwBBBBwBBB",
@@ -1081,21 +1081,6 @@ const SEA = [
   "...wBBBBBBBB",
   "..FwBBBBBBBB"
 ];
-BATTLES.bae_baekgang = {
-  theme: 'summer', id: 'bae_baekgang', nation: 'bae', title: '백강 전투', year: '663년', side: { p: '백제 부흥군·왜', e: '당' },
-  map: SEA, mode: 'leader', limit: 10,
-  goalWin: '당의 수군 지휘관 유인궤를 쓰러뜨리기',
-  goalLose: '부여풍이 쓰러지거나, 부흥군·왜군이 전멸하거나, 10턴이 지나면 패배',
-  units: [
-    hr('p','by',2,5,{ leader:true }), hr('p','abe',5,3), hr('p','ech',5,8), hr('p','jss',1,4),
-    P('wa','nav',5,1), P('wa','nav',5,5), P('wa','nav',5,10), P('wa','nav',4,3), P('bur','nav',3,8),
-    P('bur','inf',1,3), P('bur','inf',1,8), P('bur','arc',2,4), P('bur','arc',2,7,'n',{ amb:true }),
-    hr('e','lig',10,5,{ leader:true, ...HOLD(4, 4) }), hr('e','sis',9,5,HOLD(4, 4)), hr('e','lwn',10,9,HOLD(4, 4)),
-    E('tang','nav',9,2,'e',HOLD(4,4)), E('tang','nav',9,4,'e',HOLD(4,4)), E('tang','nav',9,6,'e',HOLD(4,4)), E('tang','nav',9,8,'e',HOLD(4,4)), E('tang','nav',10,3,'e',HOLD(4,4)), E('tang','nav',10,7,'e',HOLD(4,4)), E('tang','nav',8,3,'e',HOLD(4,4)), E('tang','nav',8,7,'e',HOLD(4,4)), E('tang','nav',10,11,'e',HOLD(4,4)),
-    E('tang','arc',10,1,'n',HOLD(4,4)), E('tang','arc',10,10,'n',HOLD(4,4))
-  ]
-};
-
 /* ---------- 신라 1: 관산성 (554) ---------- */
 BATTLES.sil_gwansan = {
   join: ['kmr'],
@@ -1825,7 +1810,7 @@ grow('gog_pyeongyang', {
 
 const NATIONS = [
   { id: 'gog', name: '고구려', color: '#3fae7a', battles: ['jm_malgal', 'jm_biryu', 'jm_haeng', 'jm_okjeo', 'gwt_gwanmi', 'gwt_paeryeo', 'gwt_arisu', 'gwt_jongbal', 'gwt_sukgun', 'gwt_daebang', 'gwt_yodong', 'gwt_dongbuyeo', 'ejm_yodong', 'ejm_yuin', 'gog_salsu', 'ykm_coup', 'ykm_dangsung', 'ykm_jupil', 'gog_ansi', 'ykm_sasu', 'gog_pyeongyang'] },
-  { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'] },
+  { id: 'bae', name: '백제', color: '#d9503f', battles: ['bae_pyeongyang', 'bae_hws'] },
   { id: 'sil', name: '신라', color: '#4a82d4', battles: ['sil_gwansan', 'sil_hws', 'sil_gibolpo'] }
 ];
 
@@ -2260,7 +2245,7 @@ Object.assign(BATTLES.bae_pyeongyang, { nation:'sg', join:['gg'], lvRange:[54 + 
 Object.assign(BATTLES.bae_hws, { nation:'sg', lvRange:[54 + 13, 62 + 13], scale:0.2, hard:1.0 });
 
 // 옛 전투 데이터 속 근초고왕·근구수·계백에게 새 병종·특성 적용
-for (const id of ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'])
+for (const id of ['bae_pyeongyang', 'bae_hws'])
   for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb', 'cs', 'sy', 'sg', 'mgh', 'ggw', 'ys'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }
 
 /* =====================  천계(백제편) 15전: 수·당 ~ 전한 막북  ===================== */
@@ -3657,33 +3642,6 @@ STORY.bae_hws = {
   ],
   lose: [
     N('계백이 쓰러지고 결사대는 흩어졌다. 황산벌을 넘은 신라군은 사비성으로 향한다.')
-  ],
-  after: ''
-};
-
-/* ---------- 백제 3: 백강 ---------- */
-STORY.bae_baekgang = {
-  summary: '백제 부흥군과 왜의 수군이 당의 수군과 마주친다. 유인궤를 쓰러뜨려라.',
-  intro: '663년 8월, 백제 부흥군은 왜의 지원 함대와 함께 백강 하구로 나아갔습니다. 당의 수군은 유인궤와 손인사가 이끌었습니다. 일본서기에는 왜군의 배 4백 척이 불에 탔다는 기록이 있습니다.',
-  history: '실제로는 왜 수군이 대열 없이 달려들었다가 당의 진형에 막혀 크게 패했고 부여풍은 고구려로 달아났습니다. 이 판의 승리는 게임을 위한 설정입니다. 복신과 도침은 이미 숨졌고 흑치상지는 당에 항복한 뒤였으므로 등장하지 않습니다.',
-  log: '백강 하구에서 당의 수군과 마주쳤다. 배는 대하(바다) 칸에서만 움직입니다.',
-  pre: [
-    N('강변 숲에는 부흥군 궁병이 숨어 있다. 뭍의 성채와 마을에서는 병력을 추스를 수 있다.'),
-    D('by', '당의 함대가 눈앞에 있소. 왜의 장군들이여, 우리와 함께 백제를 되찾읍시다.'),
-    D('abe', '우리의 배는 많다. 정면으로 부딪쳐 적의 대열을 부수겠다.'),
-    D('lig', '적이 몰려온다. 진형을 지키며 기다려라. 서두르는 쪽이 먼저 무너질 것이다.'),
-    N('당의 수군은 대열을 유지한 채 움직이지 않는다. 화공으로 적의 배를 노려 보자.')
-  ],
-  events: [
-    { turn: 4, lines: [D('sis', '진형을 풀 때가 왔다. 양쪽에서 적을 감싸라!')] },
-    { dead: 'lig', lines: [N('당의 지휘선이 흔들리면서 대열이 무너졌다.')] }
-  ],
-  win: [
-    N('당의 수군 진형이 무너지고 백제 부흥군과 왜의 함대가 백강에서 앞서나갔다. 이 맵에서는 부흥의 꿈이 이어졌다.'),
-    D('by', '백제는 아직 끝나지 않았소. 이 바다를 지켜낸 이들의 이름을 기억하겠소.')
-  ],
-  lose: [
-    N('왜의 배들이 하나둘 불타 사라졌다. 백제의 마지막 저항이 바다에서 꺾였다.')
   ],
   after: ''
 };
@@ -5455,7 +5413,6 @@ NATION_STORY.sg.bg = '삼국시대편은 고구려·백제·신라 세 나라의
   const addDuel = (id, b, a, l) => { if (!B[id]) return; if (!DUEL_L[b]) DUEL_L[b] = l; const t = DUEL(b, a); B[id].triggers = [...(B[id].triggers || []), t]; };
   addDuel('bae_hws', 'gc', ['gb'], ['신라의 화랑 관창이다! 계백 장군, 한 수 청합니다!', '아직 어리구나… 허나 그 용기는 가상하다.', '신라의 화랑은 물러서지 않는다!']);
   addDuel('sil_hws', 'gb', ['gc'], ['백제의 계백이다! 어린 화랑이 덤비는가!', '살아서 돌려보내겠다… 다시 오너라.', '내 칼은 아직 녹슬지 않았다!']);
-  addDuel('bae_baekgang', 'sis', ['jss'], ['당의 손인사다. 백제 부흥군 따위가 막겠느냐!', '주류성의 사나이를 얕봤구나…', '부흥군의 끝이다!']);
   addDuel('gog_ansi', 'jsm', ['asj'], ['당의 장손무기다. 안시성주, 항복하라!', '성이 이리 단단할 줄이야…', '성문은 열리지 않는다!']);
   addDuel('ykm_jupil', 'jsm', ['gys'], ['당의 장손무기다. 고연수, 산에서 내려오라!', '산 위의 기세가 보통이 아니군…', '내려오지 않겠다!']);
   addDuel('bae_gajam', 'cdk', ['bmw'], ['신라의 찬덕이다! 이 성은 죽어도 내주지 않는다!', '성을 지키지 못하다니…', '신라의 성은 쉽게 열리지 않는다!']);

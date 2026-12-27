@@ -152,5 +152,5 @@ Object.assign(BATTLES.bae_pyeongyang, { nation:'sg', join:['gg'], lvRange:[54 + 
 Object.assign(BATTLES.bae_hws, { nation:'sg', lvRange:[54 + 13, 62 + 13], scale:0.2, hard:1.0 });
 
 // 옛 전투 데이터 속 근초고왕·근구수·계백에게 새 병종·특성 적용
-for (const id of ['bae_pyeongyang', 'bae_hws', 'bae_baekgang'])
+for (const id of ['bae_pyeongyang', 'bae_hws'])
   for (const u of BATTLES[id].units) if (['gch', 'gg', 'gb', 'cs', 'sy', 'sg', 'mgh', 'ggw', 'ys'].includes(u.id)) { u.sp = H[u.id].sp; u.kind = H[u.id].kind; }
