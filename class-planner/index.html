@@ -164,10 +164,11 @@ summary{cursor:pointer;min-height:32px}
 </section>
 
 <section id="s5d" hidden>
-  <h2>7. 같은 반이 되면 안 되는 학생 (선택)</h2>
-  <p class="small">한 줄에 구학번 두 개씩(예: 20401 20512) 적습니다. 이동반(고정학급)이 같지 않도록 이동반 구성을 최소한으로 바꾸고, 타임 배정 계산 뒤에는 이동수업 분반도 가능하면 분리합니다. 분리할 수 없는 쌍은 그대로 두고 목록으로 알려 드립니다. 입력한 학번은 이 화면 안에서만 쓰이며, 작업 저장 파일에는 들어갑니다.</p>
-  <textarea id="pairTxt" rows="5" style="width:100%;max-width:420px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit" aria-label="같은 반이 되면 안 되는 학생 쌍"></textarea>
-  <div class="tools"><button type="button" id="pairSave">쌍 적용·확인</button><button type="button" class="pri" id="pairSep">이동반에서 분리하기</button></div>
+  <h2>7. 같은 반·다른 반 희망 학생 (선택)</h2>
+  <p class="small">구학번으로 입력합니다. 「반」은 새로 편성되는 이동반(고정학급)입니다. 한 줄에 한 묶음을 적고, 줄 앞에 <strong>다른</strong> 또는 <strong>같은</strong>, 뒤에 <strong>꼭</strong> 또는 <strong>가능하면</strong>을 적습니다(생략하면 「다른」·「꼭」). 예: <code>다른 20401 20512</code>, <code>같은 20203 20307 20311 가능하면</code>.
+  엑셀 양식(구분·구학번·우선순위 열)을 올려도 됩니다. 같은 반 희망이 3명이면 모두 같은 이동반으로, 이동수업 분반은 가능하면 같게 맞춥니다(2명씩만 맞아도 괜찮습니다). 다른 반 희망은 이동반을 다르게, 분반도 가능하면 다르게 합니다. 맞출 수 없는 묶음은 그대로 두고 목록으로 알려 드립니다. 입력한 학번은 이 화면 안에서만 쓰이며, 작업 저장 파일에는 들어갑니다.</p>
+  <textarea id="pairTxt" rows="6" style="width:100%;max-width:460px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit" aria-label="같은 반·다른 반 희망 학생"></textarea>
+  <div class="tools"><input type="file" id="pairFile" accept=".xlsx" hidden><button type="button" id="pairUp">엑셀 양식 올리기</button><button type="button" id="pairSave">입력 확인</button><button type="button" class="pri" id="pairSep">이동반에 반영하기</button></div>
   <div id="pairOut"></div>
 </section>
 
@@ -531,11 +532,11 @@ let _seed=0;$('rerun').addEventListener('click',()=>{if(S)runBands(++_seed)});
 
 /* ---------- 저장·불러오기 ---------- */
 $('save').addEventListener('click',()=>{if(!S)return;
-  const o={app:'class-planner',v:6,pairs:PAIRS,tt:S.tt||null,res:S.res||null,sk:S.sk||null,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
+  const o={app:'class-planner',v:7,wish:WISH,tt:S.tt||null,res:S.res||null,sk:S.sk||null,axis:S.axis||null,groups:S.groups,subs:S.subs,set:S.set,studs:S.studs,bands:S.bands||[],cfg:S.cfg||null,assign:S.assign||null};
   saveFile('이동수업_작업저장.json',new Blob([JSON.stringify(o)],{type:'application/json'}),'saveMsg')});
 $('load').addEventListener('click',()=>$('jfile').click());
 $('jfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,tt:o.tt||null,res:o.res||null,sk:o.sk||null,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};PAIRS=Array.isArray(o.pairs)?o.pairs:[];$('pairTxt').value=PAIRS.map(x=>x.join(' ')).join('\n');finish();if(S.res&&S.res.length){R={studs:S.res,sk:S.sk,tt:S.tt,file:'저장'};$('rBox').hidden=false;renderResult()}setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
+  try{const o=JSON.parse(await f.text());if(o.app!=='class-planner'||!o.subs||!o.studs)throw 0;S={groups:o.groups,subs:o.subs,studs:o.studs,set:o.set,tt:o.tt||null,res:o.res||null,sk:o.sk||null,axis:o.axis||null,bands:o.axis?(o.bands||[]):[],cfg:o.cfg||undefined,assign:o.axis?(o.assign||null):null};WISH=Array.isArray(o.wish)?o.wish:(Array.isArray(o.pairs)?o.pairs.map(x=>({kind:'diff',ids:x,prio:'high'})):[]);$('pairTxt').value=wishText();finish();if(S.res&&S.res.length){R={studs:S.res,sk:S.sk,tt:S.tt,file:'저장'};$('rBox').hidden=false;renderResult()}setMsg(`저장해 둔 작업을 불러왔어요. (학생 ${S.studs.length}명)`)}
   catch(e){setMsg('이 페이지에서 저장한 작업 파일(.json)이 아니에요.',1)}});
 
 /* ---------- 집계 결과 엑셀 ---------- */
@@ -742,7 +743,7 @@ function buildResult(units,B,out){
     const grp={};Object.keys(c).forEach(n=>{if(n[0]==='x'){const [j,i,p]=n.slice(1).split('_').map(Number);slotOf[j][i]=p;(grp[i+'_'+p]=grp[i+'_'+p]||[]).push(j)}});
     Object.keys(grp).forEach(key=>{const [i,p]=key.split('_').map(Number),kf=c[`k${i}_${p}`]||1,list=grp[key].slice().sort((a,b)=>(/남/.test(S.studs[a].sex)?0:1)-(/남/.test(S.studs[b].sex)?0:1)||Math.abs(S.assign[S.studs[a].id])-Math.abs(S.assign[S.studs[b].id])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
       list.forEach((j,q)=>{sec[j][i]={sec:`${L[u.off+p]}${q%kf+1}반`,fixed:false}})})});
-  separateSections(units,sec);
+  separateSections(units,sec);joinSections(units,sec);
   const bandNo=st=>{const a=S.assign[st.id];return a>0?a:nb+(-a)},bandLab=st=>{const a=S.assign[st.id];if(a>0){const b=S.bands[a-1],sb=S.subs[b.subj];return `${S.axis&&S.axis.types[b.type]&&!S.axis.none?S.axis.types[b.type].name+' | ':''}${S.groups[sb.g].sem} ${sb.name}`}return '혼합반 '+String.fromCharCode(65+(-a-1))};
   const studs=S.studs.map((st,j)=>{const o={old:String(st.id),nw:'',name:'',sex:st.sex,band:String(bandNo(st)),fix:bandLab(st),mi:{},sem:{}};
     units.forEach(u=>{o.sem[u.key]=u.subs.filter(i=>slotOf[j][i]!=null).map(i=>({slot:L[u.off+slotOf[j][i]],subj:S.subs[i].name,sec:sec[j][i].sec,fixed:sec[j][i].fixed}));o.mi[u.key]=''});
@@ -756,65 +757,110 @@ function buildResult(units,B,out){
   S.tt=tt;S.res=studs;S.sk=units.map(u=>u.key);R={studs,sk:S.sk,tt,file:'(이 화면에서 계산)'};$('rBox').hidden=false;renderResult();
   rMsg('이 화면에서 계산한 결과입니다. 이름은 읽지 않았으므로 이름과 신학번은 비어 있습니다.')}
 
-/* ---------- 7. 같은 반 금지 쌍 ---------- */
-let PAIRS=[];
-function parsePairs(t){const out=[],bad=[];t.split(/\n/).forEach(l=>{if(!l.trim())return;const m=l.match(/\d{4,7}/g);if(m&&m.length===2&&m[0]!==m[1])out.push([m[0],m[1]]);else bad.push(l.trim())});return {out,bad}}
-function pairIdx(){const ix=new Map(S.studs.map((st,j)=>[String(st.id),j]));return PAIRS.map(([a,b])=>[ix.get(a),ix.get(b),a,b])}
+/* ---------- 7. 같은 반·다른 반 희망 ---------- */
+let WISH=[];
+function parseWish(t){const out=[],bad=[];t.split(/\n/).forEach(l=>{if(!l.trim())return;const ids=[...new Set(l.match(/\d{4,7}/g)||[])];if(ids.length<2){bad.push(l.trim());return}out.push({kind:/같은/.test(l)?'same':'diff',ids,prio:/가능하면/.test(l)?'low':'high'})});
+  return {out:out.map((w,i)=>[w,i]).sort((a,b)=>(a[0].prio==='high'?0:1)-(b[0].prio==='high'?0:1)||a[1]-b[1]).map(x=>x[0]),bad}}
+function wishText(){return WISH.map(w=>`${w.kind==='same'?'같은':'다른'} ${w.ids.join(' ')} ${w.prio==='low'?'가능하면':'꼭'}`).join('\n')}
+function wishIdx(){const ix=new Map(S.studs.map((st,j)=>[String(st.id),j]));return WISH.map(w=>({...w,idx:w.ids.map(id=>ix.has(id)?ix.get(id):null),missing:w.ids.filter(id=>!ix.has(id))}))}
 function bandName(a){return a>0?`${a}반`:`혼합반 ${String.fromCharCode(65+(-a-1))}`}
-function pairStatus(){
-  if(!S||!S.assign)return {same:[],missing:[]};
-  const same=[],missing=[];pairIdx().forEach(([x,y,a,b])=>{if(x==null||y==null)missing.push([a,b]);else if(S.assign[S.studs[x].id]===S.assign[S.studs[y].id])same.push([a,b,S.assign[S.studs[x].id]])});return {same,missing}}
-function paintPairs(extra){
-  const {same,missing}=pairStatus();let h='';
-  h+=`<p>입력한 쌍 ${PAIRS.length}개</p>`;
-  if(missing.length)h+=`<div class="note"><strong>파일에서 찾지 못한 학번이 있는 쌍 ${missing.length}개:</strong> ${missing.map(x=>esc(x.join('·'))).join(', ')}</div>`;
-  if(S&&S.assign)h+=same.length?`<div class="note"><strong>같은 이동반에 들어 있는 쌍 ${same.length}개:</strong> ${same.map(x=>esc(x[0]+'·'+x[1])+' ('+bandName(x[2])+')').join(', ')}</div>`:(PAIRS.length?'<p class="ok">입력한 쌍은 모두 서로 다른 이동반에 있습니다.</p>':'');
-  else if(PAIRS.length)h+='<p class="small">이동반 배정(6번 「자동 배정」)을 한 뒤 「이동반에서 분리하기」를 누르세요.</p>';
+function wishStatus(){
+  if(!S||!S.assign)return {dsame:[],ssplit:[],missing:[]};
+  const bo=j=>S.assign[S.studs[j].id],dsame=[],ssplit=[],missing=[];
+  wishIdx().forEach(w=>{if(w.missing.length){missing.push(w.ids.join('·'));return}
+    if(w.kind==='diff'){for(let i=0;i<w.idx.length;i++)for(let k=i+1;k<w.idx.length;k++)if(bo(w.idx[i])===bo(w.idx[k]))dsame.push(`${w.ids[i]}·${w.ids[k]} (${bandName(bo(w.idx[i]))})`)}
+    else if(new Set(w.idx.map(bo)).size>1)ssplit.push(w.ids.join('·'))});
+  return {dsame,ssplit,missing}}
+function paintWish(extra){
+  const st=wishStatus();let h=`<p>입력한 묶음 ${WISH.length}개 (다른 반 ${WISH.filter(w=>w.kind==='diff').length}, 같은 반 ${WISH.filter(w=>w.kind==='same').length})</p>`;
+  if(st.missing.length)h+=`<div class="note"><strong>파일에서 찾지 못한 학번이 있는 묶음 ${st.missing.length}개:</strong> ${st.missing.map(esc).join(', ')}</div>`;
+  if(S&&S.assign){
+    if(st.dsame.length)h+=`<div class="note"><strong>같은 이동반에 있는 「다른 반 희망」 ${st.dsame.length}쌍:</strong> ${st.dsame.map(esc).join(', ')}</div>`;
+    if(st.ssplit.length)h+=`<div class="note"><strong>이동반이 갈라진 「같은 반 희망」 ${st.ssplit.length}묶음:</strong> ${st.ssplit.map(esc).join(', ')}</div>`;
+    if(WISH.length&&!st.dsame.length&&!st.ssplit.length&&!st.missing.length)h+='<p class="ok">입력한 희망이 이동반에 모두 반영되어 있습니다.</p>'}
+  else if(WISH.length)h+='<p class="small">이동반 배정(6번 「자동 배정」)을 한 뒤 「이동반에 반영하기」를 누르세요.</p>';
   $('pairOut').innerHTML=h+(extra||'')}
-$('pairSave').addEventListener('click',()=>{const r=parsePairs($('pairTxt').value);PAIRS=r.out;paintPairs(r.bad.length?`<div class="note">형식이 맞지 않아 읽지 못한 줄 ${r.bad.length}개: ${r.bad.map(esc).join(' / ')}</div>`:'')});
-$('pairSep').addEventListener('click',()=>{if(!S)return;const r=parsePairs($('pairTxt').value);PAIRS=r.out;
-  if(!S.assign){paintPairs();return}
-  const tp=S.studs.map(typeOf),bandOf=j=>S.assign[S.studs[j].id],ix=pairIdx().filter(p=>p[0]!=null&&p[1]!=null),partners=S.studs.map(()=>new Set());
-  ix.forEach(([x,y])=>{partners[x].add(y);partners[y].add(x)});
+$('pairSave').addEventListener('click',()=>{const r=parseWish($('pairTxt').value);WISH=r.out;paintWish(r.bad.length?`<div class="note">학번이 두 개 이상 없어 읽지 못한 줄 ${r.bad.length}개: ${r.bad.map(esc).join(' / ')}</div>`:'')});
+$('pairUp').addEventListener('click',()=>$('pairFile').click());
+$('pairFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  let X;try{X=await loadExcelJS()}catch(e){$('pairOut').innerHTML='<p class="msg err">엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';return}
+  try{const wb=new X.Workbook();await wb.xlsx.load(await f.arrayBuffer());const ws=wb.getWorksheet('입력')||wb.worksheets[0],H={};
+    for(let c=1;c<=ws.columnCount;c++){const v=String(cv(ws.getCell(1,c))||'').trim();if(v)H[v]=c}
+    if(!H['구분']||!H['구학번 1']){$('pairOut').innerHTML='<p class="msg err">「구분」, 「구학번 1」 열이 있는 양식이 필요해요.</p>';return}
+    const g=(r,k)=>H[k]?String(cv(ws.getCell(r,H[k]))||'').trim():'',lines=[];
+    for(let r=2;r<=ws.rowCount;r++){if(/^\(예시\)/.test(g(r,'이름 1')))continue;const ids=[1,2,3,4].map(n=>g(r,'구학번 '+n)).filter(x=>/^\d{4,7}$/.test(x));
+      if(ids.length>=2)lines.push(`${/같은/.test(g(r,'구분'))?'같은':'다른'} ${ids.join(' ')} ${/가능/.test(g(r,'우선순위'))?'가능하면':'꼭'}`)}
+    $('pairTxt').value=lines.join('\n');const r=parseWish($('pairTxt').value);WISH=r.out;paintWish(`<p class="ok">양식에서 ${lines.length}줄을 읽었어요.</p>`)}
+  catch(e){console.error(e);$('pairOut').innerHTML='<p class="msg err">양식을 읽지 못했어요.</p>'}});
+$('pairSep').addEventListener('click',()=>{if(!S)return;const r=parseWish($('pairTxt').value);WISH=r.out;
+  if(!S.assign){paintWish();return}
+  const tp=S.studs.map(typeOf),bo=j=>S.assign[S.studs[j].id],NS=S.studs.length,W=wishIdx().filter(w=>!w.missing.length);
+  const dp=S.studs.map(()=>new Set());W.filter(w=>w.kind==='diff').forEach(w=>w.idx.forEach(a=>w.idx.forEach(b=>{if(a!==b)dp[a].add(b)})));
   const elig=(j,b)=>b<0?true:(tp[j].t===S.bands[b-1].type&&S.studs[j].picks.includes(S.bands[b-1].subj));
-  const clash=(j,Y,ex)=>{for(const q of partners[j])if(q!==ex&&bandOf(q)===Y)return true;return false};
-  const male=j=>/남/.test(S.studs[j].sex)?1:0;let moved=0;const fail=[];
-  ix.forEach(([x,y,a,b])=>{if(bandOf(x)!==bandOf(y))return;
-    let best=null;
-    for(const cand of [x,y]){const X=bandOf(cand);
-      for(let c=0;c<S.studs.length;c++){const Y=bandOf(c);if(Y===X||c===cand)continue;
-        if(!elig(cand,Y)||!elig(c,X)||clash(cand,Y,c)||clash(c,X,cand))continue;
-        const cost=(male(cand)!==male(c)?1000:0)+((X<0||Y<0)&&tp[cand].key!==tp[c].key?10:0)+Math.random();
-        if(!best||cost<best.cost)best={cost,cand,c,X,Y}}}
-    if(best){S.assign[S.studs[best.cand].id]=best.Y;S.assign[S.studs[best.c].id]=best.X;moved++}else fail.push([a,b])});
+  const clash=(j,Y,ex)=>{for(const q of dp[j])if(q!==ex&&bo(q)===Y)return true;return false};
+  const male=j=>/남/.test(S.studs[j].sex)?1:0,cost=(m,c,X,Y)=>(male(m)!==male(c)?1000:0)+((X<0||Y<0)&&tp[m].key!==tp[c].key?10:0)+Math.random();
+  const prot=new Set(),failS=[],failD=[];let moved=0;
+  W.filter(w=>w.kind==='same').forEach(w=>{let best=null;
+    [...new Set(S.studs.map((_,j)=>bo(j)))].forEach(Y=>{
+      const mv=w.idx.filter(m=>bo(m)!==Y);if(mv.some(m=>!elig(m,Y)||clash(m,Y,-1)))return;
+      let tot=100*mv.length;const plan=[],taken=new Set();
+      for(const m of mv){const X=bo(m);let bc=null;
+        for(let c=0;c<NS;c++){if(bo(c)!==Y||w.idx.includes(c)||prot.has(c)||taken.has(c)||!elig(c,X)||clash(c,X,m))continue;const k=cost(m,c,X,Y);if(!bc||k<bc.k)bc={c,k}}
+        if(!bc)return;taken.add(bc.c);plan.push([m,bc.c,X,Y]);tot+=bc.k}
+      if(!best||tot<best.tot)best={tot,plan}});
+    if(!best){failS.push(w.ids.join('·'));return}
+    best.plan.forEach(([m,c,X,Y])=>{S.assign[S.studs[m].id]=Y;S.assign[S.studs[c].id]=X;moved++});w.idx.forEach(m=>prot.add(m))});
+  W.filter(w=>w.kind==='diff').forEach(w=>{for(let i=0;i<w.idx.length;i++)for(let k=i+1;k<w.idx.length;k++){const x=w.idx[i],y=w.idx[k];if(bo(x)!==bo(y))continue;let best=null;
+    for(const cand of [x,y]){if(prot.has(cand))continue;const X=bo(cand);
+      for(let c=0;c<NS;c++){const Y=bo(c);if(Y===X||c===cand||prot.has(c)||!elig(cand,Y)||!elig(c,X)||clash(cand,Y,c)||clash(c,X,cand))continue;const kk=cost(cand,c,X,Y);if(!best||kk<best.kk)best={kk,cand,c,X,Y}}}
+    if(best){S.assign[S.studs[best.cand].id]=best.Y;S.assign[S.studs[best.c].id]=best.X;moved++}else failD.push(`${w.ids[i]}·${w.ids[k]}`)}});
   S.res=null;S.tt=null;R=null;$('rBox').hidden=true;if(typeof showBands==='function')showBands();
-  paintPairs(`<p class="${fail.length?'':'ok'}">${moved}쌍을 서로 다른 이동반으로 옮겼습니다.${moved?' (학생 2명씩 맞바꿔 인원은 그대로입니다. 타임 배정은 다시 계산해야 합니다.)':''}</p>`+(fail.length?`<div class="note"><strong>분리하지 못한 쌍 ${fail.length}개:</strong> ${fail.map(x=>esc(x.join('·'))).join(', ')}</div>`:''))});
-/* 분반 분리: 같은 타임·같은 과목의 다른 분반 학생과 분반을 맞바꿈 */
+  paintWish(`<p class="${failS.length||failD.length?'':'ok'}">학생 ${moved}쌍을 서로 맞바꿔 반영했습니다.${moved?' (인원은 그대로입니다. 타임 배정은 다시 계산해야 합니다.)':''}</p>`+(failS.length?`<div class="note"><strong>같은 반으로 맞추지 못한 묶음 ${failS.length}개:</strong> ${failS.map(esc).join(', ')}</div>`:'')+(failD.length?`<div class="note"><strong>다른 반으로 나누지 못한 쌍 ${failD.length}개:</strong> ${failD.map(esc).join(', ')}</div>`:''))});
+/* 분반 반영: 다른 반 희망은 분리, 같은 반 희망은 같은 분반으로 (같은 타임·같은 과목 안에서 학생끼리 분반을 맞바꿈) */
+function secBuild(units,sec){const subjAll=new Set();units.forEach(u=>u.subs.forEach(i=>subjAll.add(i)));const members=new Map(),key=(i,l)=>i+'|'+l;
+  S.studs.forEach((st,j)=>{subjAll.forEach(i=>{const e=sec[j][i];if(e){const k=key(i,e.sec);if(!members.has(k))members.set(k,[]);members.get(k).push(j)}})});return {subjAll,members,key}}
+function secSwap(sec,members,key,i,a,la,b,lb){sec[a][i].sec=lb;sec[b][i].sec=la;const A=members.get(key(i,la)),B=members.get(key(i,lb));A.splice(A.indexOf(a),1,b);B.splice(B.indexOf(b),1,a)}
 function separateSections(units,sec){
-  if(!PAIRS.length)return;
-  const ix=pairIdx().filter(p=>p[0]!=null&&p[1]!=null),partners=S.studs.map(()=>new Set());ix.forEach(([x,y])=>{partners[x].add(y);partners[y].add(x)});
-  const subjAll=new Set();units.forEach(u=>u.subs.forEach(i=>subjAll.add(i)));
-  const members=new Map();const key=(i,l)=>i+'|'+l;
-  S.studs.forEach((st,j)=>{subjAll.forEach(i=>{const e=sec[j][i];if(e)(members.get(key(i,e.sec))||members.set(key(i,e.sec),[]).get(key(i,e.sec))).push(j)})});
-  const slotL=l=>l[0];
-  ix.forEach(([x,y])=>{subjAll.forEach(i=>{const ex=sec[x][i],ey=sec[y][i];if(!ex||!ey||ex.sec!==ey.sec||ex.fixed)return;
-    for(const cand of [x,y]){const cur=sec[cand][i].sec,list=[...subjAll].length?[...members.entries()].filter(([k])=>k.startsWith(i+'|')&&slotL(k.split('|')[1])===slotL(cur)&&k.split('|')[1]!==cur):[];
-      let done=false;
-      for(const [k,l] of list){const tgt=k.split('|')[1];
-        for(const c of l){if(sec[c][i].fixed)continue;
-          const badC=[...partners[cand]].some(q=>sec[q][i]&&sec[q][i].sec===tgt),badD=[...partners[c]].some(q=>sec[q][i]&&sec[q][i].sec===cur&&q!==cand);
-          if(badC||badD)continue;
-          sec[cand][i].sec=tgt;sec[c][i].sec=cur;
-          const a1=members.get(key(i,cur)),a2=members.get(key(i,tgt));a1.splice(a1.indexOf(cand),1,c);a2.splice(a2.indexOf(c),1,cand);done=true;break}
-        if(done)break}
-      if(done)break}})})}
-function pairReport(){ // 결과(R)에서 금지 쌍이 같은 이동반·같은 분반인 경우
-  if(!R||!PAIRS.length)return '';
-  const by=new Map(R.studs.map(st=>[st.old,st])),band=[],secs=[];
-  PAIRS.forEach(([a,b])=>{const x=by.get(a),y=by.get(b);if(!x||!y)return;
-    if(x.band===y.band&&x.band!=='')band.push(`${a}·${b} (${x.band}반)`);
-    R.sk.forEach(k=>{(x.sem[k]||[]).forEach(e=>{const f=(y.sem[k]||[]).find(g=>g.subj===e.subj&&g.sec===e.sec);if(f&&!e.fixed)secs.push(`${a}·${b}: ${k}학기 ${e.subj} ${e.sec}`)})})});
-  return (band.length?`<div class="note"><strong>같은 이동반인 금지 쌍 ${band.length}개:</strong> ${band.map(esc).join(', ')}</div>`:'')+(secs.length?`<div class="note"><strong>같은 분반에 남은 금지 쌍 ${secs.length}건</strong> (그 타임에 분반이 하나뿐이거나 서로 맞바꿀 학생이 없어 그대로 두었습니다): ${secs.map(esc).join(' / ')}</div>`:(band.length?'':'<p class="ok">입력한 금지 쌍은 이동반과 분반 모두 서로 다릅니다.</p>'))}
+  const W=wishIdx().filter(w=>!w.missing.length);if(!W.length)return;
+  const dp=S.studs.map(()=>new Set());W.filter(w=>w.kind==='diff').forEach(w=>w.idx.forEach(a=>w.idx.forEach(b=>{if(a!==b)dp[a].add(b)})));
+  const {subjAll,members,key}=secBuild(units,sec);
+  W.filter(w=>w.kind==='diff').forEach(w=>{for(let u1=0;u1<w.idx.length;u1++)for(let u2=u1+1;u2<w.idx.length;u2++){const x=w.idx[u1],y=w.idx[u2];
+    subjAll.forEach(i=>{const ex=sec[x][i],ey=sec[y][i];if(!ex||!ey||ex.sec!==ey.sec||ex.fixed)return;
+      for(const cand of [x,y]){const cur=sec[cand][i].sec;let done=false;
+        for(const [k,l] of members){if(!k.startsWith(i+'|'))continue;const tgt=k.split('|')[1];if(tgt===cur||tgt[0]!==cur[0])continue;
+          for(const c of l){if(sec[c][i].fixed)continue;
+            if([...dp[cand]].some(q=>sec[q][i]&&sec[q][i].sec===tgt)||[...dp[c]].some(q=>q!==cand&&sec[q][i]&&sec[q][i].sec===cur))continue;
+            secSwap(sec,members,key,i,cand,cur,c,tgt);done=true;break}
+          if(done)break}
+        if(done)break}})}})}
+function joinSections(units,sec){
+  const W=wishIdx().filter(w=>!w.missing.length&&w.kind==='same');if(!W.length)return;
+  const dp=S.studs.map(()=>new Set());wishIdx().filter(w=>!w.missing.length&&w.kind==='diff').forEach(w=>w.idx.forEach(a=>w.idx.forEach(b=>{if(a!==b)dp[a].add(b)})));
+  const {subjAll,members,key}=secBuild(units,sec);
+  W.forEach(w=>{subjAll.forEach(i=>{
+    const at=w.idx.filter(m=>sec[m][i]&&!sec[m][i].fixed);const bySlot={};at.forEach(m=>{(bySlot[sec[m][i].sec[0]]=bySlot[sec[m][i].sec[0]]||[]).push(m)});
+    Object.values(bySlot).forEach(g=>{if(g.length<2)return;const cnt={};g.forEach(m=>cnt[sec[m][i].sec]=(cnt[sec[m][i].sec]||0)+1);
+      const tgt=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+      g.forEach(m=>{const cur=sec[m][i].sec;if(cur===tgt)return;
+        for(const c of members.get(key(i,tgt))){if(w.idx.includes(c)||sec[c][i].fixed)continue;
+          if([...dp[m]].some(q=>sec[q][i]&&sec[q][i].sec===tgt)||[...dp[c]].some(q=>q!==m&&sec[q][i]&&sec[q][i].sec===cur))continue;
+          secSwap(sec,members,key,i,m,cur,c,tgt);break}})})})})}
+function pairReport(){ // 결과(R)에서 희망이 지켜졌는지
+  if(!R||!WISH.length)return '';
+  const by=new Map(R.studs.map(st=>[st.old,st])),dband=[],dsec=[],sband=[],ssec=[];
+  WISH.forEach(w=>{const st=w.ids.map(id=>by.get(id));if(st.some(x=>!x))return;
+    if(w.kind==='diff'){for(let a=0;a<st.length;a++)for(let b=a+1;b<st.length;b++){const x=st[a],y=st[b];
+      if(x.band===y.band&&x.band!=='')dband.push(`${x.old}·${y.old} (${x.band}반)`);
+      R.sk.forEach(k=>{(x.sem[k]||[]).forEach(e=>{const f=(y.sem[k]||[]).find(g=>g.subj===e.subj&&g.sec===e.sec);if(f&&!e.fixed)dsec.push(`${x.old}·${y.old}: ${k}학기 ${e.subj} ${e.sec}`)})})}}
+    else{if(new Set(st.map(x=>x.band)).size>1)sband.push(w.ids.join('·'));
+      R.sk.forEach(k=>{const subs=new Set();st.forEach(x=>(x.sem[k]||[]).forEach(e=>subs.add(e.subj)));subs.forEach(sj=>{const es=st.map(x=>(x.sem[k]||[]).find(e=>e.subj===sj)).filter(Boolean);
+        for(const sl of new Set(es.map(e=>e.slot))){const g=es.filter(e=>e.slot===sl);if(g.length>1&&new Set(g.map(e=>e.sec)).size>1)ssec.push(`${w.ids.join('·')}: ${k}학기 ${sj}`)}})})}});
+  const n=dband.length+dsec.length+sband.length+ssec.length;
+  return (dband.length?`<div class="note"><strong>같은 이동반인 「다른 반 희망」 ${dband.length}쌍:</strong> ${dband.map(esc).join(', ')}</div>`:'')+
+    (dsec.length?`<div class="note"><strong>같은 분반에 남은 「다른 반 희망」 ${dsec.length}건</strong> (그 타임에 분반이 하나뿐이거나 맞바꿀 학생이 없어 그대로 두었습니다): ${dsec.map(esc).join(' / ')}</div>`:'')+
+    (sband.length?`<div class="note"><strong>이동반이 갈라진 「같은 반 희망」 ${sband.length}묶음:</strong> ${sband.map(esc).join(', ')}</div>`:'')+
+    (ssec.length?`<div class="note"><strong>같은 과목·같은 타임인데 분반이 갈린 「같은 반 희망」 ${ssec.length}건</strong> (2명씩만 같아도 괜찮은 경우를 포함합니다): ${ssec.map(esc).join(' / ')}</div>`:'')+
+    (n?'':'<p class="ok">입력한 같은 반·다른 반 희망이 이동반과 분반 모두 지켜졌습니다.</p>')}
 </script>
 </body>
 </html>
