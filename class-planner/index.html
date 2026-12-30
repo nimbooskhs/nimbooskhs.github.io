@@ -614,7 +614,7 @@ function renderResult(){
   $('rCheck').innerHTML+=pairReport();
   if(R.tt){const L='ABCDEFGHIJKLMNOP',vi=Object.keys(R.tt).reduce((a,k)=>a+R.tt[k].viol,0);
     $('rCheck').innerHTML+=vi?`<div class="note">같은 과목이 다른 타임의 같은 줄에 놓인 경우가 ${vi}건 있습니다.</div>`:'<p class="ok">같은 과목이 다른 타임의 같은 줄에 놓인 경우가 없습니다.</p>';
-    $('rTables').innerHTML+=`<details class="card"><summary>이동수업 타임테이블</summary>`+Object.keys(R.tt).sort().map(k=>{const t=R.tt[k];return `<h3>${k}학기</h3><div class="scroll"><table><thead><tr><th>줄</th>${Array.from({length:t.P},(_,p)=>`<th class="l">${L[p]}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr><td>${i+1}</td>${r.map(x=>x?`<td class="l"${x.f?' style="font-weight:700"':''}>${x.f?'('+esc(x.s)+')':esc(x.s)}</td>`:'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`}).join('')+`<p class="small">괄호는 이동반이 함께 듣는 고정학급입니다. 줄 번호는 고정학급에서만 의미가 있습니다.</p></details>`}
+    $('rTables').innerHTML+=`<details class="card"><summary>이동수업 타임테이블</summary>`+Object.keys(R.tt).sort().map(k=>{const t=R.tt[k];return `<h3>${k}학기</h3><div class="scroll"><table><thead><tr><th>줄</th>${Array.from({length:t.P},(_,p)=>`<th class="l">${L[p+(t.off||0)]}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr><td>${i+1}</td>${r.map(x=>x?`<td class="l"${x.f?' style="font-weight:700"':''}>${x.f?'('+esc(x.s)+')':esc(x.s)}</td>`:'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`}).join('')+`<p class="small">괄호는 이동반이 함께 듣는 고정학급입니다. 줄 번호는 고정학급에서만 의미가 있습니다.</p></details>`}
   const cs={};R.studs.forEach(st=>{const c=classOf(st.old);cs[c]=(cs[c]||0)+1});
   $('rCls').innerHTML='<option value="*">전체 반 (반별 시트로 한 파일)</option>'+Object.keys(cs).sort().map(c=>`<option value="${esc(c)}">${esc(classLabel(c))} (${cs[c]}명)</option>`).join('')}
 ['rMax','rMin'].forEach(id=>$(id).addEventListener('change',()=>{if(R)renderResult()}));
@@ -627,7 +627,7 @@ $('rExpSec').addEventListener('click',async()=>{if(!R)return;rMsg('엑셀을 만
   A.sl.forEach(o=>o.list.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach((st,i)=>w2.addRow([o.sem+'학기',o.subj,o.slot,o.sec,i+1,st.nw,st.old,st.name,st.sex,st.band])));
   if(R.tt){const L='ABCDEFGHIJKLMNOP',w3=wb.addWorksheet('이동수업_타임테이블'),ks=Object.keys(R.tt).sort(),tot=Math.max(A.bands.length,...ks.map(k=>R.tt[k].per));
     const fixOf=(b,k)=>{const m=String(b.fix).match(/(\d+)학기\s+(.+)$/);return m&&m[1]===k?m[2]:''};
-    w3.addRow(['반',...ks.map(k=>k+'학기 고정'),'인원','남','여',null,'반',...ks.flatMap(k=>[...Array.from({length:R.tt[k].P},(_,p)=>`${L[p]}(${k}학기)`),null])]);
+    w3.addRow(['반',...ks.map(k=>k+'학기 고정'),'인원','남','여',null,'반',...ks.flatMap(k=>[...Array.from({length:R.tt[k].P},(_,p)=>`${L[p+(R.tt[k].off||0)]}(${k}학기)`),null])]);
     for(let r=1;r<=tot;r++){const b=A.bands.find(x=>+x.band===r),row=[r,...ks.map(k=>b?fixOf(b,k):''),b?b.n:'',b?b.m:'',b?b.n-b.m:'',null,r];
       ks.forEach(k=>{const t=R.tt[k];for(let p=0;p<t.P;p++){const x=t.rows[r-1]&&t.rows[r-1][p];row.push(x?(x.f?`(${x.s})`:x.s):'')}row.push(null)});w3.addRow(row)}
     w3.getRow(1).font={bold:true};w3.columns.forEach(c=>c.width=16)}
@@ -734,24 +734,25 @@ function layoutRows(P,per,inst){ // 같은 과목이 다른 타임의 같은 줄
   return {rowOf,viol:cur}}
 function buildResult(units,B,out){
   const L='ABCDEFGHIJKLMNOP',N=S.studs.length,nb=S.bands.length,pad=n=>String(n).padStart(2,'0');
+  units.forEach((u,k)=>{u.off=units.slice(0,k).reduce((a,x)=>a+x.P,0)}); // 2학기 타임은 1학기에 이어서 F, G, … 로 표시
   const slotOf=S.studs.map(()=>({})),sec=S.studs.map(()=>({}));
   units.forEach((u,k)=>{const c=out[k],{blocks,free}=B[k];
     const ys={};Object.keys(c).forEach(n=>{if(n[0]==='y'){const [bi,p]=n.slice(1).split('_').map(Number);ys[bi]=p}});
-    blocks.forEach((b,bi)=>{const p=ys[bi];b.ids.forEach(j=>{slotOf[j][b.subj]=p;sec[j][b.subj]={sec:`${L[p]}-고정${b.r+1}반`,fixed:true}})});
+    blocks.forEach((b,bi)=>{const p=ys[bi];b.ids.forEach(j=>{slotOf[j][b.subj]=p;sec[j][b.subj]={sec:`${L[u.off+p]}-고정${b.r+1}반`,fixed:true}})});
     const grp={};Object.keys(c).forEach(n=>{if(n[0]==='x'){const [j,i,p]=n.slice(1).split('_').map(Number);slotOf[j][i]=p;(grp[i+'_'+p]=grp[i+'_'+p]||[]).push(j)}});
     Object.keys(grp).forEach(key=>{const [i,p]=key.split('_').map(Number),kf=c[`k${i}_${p}`]||1,list=grp[key].slice().sort((a,b)=>(/남/.test(S.studs[a].sex)?0:1)-(/남/.test(S.studs[b].sex)?0:1)||Math.abs(S.assign[S.studs[a].id])-Math.abs(S.assign[S.studs[b].id])||String(S.studs[a].id).localeCompare(String(S.studs[b].id)));
-      list.forEach((j,q)=>{sec[j][i]={sec:`${L[p]}${q%kf+1}반`,fixed:false}})})});
+      list.forEach((j,q)=>{sec[j][i]={sec:`${L[u.off+p]}${q%kf+1}반`,fixed:false}})})});
   separateSections(units,sec);
   const bandNo=st=>{const a=S.assign[st.id];return a>0?a:nb+(-a)},bandLab=st=>{const a=S.assign[st.id];if(a>0){const b=S.bands[a-1],sb=S.subs[b.subj];return `${S.axis&&S.axis.types[b.type]&&!S.axis.none?S.axis.types[b.type].name+' | ':''}${S.groups[sb.g].sem} ${sb.name}`}return '혼합반 '+String.fromCharCode(65+(-a-1))};
   const studs=S.studs.map((st,j)=>{const o={old:String(st.id),nw:'',name:'',sex:st.sex,band:String(bandNo(st)),fix:bandLab(st),mi:{},sem:{}};
-    units.forEach(u=>{o.sem[u.key]=u.subs.filter(i=>slotOf[j][i]!=null).map(i=>({slot:L[slotOf[j][i]],subj:S.subs[i].name,sec:sec[j][i].sec,fixed:sec[j][i].fixed}));o.mi[u.key]=''});
+    units.forEach(u=>{o.sem[u.key]=u.subs.filter(i=>slotOf[j][i]!=null).map(i=>({slot:L[u.off+slotOf[j][i]],subj:S.subs[i].name,sec:sec[j][i].sec,fixed:sec[j][i].fixed}));o.mi[u.key]=''});
     axG().forEach(gk=>{const key=(S.groups[gk].sem.match(/\d+/)||[S.groups[gk].sem])[0],p=st.picks.find(i=>S.subs[i].g===gk);if(p!=null&&o.mi[key]!=null)o.mi[key]=S.subs[p].name});return o});
   const tt={};
   units.forEach((u,k)=>{const c=out[k],{blocks}=B[k],inst=[];
     blocks.forEach((b,bi)=>{const p=Object.keys(c).filter(n=>n==='y'+bi+'_'+0||/^y\d+_\d+$/.test(n)).map(n=>n.slice(1).split('_').map(Number)).find(([x])=>x===bi)[1];inst.push({slot:p,subj:S.subs[b.subj].name,fixed:true,fixedRow:b.r,band:b.r+1})});
     Object.keys(c).forEach(n=>{if(n[0]==='k'){const [i,p]=n.slice(1).split('_').map(Number);for(let q=0;q<c[n];q++)inst.push({slot:p,subj:S.subs[i].name,fixed:false,fixedRow:null})}});
     const r=layoutRows(u.P,u.per,inst),rows=Array.from({length:u.per},()=>Array(u.P).fill(null));
-    inst.forEach((x,t)=>{rows[r.rowOf[t]][x.slot]={s:x.subj,f:x.fixed}});tt[u.key]={P:u.P,per:u.per,rows,viol:r.viol}});
+    inst.forEach((x,t)=>{rows[r.rowOf[t]][x.slot]={s:x.subj,f:x.fixed}});tt[u.key]={P:u.P,per:u.per,rows,viol:r.viol,off:u.off}});
   S.tt=tt;S.res=studs;S.sk=units.map(u=>u.key);R={studs,sk:S.sk,tt,file:'(이 화면에서 계산)'};$('rBox').hidden=false;renderResult();
   rMsg('이 화면에서 계산한 결과입니다. 이름은 읽지 않았으므로 이름과 신학번은 비어 있습니다.')}
 
